@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>AI কথোপকথন — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#f3f1e8;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626;--soft:#e7efe8;--app-h:100dvh}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overscroll-behavior:contain}
+body{background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6;display:flex;flex-direction:column;overflow:hidden;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.top{flex:none;background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));box-shadow:0 4px 16px rgba(0,0,0,.18);z-index:5}
+.top-in{display:flex;align-items:center;gap:10px}
+.top img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex:none}
+.top .tt{flex:1;min-width:0}
+.top h1{margin:0;font:700 1.02rem 'Noto Serif Bengali',serif;line-height:1.3}
+.top p{margin:0;font-size:.76rem;color:#e7e9dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{flex:none;color:var(--deep);background:var(--gold);border:0;text-decoration:none;padding:8px 13px;border-radius:10px;font-weight:700;font-size:.84rem;white-space:nowrap}
+.stats{flex:none;display:flex;gap:8px;padding:8px 12px;overflow-x:auto;background:#fbfaf5;border-bottom:1px solid var(--line)}
+.stat{flex:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 14px;text-align:center;min-width:92px}
+.stat b{display:block;font-size:1.05rem;color:var(--deep);line-height:1.3}
+.stat span{font-size:.7rem;color:var(--mut)}
+.stat.err b{color:var(--red)}
+#gate{margin:50px auto;max-width:520px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}
+#gate a{display:inline-block;margin-top:12px;text-decoration:none;background:var(--deep);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{flex:1;min-height:0;display:flex}
+/* বাম: তালিকা */
+.side{width:360px;flex:none;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line);min-height:0}
+.tools{flex:none;padding:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.search{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:12px;font:inherit;font-size:16px;background:#fff}
+.search:focus{outline:2px solid var(--gold);outline-offset:1px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #cfd8cf;background:#fff;color:var(--deep);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:600}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chip.ref{margin-left:auto;background:#f6faf6}
+.list{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.day{position:sticky;top:0;background:#f6f3e6;color:var(--mut);font-size:.76rem;font-weight:700;padding:5px 12px;border-bottom:1px solid var(--line);z-index:1}
+.citem{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #f0ecda;cursor:pointer;align-items:flex-start}
+.citem:hover{background:#faf8ef}
+.citem.on{background:#e8f3ec;box-shadow:inset 3px 0 0 var(--green)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.9rem}
+.cmain{flex:1;min-width:0}
+.crow{display:flex;gap:8px;align-items:baseline}
+.cname{font-weight:700;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.ctime{font-size:.72rem;color:var(--mut);flex:none}
+.cprev{font-size:.85rem;color:#3d4a42;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cmeta{margin-top:2px;font-size:.72rem;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;padding:0 8px;border-radius:999px;font-size:.68rem;font-weight:700;border:1px solid #cfd8cf;background:#f6faf6;color:var(--green)}
+.tag.bad{background:#fff1f0;color:var(--red);border-color:#e7caca}
+.more{padding:12px;text-align:center}
+.btn{font-weight:700;font-size:.84rem;border:1px solid transparent;border-radius:10px;padding:8px 14px;min-height:38px}
+.btn-primary{background:var(--deep);color:#fff}
+.btn-ghost{background:#fff;color:var(--deep);border-color:#cfd8cf}
+.btn-danger{background:#fff5f5;color:var(--red);border-color:#e7caca}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.empty{padding:22px 16px;text-align:center;color:var(--mut)}
+/* ডান: কথোপকথন */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;background:#efeadb;background-image:radial-gradient(rgba(15,61,46,.05) 1px,transparent 1px);background-size:18px 18px}
+.mhead{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.mhead .bk{display:none;border:0;background:var(--soft);color:var(--deep);width:38px;height:38px;border-radius:50%;font-size:1.2rem;flex:none}
+.mtitle{flex:1;min-width:0}
+.mtitle b{display:block;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitle small{display:block;color:var(--mut);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px 24px;min-height:0;overscroll-behavior:contain}
+.msgs-in{max-width:820px;margin:0 auto}
+.dsep{text-align:center;margin:14px 0 8px}
+.dsep span{background:rgba(15,61,46,.12);color:var(--deep);font-size:.74rem;font-weight:700;padding:3px 12px;border-radius:999px}
+.mrow{display:flex;margin:6px 0}
+.mrow.u{justify-content:flex-end}
+.bub{max-width:min(86%,640px);padding:9px 13px 6px;border-radius:18px;overflow-wrap:anywhere;word-wrap:break-word;box-shadow:0 2px 8px rgba(15,61,46,.07)}
+.u .bub{background:linear-gradient(135deg,var(--green),var(--deep));color:#fff;border-bottom-right-radius:5px;white-space:pre-wrap}
+.a .bub{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.a.err .bub{background:#fdf0ee;border-color:#e8b9b0;color:var(--red)}
+.who{font-size:.72rem;font-weight:700;margin-bottom:1px;opacity:.85}
+.u .who{color:#f3e7b4}
+.a .who{color:var(--green)}
+.bub p{margin:0 0 6px}.bub p:last-of-type{margin-bottom:2px}
+.bub ul,.bub ol{margin:3px 0 6px;padding-left:20px}
+.tm{font-size:.68rem;opacity:.7;text-align:right;margin-top:2px}
+.ph{flex:1;display:grid;place-items:center;color:var(--mut);padding:20px;text-align:center}
+.ph div{max-width:300px}
+.ph .big{font-size:2.6rem}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:9px 16px;border-radius:12px;font-size:.88rem;z-index:30;display:none;max-width:90vw}
+.loading{padding:18px;text-align:center;color:var(--mut)}
+@media(max-width:820px){
+  .side{width:100%;border-right:0}
+  .main{display:none;width:100%}
+  body.detail .side{display:none}
+  body.detail .main{display:flex}
+  .mhead .bk{display:grid;place-items:center}
+  .top h1{font-size:.96rem}
+  .back{padding:7px 10px}
+  .bub{max-width:92%}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div class="tt"><h1>🤖 AI কথোপকথন</h1><p>ওয়েবসাইটের AI সহকারীর সঙ্গে ভিজিটরদের সব কথোপকথন</p></div>
+  <button class="back" id="backBtn" type="button">← অ্যাডমিন প্যানেল</button>
+</div></div>
+
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+
+<div class="stats" id="stats" hidden>
+  <div class="stat"><b id="sConv">০</b><span>কথোপকথন</span></div>
+  <div class="stat"><b id="sMsg">০</b><span>মোট প্রশ্ন</span></div>
+  <div class="stat"><b id="sToday">০</b><span>আজকের প্রশ্ন</span></div>
+  <div class="stat"><b id="sUsers">০</b><span>ভিন্ন ভিজিটর</span></div>
+  <div class="stat err"><b id="sErr">০</b><span>ত্রুটি</span></div>
+</div>
+
+<div class="layout" id="app" hidden>
+  <aside class="side">
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="🔍 প্রশ্ন, উত্তর বা আইডি খুঁজুন…" autocomplete="off">
+      <div class="filters" id="filters">
+        <button class="chip on" data-f="all" type="button">সব</button>
+        <button class="chip" data-f="today" type="button">আজ</button>
+        <button class="chip" data-f="error" type="button">ত্রুটি</button>
+        <button class="chip ref" id="refresh" type="button" title="নতুন করে লোড">⟳ রিফ্রেশ</button>
+      </div>
+    </div>
+    <div class="list" id="list"><div class="loading">লোড হচ্ছে…</div></div>
+  </aside>
+  <section class="main" id="main">
+    <div class="ph"><div><div class="big">💬</div><p>বাম দিক থেকে একটি কথোপকথন বেছে নিন</p></div></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, query, orderByKey, orderByChild, equalTo, limitToLast, endBefore, get, onChildAdded, update } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const MSG_PATH = "aiChatHistory/messages";
+const PAGE = 300;
+
+const $ = (id) => document.getElementById(id);
+const embedded = window.parent !== window;
+
+/* ---------- ডেটা ---------- */
+const msgs = new Map();          /* key -> রেকর্ড */
+let convs = [];                  /* গোছানো কথোপকথন */
+let selected = null;             /* নির্বাচিত conversationId */
+let filter = "all", term = "";
+let oldestKey = null, exhausted = false, loadingOlder = false;
+let rebuildTimer = null;
+
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+const pad = (n) => String(n).padStart(2, "0");
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function dayLabel(ts) {
+  const k = dayKey(ts), now = Date.now();
+  if (k === dayKey(now)) return "আজ";
+  if (k === dayKey(now - 86400000)) return "গতকাল";
+  return new Date(ts).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+}
+function timeLabel(ts) { return new Date(ts).toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit", hour12: true }); }
+function fullLabel(ts) { return dayLabel(ts) + ", " + timeLabel(ts); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+/* নিরাপদ ফরম্যাট: আগে escape, তারপর **বোল্ড**, তালিকা, লাইন */
+function fmt(t) {
+  const lines = esc(t).split(/\n/); let out = "", list = null;
+  const close = () => { if (list) { out += "</" + list + ">"; list = null; } };
+  lines.forEach((l) => {
+    const b = l.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    const m = /^\s*[-*•]\s+(.*)/.exec(b), n = /^\s*(\d+|[০-৯]+)[.)]\s+(.*)/.exec(b);
+    if (m) { if (list !== "ul") { close(); out += "<ul>"; list = "ul"; } out += "<li>" + m[1] + "</li>"; }
+    else if (n) { if (list !== "ol") { close(); out += "<ol>"; list = "ol"; } out += "<li>" + n[2] + "</li>"; }
+    else { close(); if (b.trim()) out += "<p>" + b + "</p>"; }
+  });
+  close(); return out || "<p></p>";
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (e.style.display = "none"), 2600); }
+const COLORS = ["#1b6848", "#8a5a14", "#2d5f8a", "#7a3b6e", "#a14a2b", "#3d6b3d", "#5b4b9a", "#9a3b4b"];
+function colorOf(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
+function visitorName(r) {
+  const base = r.userName && r.userName !== "Guest" ? r.userName : "অতিথি";
+  const code = String(r.userId || "").slice(-4).toUpperCase();
+  return code ? base + " #" + code : base;
+}
+function providerLabel(p) {
+  p = String(p || "").toLowerCase();
+  if (!p || p === "unknown") return "";
+  if (p.includes("gemini")) return "Gemini";
+  if (p.includes("groq")) return "Groq";
+  return p;
+}
+
+/* ---------- কথোপকথন গঠন ---------- */
+function rebuild() {
+  const map = new Map();
+  for (const [key, r] of msgs) {
+    if (!r || !r.conversationId) continue;
+    let c = map.get(r.conversationId);
+    if (!c) { c = { id: r.conversationId, userId: r.userId, sessionId: r.sessionId, userName: r.userName, items: [], errors: 0, providers: new Set(), device: r.device }; map.set(r.conversationId, c); }
+    c.items.push({ key, ...r });
+    if (r.status === "error") c.errors++;
+    const pl = providerLabel(r.provider); if (pl) c.providers.add(pl);
+  }
+  convs = [...map.values()];
+  convs.forEach((c) => { c.items.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0) || (a.key < b.key ? -1 : 1)); c.first = c.items[0].timestamp || 0; c.last = c.items[c.items.length - 1].timestamp || 0; });
+  convs.sort((a, b) => b.last - a.last);
+  updateStats(); renderList(); if (selected) renderDetail(false);
+}
+function schedule() { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(rebuild, 80); }
+function updateStats() {
+  const today = dayKey(Date.now()); let t = 0, e = 0; const users = new Set();
+  msgs.forEach((r) => { if (r.timestamp && dayKey(r.timestamp) === today) t++; if (r.status === "error") e++; if (r.userId) users.add(r.userId); });
+  $("sConv").textContent = bn(convs.length); $("sMsg").textContent = bn(msgs.size);
+  $("sToday").textContent = bn(t); $("sUsers").textContent = bn(users.size); $("sErr").textContent = bn(e);
+}
+
+/* ---------- তালিকা ---------- */
+function matches(c) {
+  if (filter === "error" && !c.errors) return null;
+  if (filter === "today" && dayKey(c.last) !== dayKey(Date.now())) return null;
+  if (!term) return { snippet: "" };
+  const t = term.toLowerCase();
+  const hay0 = (c.id + " " + c.userId + " " + visitorName(c)).toLowerCase();
+  if (hay0.includes(t)) return { snippet: "" };
+  for (const it of c.items) {
+    for (const f of [it.userMessage, it.aiResponse]) {
+      const s = String(f || ""), i = s.toLowerCase().indexOf(t);
+      if (i >= 0) return { snippet: (i > 24 ? "…" : "") + s.slice(Math.max(0, i - 24), i + 70).replace(/\s+/g, " ") };
+    }
+  }
+  return null;
+}
+function renderList() {
+  const box = $("list"); box.textContent = "";
+  let lastDay = "", shown = 0;
+  convs.forEach((c) => {
+    const m = matches(c); if (!m) return; shown++;
+    const dk = dayKey(c.last);
+    if (dk !== lastDay) { lastDay = dk; const d = document.createElement("div"); d.className = "day"; d.textContent = dayLabel(c.last); box.appendChild(d); }
+    const first = c.items[0], name = visitorName(first);
+    const el = document.createElement("div"); el.className = "citem" + (c.id === selected ? " on" : ""); el.dataset.id = c.id;
+    const av = document.createElement("div"); av.className = "av"; av.style.background = colorOf(c.userId || c.id); av.textContent = "👤";
+    const main = document.createElement("div"); main.className = "cmain";
+    const row = document.createElement("div"); row.className = "crow";
+    const nm = document.createElement("span"); nm.className = "cname"; nm.textContent = name;
+    const tm = document.createElement("span"); tm.className = "ctime"; tm.textContent = timeLabel(c.last);
+    row.append(nm, tm);
+    const pv = document.createElement("div"); pv.className = "cprev"; pv.textContent = m.snippet || first.userMessage;
+    const meta = document.createElement("div"); meta.className = "cmeta";
+    meta.append(document.createTextNode(bn(c.items.length) + "টি প্রশ্ন"));
+    c.providers.forEach((p) => { const g = document.createElement("span"); g.className = "tag"; g.textContent = p; meta.appendChild(g); });
+    if (c.errors) { const g = document.createElement("span"); g.className = "tag bad"; g.textContent = "ত্রুটি " + bn(c.errors); meta.appendChild(g); }
+    main.append(row, pv, meta); el.append(av, main);
+    el.addEventListener("click", () => select(c.id));
+    box.appendChild(el);
+  });
+  if (!shown) { const e = document.createElement("div"); e.className = "empty"; e.textContent = msgs.size ? "খোঁজার সঙ্গে মেলে এমন কোনো কথোপকথন নেই।" : "এখনো কোনো কথোপকথন সংরক্ষিত হয়নি। ওয়েবসাইটের AI সহকারীতে কেউ প্রশ্ন করলে এখানে দেখা যাবে।"; box.appendChild(e); }
+  if (!exhausted && msgs.size) {
+    const w = document.createElement("div"); w.className = "more";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-ghost"; b.textContent = loadingOlder ? "লোড হচ্ছে…" : "⬇ আরও পুরোনো কথোপকথন দেখুন"; b.disabled = loadingOlder;
+    b.addEventListener("click", loadOlder); w.appendChild(b); box.appendChild(w);
+  }
+}
+
+/* ---------- কথোপকথন দেখা ---------- */
+function select(id) { selected = id; document.body.classList.add("detail"); renderList(); renderDetail(true); }
+function renderDetail(scrollBottom) {
+  const c = convs.find((x) => x.id === selected), main = $("main");
+  if (!c) { main.innerHTML = '<div class="ph"><div><div class="big">💬</div><p>বাম দিক থেকে একটি কথোপকথন বেছে নিন</p></div></div>'; return; }
+  const prev = main.querySelector(".msgs"), keep = prev && !scrollBottom ? prev.scrollTop : null, nearEnd = prev ? prev.scrollHeight - prev.scrollTop - prev.clientHeight < 80 : true;
+  main.textContent = "";
+  const head = document.createElement("div"); head.className = "mhead";
+  const bk = document.createElement("button"); bk.type = "button"; bk.className = "bk"; bk.textContent = "←"; bk.setAttribute("aria-label", "তালিকায় ফিরুন");
+  bk.addEventListener("click", () => { document.body.classList.remove("detail"); });
+  const tt = document.createElement("div"); tt.className = "mtitle";
+  const b = document.createElement("b"); b.textContent = visitorName(c.items[0]) + (c.items[0].userName && c.items[0].userName !== "Guest" ? "" : " (Guest)");
+  const sm = document.createElement("small");
+  sm.textContent = bn(c.items.length) + "টি প্রশ্ন • শুরু: " + fullLabel(c.first) + " • " + (c.device === "mobile" ? "মোবাইল" : "কম্পিউটার") + " • সেশন " + String(c.sessionId || "").slice(-5).toUpperCase();
+  tt.append(b, sm);
+  const del = document.createElement("button"); del.type = "button"; del.className = "btn btn-danger"; del.textContent = "🗑 মুছুন";
+  del.addEventListener("click", () => deleteConv(c, del));
+  head.append(bk, tt, del);
+  const scroll = document.createElement("div"); scroll.className = "msgs";
+  const inn = document.createElement("div"); inn.className = "msgs-in"; scroll.appendChild(inn);
+  let lastDay = "";
+  c.items.forEach((it) => {
+    const ts = it.timestamp || 0, dk = dayKey(ts);
+    if (dk !== lastDay) { lastDay = dk; const s = document.createElement("div"); s.className = "dsep"; const sp = document.createElement("span"); sp.textContent = dayLabel(ts); s.appendChild(sp); inn.appendChild(s); }
+    const u = document.createElement("div"); u.className = "mrow u";
+    const ub = document.createElement("div"); ub.className = "bub";
+    const uw = document.createElement("div"); uw.className = "who"; uw.textContent = visitorName(it);
+    const ut = document.createElement("div"); ut.textContent = it.userMessage;
+    const um = document.createElement("div"); um.className = "tm"; um.textContent = timeLabel(ts);
+    ub.append(uw, ut, um); u.appendChild(ub); inn.appendChild(u);
+    const a = document.createElement("div"); a.className = "mrow a" + (it.status === "error" ? " err" : "");
+    const ab = document.createElement("div"); ab.className = "bub";
+    const aw = document.createElement("div"); aw.className = "who";
+    const pl = providerLabel(it.provider);
+    aw.textContent = "🤖 AI সহকারী" + (pl ? " • " + pl : "") + (it.status === "error" ? " • ত্রুটি" : "");
+    const at = document.createElement("div"); at.innerHTML = fmt(it.aiResponse);
+    const am = document.createElement("div"); am.className = "tm"; am.textContent = timeLabel(ts) + (it.errorMessage ? " • " + it.errorMessage : "");
+    ab.append(aw, at, am); a.appendChild(ab); inn.appendChild(a);
+  });
+  main.append(head, scroll);
+  if (scrollBottom || nearEnd) scroll.scrollTop = scroll.scrollHeight; else if (keep != null) scroll.scrollTop = keep;
+}
+
+/* ---------- মোছা (শুধু অ্যাডমিন; Rules দ্বারা সুরক্ষিত) ---------- */
+async function deleteConv(c, btn) {
+  if (!confirm("এই কথোপকথনের " + bn(c.items.length) + "টি প্রশ্ন-উত্তর স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরানো যাবে না।")) return;
+  btn.disabled = true; btn.textContent = "মুছছে…";
+  try {
+    const snap = await get(query(ref(db, MSG_PATH), orderByChild("conversationId"), equalTo(c.id)));
+    const upd = {}; const keys = [];
+    snap.forEach((ch) => { upd[ch.key] = null; keys.push(ch.key); });
+    c.items.forEach((it) => { if (!(it.key in upd)) { upd[it.key] = null; keys.push(it.key); } });
+    await update(ref(db, MSG_PATH), upd);
+    keys.forEach((k) => msgs.delete(k));
+    selected = null; document.body.classList.remove("detail");
+    rebuild(); toast("কথোপকথন মুছে ফেলা হয়েছে");
+  } catch (e) {
+    console.error("Delete failed:", e);
+    btn.disabled = false; btn.textContent = "🗑 মুছুন";
+    alert("মুছতে পারা যায়নি। Firebase Rules ও ইন্টারনেট পরীক্ষা করুন।");
+  }
+}
+
+/* ---------- লোড ---------- */
+function addSnap(snap) { const v = snap.val(); if (v && typeof v === "object") { msgs.set(snap.key, v); if (!oldestKey || snap.key < oldestKey) oldestKey = snap.key; } }
+let unsub = null, initialDone = false;
+function startLive() {
+  if (unsub) { unsub(); unsub = null; }
+  msgs.clear(); oldestKey = null; exhausted = false; initialDone = false; convs = [];
+  $("list").innerHTML = '<div class="loading">লোড হচ্ছে…</div>';
+  const q = query(ref(db, MSG_PATH), orderByKey(), limitToLast(PAGE));
+  /* প্রথমে একবারে পড়ি, তারপর শুধু নতুন রেকর্ডের জন্য শুনি — বারবার পুরো ডেটা লোড হয় না */
+  get(q).then((snap) => {
+    snap.forEach((ch) => { addSnap(ch); });
+    if (snap.size < PAGE) exhausted = true;
+    initialDone = true; rebuild();
+    unsub = onChildAdded(q, (ch) => { if (!msgs.has(ch.key)) { addSnap(ch); if (initialDone) { schedule(); } } }, (err) => fail(err));
+  }).catch(fail);
+}
+function fail(e) {
+  console.error("AI chat load failed:", e);
+  const denied = e && (e.code === "PERMISSION_DENIED" || /permission/i.test(e.message || ""));
+  $("list").innerHTML = "";
+  const d = document.createElement("div"); d.className = "empty";
+  d.textContent = denied
+    ? "অনুমতি নেই। Firebase Realtime Database → Rules-এ aiChatHistory-এর নতুন Rules প্রকাশ (Publish) করুন, এবং অ্যাডমিন হিসেবে লগইন আছে কি না দেখুন।"
+    : "লোড করা যায়নি: " + ((e && e.message) || "ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+  $("list").appendChild(d);
+}
+async function loadOlder() {
+  if (loadingOlder || exhausted || !oldestKey) return;
+  loadingOlder = true; renderList();
+  try {
+    const snap = await get(query(ref(db, MSG_PATH), orderByKey(), endBefore(oldestKey), limitToLast(PAGE)));
+    let n = 0; snap.forEach((ch) => { addSnap(ch); n++; });
+    if (n < PAGE) exhausted = true;
+  } catch (e) { console.error(e); toast("পুরোনো কথোপকথন লোড করা যায়নি"); }
+  loadingOlder = false; rebuild();
+}
+
+/* ---------- নিয়ন্ত্রণ ---------- */
+$("q").addEventListener("input", (e) => { term = e.target.value.trim(); renderList(); });
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (b.id === "refresh") { startLive(); toast("নতুন করে লোড হচ্ছে…"); return; }
+  filter = b.dataset.f; document.querySelectorAll("#filters .chip[data-f]").forEach((x) => x.classList.toggle("on", x === b)); renderList();
+});
+$("backBtn").addEventListener("click", () => {
+  if (embedded) { parent.postMessage({ type: "alhamra-ai-chat-close" }, location.origin); }
+  else { location.href = "index.html"; }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && embedded) parent.postMessage({ type: "alhamra-ai-chat-close" }, location.origin); });
+window.addEventListener("message", (e) => {
+  if (e.origin !== location.origin) return;
+  if (e.data && e.data.type === "alhamra-ai-chat-shown" && started && Date.now() - lastLoad > 120000) { lastLoad = Date.now(); startLive(); }
+});
+function vh() { document.documentElement.style.setProperty("--app-h", Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight) + "px"); }
+window.addEventListener("resize", vh); vh();
+
+let started = false, lastLoad = 0;
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    $("app").hidden = true; $("stats").hidden = true; $("gate").hidden = false;
+    $("gateText").innerHTML = "<h2>🔒 আগে লগইন করুন</h2><p>এই পেজ শুধু অ্যাডমিনের জন্য। অ্যাডমিন প্যানেলে লগইন করে আবার আসুন।</p>";
+    return;
+  }
+  $("gate").hidden = true; $("app").hidden = false; $("stats").hidden = false;
+  if (started) return; started = true; lastLoad = Date.now(); startLive();
+});
+</script>
+</body>
+</html>

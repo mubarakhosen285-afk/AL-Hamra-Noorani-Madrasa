@@ -52,3 +52,20 @@
     left: 260px;
     }
 }
+.ai{
+    text-decoration: none;
+    color: rgb(242, 247, 243);
+    text-align: center;
+    border: 1px solid rgb(27, 202, 214);
+    width: 80px;
+    border-radius: 10px;
+    background-color: #062870;
+    transition: 0.5s;
+    font-size: 15px;
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+.ai:hover{
+    background-color: rgb(0, 0, 0);
+    color: rgb(247, 246, 246);
+    border-color: rgb(204, 9, 230);
+}
