@@ -2725,6 +2725,85 @@ table.due-table td.name-cell {
   .visitor-modal-box, .feedback-modal-box { border-radius:16px !important; max-height:86vh; }
 }
 </style>
+<style id="result-builder-v2">
+/* ===== Result Builder V2 — responsive, green-gold theme ===== */
+#panel-results .rb-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 12px;margin-bottom:6px}
+#panel-results .rb-tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--green-deep);font-family:'Hind Siliguri',sans-serif;font-weight:600;font-size:.92rem;padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#panel-results .rb-tab.active{background:var(--green);border-color:var(--green-deep);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+#panel-results .rb-pane{display:none}
+#panel-results .rb-pane.active{display:block}
+#panel-results .rb-card{padding:20px}
+#panel-results .rb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+#panel-results .rb-marks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+#panel-results .rb-mark-card{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#panel-results .rb-mark-label{font-weight:600;color:var(--green-deep);font-size:.92rem}
+#panel-results .rb-mark-label small{color:var(--ink-soft);font-weight:500}
+#panel-results .rb-mark-card input.result-mark{width:100%;min-height:46px;font-size:1.1rem;text-align:center}
+#panel-results .rb-absent{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink-soft);min-height:32px}
+#panel-results .rb-absent input{width:20px;height:20px;margin:0}
+#panel-results .rb-wide-btn{margin-top:16px;min-height:48px}
+#panel-results .rb-msg{margin-top:12px;font-size:.92rem;line-height:1.6;word-break:break-word}
+#panel-results .rb-hint{color:var(--ink-soft);font-size:.86rem;line-height:1.6}
+#panel-results .rb-error{color:var(--red);font-weight:600}
+#panel-results .rb-warn{background:#fff6dc;border:1px solid var(--gold);border-radius:8px;padding:8px 10px;color:#6b5200}
+#panel-results .rb-summary{margin:6px 0 10px;font-weight:600;color:var(--green-deep)}
+#panel-results .rb-selectall{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:.9rem}
+#panel-results .rb-selectall input,#panel-results .rb-check{width:22px;height:22px;margin:0;accent-color:var(--green)}
+#panel-results .rb-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+#panel-results .rb-table{width:100%;border-collapse:collapse;font-size:.92rem}
+#panel-results .rb-table th{background:var(--green-soft);color:var(--green-deep);text-align:left;padding:10px;white-space:nowrap;border-bottom:2px solid var(--gold)}
+#panel-results .rb-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+#panel-results .rb-table tr:last-child td{border-bottom:none}
+#panel-results .rb-name{font-weight:600}
+#panel-results .rb-note{display:block;color:var(--red);font-weight:500;font-size:.78rem;margin-top:2px}
+#panel-results .rb-manual{display:block;color:var(--ink-soft);font-size:.72rem}
+#panel-results .rb-disabled{opacity:.55}
+#panel-results .rb-select,#panel-results .rb-roll{width:100%;min-width:110px;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:'Hind Siliguri',sans-serif;font-size:.9rem}
+#panel-results .rb-roll{min-width:90px}
+#panel-results .rb-actions{white-space:nowrap}
+#panel-results .rb-count{color:var(--ink-soft);font-size:.86rem}
+#panel-results .rb-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+#panel-results .rb-st-pass{background:#e4f3e8;color:#14733c}
+#panel-results .rb-st-fail{background:#fbe6e2;color:#a6402f}
+#panel-results .rb-st-absent{background:#eee;color:#555}
+#panel-results .rb-pub{background:var(--green-soft);color:var(--green-deep)}
+#panel-results .rb-draft{background:var(--gold-soft);color:#6b5200}
+#panel-results .rb-grad{background:var(--gold);color:#fff}
+#panel-results .rb-batch{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--cream)}
+#panel-results .rb-batch summary{cursor:pointer;font-weight:600;color:var(--green-deep);line-height:1.5}
+#panel-results .rb-batch .rb-table-wrap{margin-top:10px}
+#panel-results .rb-audit{padding-left:18px;line-height:2}
+#panel-results .rb-audit-box{margin-top:12px}
+.rb-modal{z-index:30000}
+.rb-modal-box{max-width:560px!important}
+.rb-modal-box h3{font-family:'Noto Serif Bengali',serif;color:var(--green-deep);margin:0 0 10px}
+.rb-modal-content{font-size:.94rem;line-height:1.65}
+.rb-modal-list{max-height:34vh;overflow:auto;padding-left:20px;margin:8px 0}
+.rb-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.rb-hist-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--cream)}
+.rb-hist-card h4{margin:0 0 6px;color:var(--green-deep)}
+.rb-hist-card p{margin:4px 0;font-size:.9rem}
+@media (max-width:760px){
+  #panel-results .rb-card{padding:14px;border-radius:12px}
+  #panel-results .rb-marks-grid{grid-template-columns:repeat(2,1fr)}
+  #panel-results .rb-table-wrap{border:none}
+  #panel-results .rb-table thead{display:none}
+  #panel-results .rb-table,#panel-results .rb-table tbody,#panel-results .rb-table tr,#panel-results .rb-table td{display:block;width:100%}
+  #panel-results .rb-table tr{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;margin-bottom:10px;padding:6px 10px;box-shadow:var(--shadow)}
+  #panel-results .rb-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed var(--line);padding:8px 2px;text-align:right}
+  #panel-results .rb-table td:last-child{border-bottom:none}
+  #panel-results .rb-table td::before{content:attr(data-label);font-weight:600;color:var(--ink-soft);font-size:.82rem;text-align:left;flex:0 0 auto}
+  #panel-results .rb-table td.rb-name{font-size:1rem}
+  #panel-results .rb-select,#panel-results .rb-roll{max-width:170px}
+  #panel-results .rb-actions{white-space:normal;flex-wrap:wrap;justify-content:flex-end}
+  .rb-modal-actions .btn{flex:1 1 100%}
+  .rb-modal-box{padding:18px!important}
+}
+@media (max-width:360px){
+  #panel-results .rb-marks-grid{grid-template-columns:1fr}
+  #panel-results .rb-tab{padding:9px 12px;font-size:.85rem}
+}
+    </style>
 <style id="notice-manager-easy">
 .nm-item{ flex-wrap:wrap; align-items:flex-start; gap:10px; }
 .nm-item .saved-notice-content{ flex:1 1 220px; min-width:0; }
@@ -2834,39 +2913,85 @@ table.due-table td.name-cell {
 
     <main>
 
-        <!-- ================= EXAM RESULTS ================= -->
+        <!-- ================= EXAM RESULTS (Result Builder V2) ================= -->
         <section class="panel" id="panel-results">
-            <div class="card">
-                <h2>পরীক্ষার ফলাফল তৈরি</h2>
-                <p class="sub">শ্রেণি ও পরীক্ষা নির্বাচন করে প্রত্যেক শিক্ষার্থীর নম্বর সংরক্ষণ করুন। নম্বরের ভিত্তিতে মেধাস্থান স্বয়ংক্রিয়ভাবে নির্ধারিত হবে; সমান নম্বর হলে রোল নম্বর অনুযায়ী আলাদা স্থান হবে।</p>
-                <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-                    <div class="field"><label>পরীক্ষার বছর</label><input id="resultYear" type="number" min="2000" max="2100"></div>
-                    <div class="field"><label>পরীক্ষার নাম</label><select id="resultExam"><option>১ম সাময়িক পরীক্ষা</option><option>২য় সাময়িক পরীক্ষা</option><option>অর্ধ-বার্ষিক পরীক্ষা</option><option>বার্ষিক পরীক্ষা</option><option>মডেল পরীক্ষা</option></select></div>
-                    <div class="field"><label>শ্রেণি</label><select id="resultClass"><option value="">শ্রেণি বাছাই করুন</option><option>শিশু শ্রেণি</option><option>প্রথম শ্রেণি</option><option>দ্বিতীয় শ্রেণি</option><option>তৃতীয় শ্রেণি</option></select></div>
-                    <div class="field"><label>শিক্ষার্থী (রোল অনুযায়ী)</label><select id="resultStudent"><option value="">আগে শ্রেণি বাছাই করুন</option></select></div>
+            <div class="rb-tabs" role="tablist">
+                <button type="button" class="rb-tab active" data-rb-tab="entry">📝 ফলাফল তৈরি</button>
+                <button type="button" class="rb-tab" data-rb-tab="list">📋 তালিকা ও প্রকাশ</button>
+                <button type="button" class="rb-tab" data-rb-tab="promote">🎓 শ্রেণি উন্নীতকরণ</button>
+                <button type="button" class="rb-tab" data-rb-tab="history">🗂️ শিক্ষার্থীর ইতিহাস</button>
+            </div>
+
+            <div class="card rb-card">
+                <h2>পরীক্ষা নির্বাচন</h2>
+                <p class="sub">বছর, পরীক্ষা ও শ্রেণি নির্বাচন করুন। নম্বরের ভিত্তিতে মেধাস্থান স্বয়ংক্রিয়ভাবে নির্ধারিত হবে; সমান নম্বর হলে রোল নম্বর অনুযায়ী আলাদা স্থান হবে।</p>
+                <div class="rb-grid">
+                    <div class="field"><label for="resultYear">পরীক্ষার বছর</label><input id="resultYear" type="number" inputmode="numeric" min="2000" max="2100"></div>
+                    <div class="field"><label for="resultExam">পরীক্ষার নাম</label><select id="resultExam"><option>১ম সাময়িক পরীক্ষা</option><option>২য় সাময়িক পরীক্ষা</option><option>অর্ধ-বার্ষিক পরীক্ষা</option><option>বার্ষিক পরীক্ষা</option><option>মডেল পরীক্ষা</option></select></div>
+                    <div class="field"><label for="resultClass">শ্রেণি</label><select id="resultClass"><option value="">শ্রেণি বাছাই করুন</option><option>শিশু শ্রেণি</option><option>প্রথম শ্রেণি</option><option>দ্বিতীয় শ্রেণি</option><option>তৃতীয় শ্রেণি</option></select></div>
                 </div>
-                <div id="resultMarksFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:15px"></div>
-                <button class="btn primary" id="saveResultBtn" type="button" style="margin-top:15px">ফলাফল সংরক্ষণ করুন</button>
-                <div id="resultAdminMsg" style="margin-top:12px"></div>
             </div>
-            <div class="card" style="margin-top:18px">
-                <h2>নির্বাচিত পরীক্ষার ফলাফল</h2>
-                <p class="sub">সব শিক্ষার্থীর ফলাফল তৈরি হলে তালিকা যাচাই করে প্রকাশ করুন। তালিকা রোল অনুযায়ী সাজানো থাকবে।</p>
-                <div id="adminSavedResults">শ্রেণি ও পরীক্ষা নির্বাচন করুন।</div>
-                <button class="btn primary" id="publishResultsBtn" type="button" style="margin-top:14px">সব ফলাফল পাবলিক করুন</button>
-                <div id="publishResultMsg" style="margin-top:10px"></div>
-            </div>
-            <div class="card" style="margin-top:18px">
-                <h2>বার্ষিক ফলাফলের ভিত্তিতে পরের শ্রেণিতে উত্তীর্ণ</h2>
-                <p class="sub">শুধু প্রকাশিত বার্ষিক ফলাফলের শিক্ষার্থীদের এখানে আনা হবে। উত্তীর্ণদের নতুন শ্রেণিতে নতুন শিক্ষার্থী রেকর্ড তৈরি হবে; পুরোনো শ্রেণি ও বেতন ইতিহাস মুছে ফেলা হবে না।</p>
-                <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-                    <div class="field"><label>বার্ষিক পরীক্ষার বছর</label><input id="promotionYear" type="number" min="2000" max="2100"></div>
-                    <div class="field"><label>যে শ্রেণির ফলাফল</label><select id="promotionClass"><option value="">শ্রেণি বাছাই করুন</option><option>শিশু শ্রেণি</option><option>প্রথম শ্রেণি</option><option>দ্বিতীয় শ্রেণি</option><option>তৃতীয় শ্রেণি</option></select></div>
+
+            <div class="rb-pane active" id="rb-pane-entry">
+                <div class="card rb-card">
+                    <h2>নম্বর ইনপুট</h2>
+                    <div class="rb-grid">
+                        <div class="field"><label for="resultStudent">শিক্ষার্থী (রোল অনুযায়ী)</label><select id="resultStudent"><option value="">আগে শ্রেণি বাছাই করুন</option></select></div>
+                        <div class="field"><label for="resultStatusMode">পাস/ফেইল স্ট্যাটাস</label>
+                            <select id="resultStatusMode"><option value="auto">অটোমেটিক (নম্বর অনুযায়ী)</option><option value="pass">উত্তীর্ণ (ম্যানুয়াল)</option><option value="fail">অনুত্তীর্ণ (ম্যানুয়াল)</option></select></div>
+                    </div>
+                    <div id="resultMarksFields" class="rb-marks-grid"></div>
+                    <button class="btn btn-primary rb-wide-btn" id="saveResultBtn" type="button">ফলাফল সংরক্ষণ করুন</button>
+                    <div id="resultAdminMsg" class="rb-msg"></div>
                 </div>
-                <div id="promotionPreview" style="margin-top:12px"></div>
-                <button class="btn primary" id="promoteStudentsBtn" type="button" style="margin-top:12px">উত্তীর্ণ শিক্ষার্থীদের পরের শ্রেণিতে যুক্ত করুন</button>
-                <div id="promotionMsg" style="margin-top:10px"></div>
             </div>
+
+            <div class="rb-pane" id="rb-pane-list">
+                <div class="card rb-card">
+                    <h2>নির্বাচিত পরীক্ষার ফলাফল</h2>
+                    <p class="sub">সব শিক্ষার্থীর ফলাফল তৈরি হলে তালিকা যাচাই করে প্রকাশ করুন। প্রতিটি শিক্ষার্থীর পাশে স্ট্যাটাস নিয়ন্ত্রণ আছে — পরিবর্তন করলে পাবলিক ফলাফল ও মার্কশিটেও সাথে সাথে আপডেট হবে।</p>
+                    <div id="adminSavedResults">শ্রেণি ও পরীক্ষা নির্বাচন করুন।</div>
+                    <button class="btn btn-primary rb-wide-btn" id="publishResultsBtn" type="button">সব ফলাফল পাবলিক করুন</button>
+                    <div id="publishResultMsg" class="rb-msg"></div>
+                </div>
+            </div>
+
+            <div class="rb-pane" id="rb-pane-promote">
+                <div class="card rb-card">
+                    <h2>শ্রেণি উন্নীতকরণ (Promote Students)</h2>
+                    <p class="sub">শুধু প্রকাশিত বার্ষিক ফলাফলের শিক্ষার্থীরা এখানে আসবে। আপনি যাদের টিক দেবেন কেবল তারাই পরের শ্রেণিতে যাবে; বাকিরা আগের শ্রেণিতেই থাকবে। পুরোনো শ্রেণির রোল, ফলাফল ও ফি হিসাব ইতিহাসে সংরক্ষিত থাকবে।</p>
+                    <div class="rb-grid">
+                        <div class="field"><label for="promotionYear">বার্ষিক পরীক্ষার বছর</label><input id="promotionYear" type="number" inputmode="numeric" min="2000" max="2100"></div>
+                        <div class="field"><label for="promotionClass">যে শ্রেণির ফলাফল</label><select id="promotionClass"><option value="">শ্রেণি বাছাই করুন</option><option>শিশু শ্রেণি</option><option>প্রথম শ্রেণি</option><option>দ্বিতীয় শ্রেণি</option><option>তৃতীয় শ্রেণি</option></select></div>
+                    </div>
+                    <div id="promotionList"></div>
+                    <div id="promotionActions" style="display:none"><button class="btn btn-primary rb-wide-btn" id="promoteStudentsBtn" type="button">নির্বাচিত শিক্ষার্থীদের পরবর্তী শ্রেণিতে পাঠান</button></div>
+                    <div id="promotionMsg" class="rb-msg"></div>
+                </div>
+                <div class="card rb-card">
+                    <h2>সাম্প্রতিক উন্নীতকরণ ও Undo</h2>
+                    <p class="sub">ভুল হলে এখান থেকে নিরাপদে আগের শ্রেণিতে ফিরিয়ে আনতে পারবেন।</p>
+                    <div id="promotionBatches"></div>
+                </div>
+            </div>
+
+            <div class="rb-pane" id="rb-pane-history">
+                <div class="card rb-card">
+                    <h2>শিক্ষার্থীর শ্রেণি-ইতিহাস</h2>
+                    <p class="sub">উন্নীত বা সমাপনী শিক্ষার্থীর পুরোনো শ্রেণির রোল, ফলাফল ও ফি হিসাব এখানে দেখা যাবে। কিছুই মুছে যায় না।</p>
+                    <div class="field"><label for="historySearch">নাম দিয়ে খুঁজুন</label><input id="historySearch" type="search" placeholder="শিক্ষার্থীর নাম"></div>
+                    <div id="historyList"></div>
+                </div>
+                <div class="card rb-card">
+                    <h2>তথ্য নিরীক্ষা ও নিরাপদ মাইগ্রেশন</h2>
+                    <p class="sub">পুরোনো শিক্ষার্থীদের স্থায়ী ID আছে কিনা এবং কেউ একসঙ্গে দুই শ্রেণিতে আছে কিনা পরীক্ষা করুন। নাম বা রোল মিলিয়ে অনুমান করা হয় না।</p>
+                    <button class="btn btn-ghost" id="historyAuditBtn" type="button">নিরীক্ষা চালান</button>
+                    <div id="historyAudit" class="rb-audit-box"></div>
+                    <div id="historyMsg" class="rb-msg"></div>
+                </div>
+            </div>
+
+            <div class="modal-overlay rb-modal" id="rbModal"><div class="modal-box rb-modal-box" id="rbModalBody"></div></div>
         </section>
 
         <!-- ================= EXAM ROUTINE (নতুন) ================= -->
@@ -4764,6 +4889,20 @@ ${feeLine}${dateLine}ধন্যবাদ
             if (!student.mobile) {
                 showMsg(admMsg, 'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।', false);
                 return;
+            }
+
+            /* Permanent student ID: keep on edit, create on new admission */
+            const prevStudent = isEditing ? await getStudent(editingRoll, editingClass) : null;
+            if (prevStudent) {
+                ['studentUid', 'enrollmentId', 'status', 'previousClass', 'previousRoll',
+                 'promotedFromYear', 'promotedAt', 'promotionBatchId'].forEach(k => {
+                    if (prevStudent[k] !== undefined) student[k] = prevStudent[k];
+                });
+            }
+            if (!student.studentUid) {
+                student.studentUid = rbNewId('stu_');
+                student.enrollmentId = student.enrollmentId || rbNewId('enr_');
+                student.status = 'current';
             }
 
             const submitBtn = document.getElementById('submitBtn');
@@ -7488,26 +7627,775 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
         function resultSortRoll(a,b){const x=String(a.roll),y=String(b.roll);const nx=Number(x),ny=Number(y);return Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:x.localeCompare(y,'bn');}
         let editingResultId = null;
         let editingResultWasPublished = false;
-        function resetResultEditor(){editingResultId=null;editingResultWasPublished=false;const b=document.getElementById('saveResultBtn');b.textContent='ফলাফল সংরক্ষণ করুন';document.getElementById('resultStudent').disabled=false;document.getElementById('resultAdminMsg').textContent='';}
-        async function editExamResult(id){try{const draft=await resultGet('examResultDrafts/'+id);const pub=await resultGet('publicResults/'+id);const rec=draft||pub;if(!rec)throw Error('ফলাফলটি পাওয়া যায়নি।');editingResultId=id;editingResultWasPublished=!!pub;document.getElementById('resultYear').value=rec.year;document.getElementById('resultExam').value=rec.exam;document.getElementById('resultClass').value=rec.className;await buildResultMarkInputs();await loadResultStudents();const sel=document.getElementById('resultStudent');sel.value=String(rec.roll);sel.disabled=true;document.querySelectorAll('.result-mark-row').forEach(row=>{const m=(rec.marks||[]).find(x=>x.subject===row.dataset.subject);const input=row.querySelector('.result-mark');const absent=row.querySelector('.result-absent');if(m?.absent){absent.checked=true;input.disabled=true;input.value='';}else{input.value=m?.mark??0;}});document.getElementById('saveResultBtn').textContent='পরিবর্তন সংরক্ষণ করুন';document.getElementById('resultMarksFields').scrollIntoView({behavior:'smooth',block:'center'});resultMsg(`রোল ${rec.roll}-এর ফলাফল সম্পাদনার জন্য খোলা হয়েছে।`);}catch(e){resultMsg('সম্পাদনা করা যায়নি: '+e.message,false);}}
-        async function deleteExamResult(id){if(!confirm('এই শিক্ষার্থীর ফলাফল খসড়া ও পাবলিক তালিকা—দুই জায়গা থেকেই মুছে ফেলবেন?'))return;try{const draft=await resultGet('examResultDrafts/'+id),pub=await resultGet('publicResults/'+id);if(!draft&&!pub)throw Error('ফলাফলটি আর পাওয়া যাচ্ছে না।');const rec=draft||pub,group=`${rec.year}_${encodeURIComponent(rec.exam)}_${rec.classCode}`,db=await resultDb();await window.firebaseFns.remove(window.firebaseFns.ref(db,'examResultDrafts/'+id));await window.firebaseFns.remove(window.firebaseFns.ref(db,'publicResults/'+id));const remaining=Object.entries(await resultGet('publicResults')||{}).filter(([k])=>k.startsWith(group+'_'));const meta=await resultGet('publicResultsMeta/'+group);if(meta){if(remaining.length)await resultSet('publicResultsMeta/'+group,{...meta,totalStudents:remaining.length,updatedAt:Date.now()});else await window.firebaseFns.remove(window.firebaseFns.ref(db,'publicResultsMeta/'+group));}await loadResultStudents();await loadAdminSavedResults();resultMsg(`রোল ${rec.roll}-এর ফলাফল মুছে ফেলা হয়েছে।`);}catch(e){resultMsg('মুছতে পারা যায়নি: '+e.message,false);}}
-        async function buildResultMarkInputs(){const cls=document.getElementById('resultClass').value,box=document.getElementById('resultMarksFields');box.innerHTML='';(resultSubjectsByClass[cls]||[]).forEach(subject=>{const d=document.createElement('div');d.className='field result-mark-row';d.dataset.subject=subject;d.innerHTML=`<label>${resultEsc(subject)} (১০০)</label><input class="result-mark" data-subject="${resultEsc(subject)}" type="number" min="0" max="100" value="0" step="0.5"><label style="display:flex;align-items:center;gap:7px;margin-top:7px;font-weight:500"><input class="result-absent" type="checkbox" style="width:auto;margin:0"> অনুপস্থিত</label>`;const absent=d.querySelector('.result-absent'),mark=d.querySelector('.result-mark');absent.addEventListener('change',()=>{mark.disabled=absent.checked;if(absent.checked)mark.value='';else mark.value='0';});box.appendChild(d);});}
-        async function loadResultStudents(){const cls=document.getElementById('resultClass').value,sel=document.getElementById('resultStudent');sel.innerHTML='<option value="">শিক্ষার্থী বাছাই করুন</option>';if(!cls)return;try{const group=resultGroupKey(),drafts=await resultGet('examResultDrafts')||{},published=await resultGet('publicResults')||{},done=new Set([...Object.keys(drafts),...Object.keys(published)]),code=resultClassCodes[cls],keys=await storeListKeys('student:'+code+':'),students=[];for(const key of keys){const raw=await storeGet(key);let st;try{st=typeof raw==='string'?JSON.parse(raw):raw;}catch(_){continue;}if(!st||!st.name)continue;const roll=String(st.roll??key.split(':').pop()),id=group?resultRecordId(group,roll):'';if(id&&done.has(id)&&id!==editingResultId)continue;students.push({roll,name:st.name});}students.sort(resultSortRoll);students.forEach(st=>{const op=document.createElement('option');op.value=st.roll;op.textContent=`রোল ${st.roll} — ${st.name}`;op.dataset.name=st.name;sel.appendChild(op);});if(!students.length)sel.innerHTML='<option value="">এই পরীক্ষায় বাকি শিক্ষার্থীর ফলাফল তৈরি হয়ে গেছে</option>';}catch(e){resultMsg(e.message,false);}}
-        async function saveExamResultToFirebase(){const btn=document.getElementById('saveResultBtn');const wasEditing=!!editingResultId;try{const year=document.getElementById('resultYear').value,exam=document.getElementById('resultExam').value,cls=document.getElementById('resultClass').value,sel=document.getElementById('resultStudent'),roll=sel.value,name=sel.selectedOptions[0]?.dataset.name;if(!year||!cls||!roll||!name)throw Error('বছর, শ্রেণি ও শিক্ষার্থী নির্বাচন করুন।');const wasPublished=editingResultWasPublished,group=resultGroupKey(),id=editingResultId||resultRecordId(group,roll);if(!editingResultId){const existingDraft=await resultGet('examResultDrafts/'+id),existingPublished=await resultGet('publicResults/'+id);if(existingDraft||existingPublished)throw Error(`রোল ${roll}-এর ফলাফল আগে থেকেই তৈরি আছে। তালিকা থেকে সম্পাদনা করুন।`);}const rows=[...document.querySelectorAll('.result-mark-row')];const marks=rows.map(row=>{const absent=row.querySelector('.result-absent').checked;return {subject:row.dataset.subject,mark:absent?null:Number(row.querySelector('.result-mark').value),absent};});if(!marks.length||marks.some(x=>!x.absent&&(!Number.isFinite(x.mark)||x.mark<0||x.mark>100)))throw Error('প্রতিটি বিষয়ের নম্বর ০ থেকে ১০০-এর মধ্যে দিন অথবা অনুপস্থিত নির্বাচন করুন।');const total=marks.reduce((a,b)=>a+(b.absent?0:b.mark),0),full=marks.length*100,average=total/marks.length,allAbsent=marks.every(x=>x.absent),previous=editingResultId?(await resultGet('examResultDrafts/'+id)||await resultGet('publicResults/'+id)):null,record={year:Number(year),exam,className:cls,classCode:resultClassCodes[cls],roll:String(roll),studentName:name,marks,total,fullMarks:full,average:Number(average.toFixed(2)),grade:allAbsent?'অনুপস্থিত':resultGrade(average),status:allAbsent?'অনুপস্থিত':'উপস্থিত',createdAt:previous?.createdAt||Date.now(),updatedAt:Date.now(),published:wasPublished};await resultSet('examResultDrafts/'+id,record);if(wasPublished){const drafts=await resultGet('examResultDrafts')||{},prefix=group+'_',ranked=Object.entries(drafts).filter(([key])=>key.startsWith(prefix)).map(([key,r])=>({id:key,...r})).sort((a,b)=>(a.status==='অনুপস্থিত')-(b.status==='অনুপস্থিত')||b.total-a.total||resultSortRoll(a,b));ranked.forEach((r,i)=>{r.position=i+1;r.published=true;r.publishedAt=Date.now();});for(const r of ranked){const {id:rid,...data}=r;await resultSet('publicResults/'+rid,data);}const meta=await resultGet('publicResultsMeta/'+group);if(meta)await resultSet('publicResultsMeta/'+group,{...meta,totalStudents:ranked.length,updatedAt:Date.now()});}resetResultEditor();resultMsg(wasPublished?'প্রকাশিত ফলাফল সংশোধন করে পাবলিক পেজেও আপডেট করা হয়েছে।':`রোল ${roll}-এর ফলাফল খসড়া হিসেবে সংরক্ষিত হয়েছে।`);await loadResultStudents();await loadAdminSavedResults();}catch(e){console.error(e);resultMsg('সংরক্ষণ হয়নি: '+e.message,false);}finally{btn.disabled=false;btn.textContent=editingResultId?'পরিবর্তন সংরক্ষণ করুন':'ফলাফল সংরক্ষণ করুন';}}
-        async function loadAdminSavedResults(){const box=document.getElementById('adminSavedResults');if(!box)return;const group=resultGroupKey();if(!group){box.textContent='বছর, শ্রেণি ও পরীক্ষা নির্বাচন করুন।';return;}try{const drafts=await resultGet('examResultDrafts')||{},published=await resultGet('publicResults')||{},prefix=group+'_',ids=new Set([...Object.keys(drafts).filter(id=>id.startsWith(prefix)),...Object.keys(published).filter(id=>id.startsWith(prefix))]),students=[...ids].map(id=>({id,record:drafts[id]||published[id],isPublished:!!published[id]})).sort((a,b)=>resultSortRoll(a.record,b.record)),ranked=[...students].sort((a,b)=>(a.record.status==='অনুপস্থিত')-(b.record.status==='অনুপস্থিত')||Number(b.record.total||0)-Number(a.record.total||0)||resultSortRoll(a.record,b.record));ranked.forEach((x,i)=>{x.record.position=i+1;});const pos=new Map(ranked.map(x=>[String(x.record.roll),x.record.position]));box.innerHTML=students.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>রোল</th><th>নাম</th><th>মোট</th><th>গ্রেড</th><th>মেধাস্থান</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${students.map(x=>{const r=x.record;return `<tr><td>${resultEsc(r.roll)}</td><td>${resultEsc(r.studentName)}</td><td>${r.status==='অনুপস্থিত'?'—':`${resultBn(r.total)}/${resultBn(r.fullMarks)}`}</td><td>${resultEsc(r.grade)}</td><td>${resultBn(pos.get(String(r.roll)))}</td><td>${x.isPublished?'প্রকাশিত':'খসড়া'}</td><td><button type="button" class="btn btn-sm" data-edit-result="${resultEsc(x.id)}">সম্পাদনা</button> <button type="button" class="btn btn-alert btn-sm" data-remove-result="${resultEsc(x.id)}">মুছুন</button></td></tr>`;}).join('')}</tbody></table></div><p>সংরক্ষিত: ${resultBn(students.length)} জন</p>`:'এখনো কোনো ফলাফল তৈরি হয়নি।';box.querySelectorAll('[data-edit-result]').forEach(b=>b.addEventListener('click',()=>editExamResult(b.dataset.editResult)));box.querySelectorAll('[data-remove-result]').forEach(b=>b.addEventListener('click',()=>deleteExamResult(b.dataset.removeResult)));const publishedCount=students.filter(x=>x.isPublished).length,btn=document.getElementById('publishResultsBtn');btn.textContent=publishedCount?'প্রকাশ বন্ধ করুন':'সব ফলাফল প্রকাশ করুন';btn.dataset.action=publishedCount?'unpublish':'publish';btn.disabled=!students.length;resultMsg(publishedCount?'ফলাফল বর্তমানে প্রকাশিত আছে। চাইলে প্রকাশ বন্ধ করতে পারেন।':'প্রকাশের আগে সব শিক্ষার্থীর ফলাফল তৈরি ও যাচাই করুন।',true,'publishResultMsg');}catch(e){box.textContent='ফলাফল লোড হয়নি: '+e.message;}}
-        async function publishAllExamResults(){const btn=document.getElementById('publishResultsBtn');try{const group=resultGroupKey(),cls=document.getElementById('resultClass').value;if(!group||!cls)throw Error('বছর, শ্রেণি ও পরীক্ষা নির্বাচন করুন।');const drafts=await resultGet('examResultDrafts')||{},published=await resultGet('publicResults')||{},prefix=group+'_',records=Object.entries(drafts).filter(([id])=>id.startsWith(prefix));if(btn.dataset.action==='unpublish'){if(!confirm('এই পরীক্ষার প্রকাশিত ফলাফল কি পাবলিক পেজ থেকে বন্ধ করবেন? খসড়া ফলাফল মুছে যাবে না।'))return;const db=await resultDb();for(const id of Object.keys(published).filter(id=>id.startsWith(prefix)))await window.firebaseFns.remove(window.firebaseFns.ref(db,'publicResults/'+id));await window.firebaseFns.remove(window.firebaseFns.ref(db,'publicResultsMeta/'+group));await loadAdminSavedResults();resultMsg('ফলাফল প্রকাশ বন্ধ করা হয়েছে। খসড়া ফলাফল সংরক্ষিত আছে।',true,'publishResultMsg');return;}const keys=await storeListKeys('student:'+resultClassCodes[cls]+':');if(!keys.length)throw Error('এই শ্রেণিতে শিক্ষার্থী নেই।');if(records.length!==keys.length)throw Error(`সব শিক্ষার্থীর ফলাফল তৈরি হয়নি। মোট শিক্ষার্থী ${keys.length} জন, ফলাফল তৈরি ${records.length} জন।`);const ranked=records.map(([id,r])=>({id,...r})).sort((a,b)=>(a.status==='অনুপস্থিত')-(b.status==='অনুপস্থিত')||b.total-a.total||resultSortRoll(a,b));ranked.forEach((r,i)=>{r.position=i+1;r.published=true;r.publishedAt=Date.now();});for(const r of ranked){const {id,...record}=r;await resultSet('publicResults/'+id,record);}await resultSet('publicResultsMeta/'+group,{year:Number(document.getElementById('resultYear').value),exam:document.getElementById('resultExam').value,className:cls,totalStudents:ranked.length,published:true,publishedAt:Date.now()});resultMsg('সফলভাবে সব শিক্ষার্থীর ফলাফল পাবলিক করা হয়েছে।');await loadAdminSavedResults();}catch(e){console.error(e);resultMsg(e.message,false,'publishResultMsg');}finally{btn.disabled=false;}}
-        async function loadPromotionPreview(){const box=document.getElementById('promotionPreview'),cls=document.getElementById('promotionClass').value,year=document.getElementById('promotionYear').value;box.innerHTML='';if(!cls||!year)return;try{const group=`${year}_${encodeURIComponent('বার্ষিক পরীক্ষা')}_${resultClassCodes[cls]}`,meta=await resultGet('publicResultsMeta/'+group);if(!meta?.published)throw Error('এই বছরের বার্ষিক ফলাফল এখনো পাবলিক করা হয়নি।');const data=await resultGet('publicResults')||{},rows=Object.entries(data).filter(([id,r])=>id.startsWith(group+'_')&&r.published).map(([id,r])=>({id,...r})).sort(resultSortRoll);const pass=rows.filter(r=>Number(r.average)>=33);box.innerHTML=`মোট ${resultBn(rows.length)} জন • উত্তীর্ণ ${resultBn(pass.length)} জন • অনুত্তীর্ণ ${resultBn(rows.length-pass.length)} জন`;box.dataset.group=group;}catch(e){box.textContent=e.message;box.dataset.group='';}}
-        async function promoteAnnualStudents(){const btn=document.getElementById('promoteStudentsBtn');try{const cls=document.getElementById('promotionClass').value,year=document.getElementById('promotionYear').value,group=document.getElementById('promotionPreview').dataset.group;if(!cls||!year||!group)throw Error('প্রকাশিত বার্ষিক ফলাফল নির্বাচন করুন।');if(!confirm('উত্তীর্ণ শিক্ষার্থীদের পরের শ্রেণিতে নতুন শিক্ষার্থী হিসেবে যুক্ত করবেন? পুরোনো রেকর্ড অক্ষত থাকবে।'))return;const toIndex=resultClassOrder.indexOf(cls);if(toIndex<0||toIndex===3)throw Error('তৃতীয় শ্রেণির পর এই ব্যবস্থায় পরের শ্রেণি নির্ধারিত নেই।');const nextClass=resultClassOrder[toIndex+1],fromCode=resultClassCodes[cls],toCode=resultClassCodes[nextClass],data=await resultGet('publicResults')||{},rows=Object.entries(data).filter(([id,r])=>id.startsWith(group+'_')&&r.published&&Number(r.average)>=33).map(([id,r])=>r).sort(resultSortRoll);if(!rows.length)throw Error('উত্তীর্ণ শিক্ষার্থী পাওয়া যায়নি।');let added=0,skipped=[];for(const r of rows){const source=await getStudent(r.roll,cls);if(!source){skipped.push(`${r.roll} (মূল শিক্ষার্থী তথ্য নেই)`);continue;}const targetKey=`student:${toCode}:${r.roll}`,exists=await storeGet(targetKey);if(exists){skipped.push(`${r.roll} (পরের শ্রেণিতে একই রোল আগে থেকেই আছে)`);continue;}const promoted={...source,className:nextClass,previousClass:cls,promotedFromYear:Number(year),promotedAt:Date.now()};await storeSet(targetKey,JSON.stringify(promoted));const oldFee=await getFees(r.roll,cls);await storeSet(`fee:${toCode}:${r.roll}`,JSON.stringify([]));await resultSet(`studentPromotionHistory/${year}/${fromCode}_${encodeURIComponent(String(r.roll))}`,{roll:String(r.roll),name:source.name,fromClass:cls,toClass:nextClass,year:Number(year),average:r.average,grade:r.grade,previousFeeRecordPreserved:true,previousFeeCount:Array.isArray(oldFee)?oldFee.length:0,promotedAt:Date.now()});added++;}resultMsg(`পরের শ্রেণিতে ${added} জন যুক্ত হয়েছে। ${skipped.length? 'যাদের যুক্ত করা যায়নি: '+skipped.join(', '):'সব উত্তীর্ণ শিক্ষার্থী যুক্ত হয়েছে।'}`,skipped.length===0,'promotionMsg');}catch(e){console.error(e);resultMsg(e.message,false,'promotionMsg');}finally{btn.disabled=false;btn.textContent='উত্তীর্ণ শিক্ষার্থীদের পরের শ্রেণিতে যুক্ত করুন';}}
-        document.getElementById('resultClass')?.addEventListener('change',async()=>{resetResultEditor();await buildResultMarkInputs();await loadResultStudents();await loadAdminSavedResults();});
-        ['resultYear','resultExam'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>{resetResultEditor();loadAdminSavedResults();}));
-        document.getElementById('saveResultBtn')?.addEventListener('click',function(){this.disabled=true;this.textContent='সংরক্ষণ হচ্ছে...';saveExamResultToFirebase();});
-        document.getElementById('publishResultsBtn')?.addEventListener('click',function(){this.disabled=true;this.textContent=this.dataset.action==='unpublish'?'বন্ধ হচ্ছে...':'প্রকাশ হচ্ছে...';publishAllExamResults();});
-        document.getElementById('promotionClass')?.addEventListener('change',loadPromotionPreview);
-        document.getElementById('promotionYear')?.addEventListener('change',loadPromotionPreview);
-        document.getElementById('promoteStudentsBtn')?.addEventListener('click',function(){this.disabled=true;this.textContent='যুক্ত হচ্ছে...';promoteAnnualStudents();});
-        document.querySelector('.tab-btn[data-tab="results"]')?.addEventListener('click',()=>{loadAdminSavedResults();});
-        document.getElementById('resultYear').value=new Date().getFullYear();
-        document.getElementById('promotionYear').value=new Date().getFullYear();
+        /* ===================== RB-CORE-START =====================
+           Result Builder V2 — core logic (no DOM here, so it can be tested)
+           New data lives only under studentPromotionHistory/v2/...
+           (that node is already admin-only in your current Firebase Rules).
+           Current students stay in madrasaData/student:<code>:<roll> as JSON strings.
+        ========================================================= */
+        const RB_HIST = 'studentPromotionHistory/v2';
+        const RB_ANNUAL = 'বার্ষিক পরীক্ষা';
+        const RB_CLASS_LABEL = {c0:'শিশু শ্রেণি',c1:'প্রথম শ্রেণি',c2:'দ্বিতীয় শ্রেণি',c3:'তৃতীয় শ্রেণি'};
+        const RB_NEXT = {c0:'c1',c1:'c2',c2:'c3',c3:null};
+        const rbKey = s => encodeURIComponent(String(s)).replace(/\./g,'%2E');
+        function rbNewId(prefix){
+            const a = new Uint8Array(10);
+            (window.crypto || window.msCrypto).getRandomValues(a);
+            return prefix + Date.now().toString(36) + Array.from(a, b => b.toString(16).padStart(2,'0')).join('');
+        }
+
+        /* ---------- Pass / Fail (Automatic + Admin override) ---------- */
+        function rbStatusLabel(s){ return s === 'pass' ? 'উত্তীর্ণ' : s === 'fail' ? 'অনুত্তীর্ণ' : 'অনুপস্থিত'; }
+        function rbAutoStatus(rec){
+            const marks = Array.isArray(rec.marks) ? rec.marks : [];
+            const isAbs = m => !m || m.absent === true || m.mark === null || m.mark === undefined || m.mark === '';
+            if (rec.status === 'অনুপস্থিত' || (marks.length && marks.every(isAbs))) return 'absent';
+            if (rec.average === undefined || rec.average === null) {
+                if (rec.grade) return rec.grade === 'F' ? 'fail' : 'pass';
+                const sum = marks.reduce((a,m) => a + (isAbs(m) ? 0 : Number(m.mark) || 0), 0);
+                return (marks.length ? sum / marks.length : 0) >= 33 ? 'pass' : 'fail';
+            }
+            return Number(rec.average) >= 33 ? 'pass' : 'fail';
+        }
+        function rbFinalStatus(rec){
+            const m = rec && rec.statusMode;
+            return (m === 'pass' || m === 'fail') ? m : rbAutoStatus(rec || {});
+        }
+
+        /* ---------- Firebase helpers (admin session) ---------- */
+        async function rbUpdate(paths){
+            const db = await resultDb();
+            const r = await window.firebaseFns.update(window.firebaseFns.ref(db), paths);
+            rbSyncCache(paths);
+            return r;
+        }
+        function rbSyncCache(paths){
+            Object.keys(paths).forEach(p => {
+                if (!p.startsWith('madrasaData/')) return;
+                const k = p.slice('madrasaData/'.length), v = paths[p];
+                if (v === null) { delete memStore[k]; if (firebaseDataCache) delete firebaseDataCache[k]; }
+                else { memStore[k] = v; if (firebaseDataCache) firebaseDataCache[k] = v; }
+            });
+        }
+        function rbParse(raw){
+            if (raw === null || raw === undefined) return null;
+            if (typeof raw === 'object') return raw;
+            try { return JSON.parse(raw); } catch (_) { return null; }
+        }
+        async function rbReadStudent(code, roll){ return rbParse(await resultGet(`madrasaData/student:${code}:${roll}`)); }
+        function rbFeeSummary(raw){
+            const list = rbParse(raw);
+            if (!Array.isArray(list)) return {count:0,totalPaid:0};
+            return {count:list.length, totalPaid:list.reduce((a,x) => a + (Number(x && x.amount) || 0), 0)};
+        }
+        function rbIsEmptyFee(raw){
+            if (raw === null || raw === undefined || raw === '') return true;
+            const l = rbParse(raw);
+            return Array.isArray(l) && l.length === 0;
+        }
+
+        /* ---------- every current student is scanned once for duplicates ---------- */
+        async function rbListCurrentStudents(){
+            const keys = await storeListKeys('student:');
+            const out = [];
+            for (const key of keys) {
+                const s = rbParse(await storeGet(key));
+                if (s && s.name) out.push({key, code: key.split(':')[1], student: s});
+            }
+            return out;
+        }
+        async function rbFindDuplicateCurrent(){
+            const all = await rbListCurrentStudents(), by = {};
+            all.forEach(x => { if (x.student.studentUid) (by[x.student.studentUid] = by[x.student.studentUid] || []).push(x); });
+            return Object.entries(by).filter(([,l]) => l.length > 1).map(([uid,l]) => ({uid, items:l}));
+        }
+
+        /* ---------- Move one student: promote / graduate (atomic multi-path update) ---------- */
+        async function rbMoveStudent(opt){
+            const {fromCode, toCode, roll, newRoll, kind, year, batchId, resultRec, resultId, expectedName} = opt;
+            const isGrad = kind === 'graduate';
+            if (!RB_CLASS_LABEL[fromCode]) throw Error('অজানা শ্রেণি।');
+            if (isGrad && fromCode !== 'c3') throw Error('শুধু তৃতীয় শ্রেণির শিক্ষার্থী সমাপনী (Graduated) হতে পারে।');
+            if (!isGrad && fromCode === 'c3') throw Error('তৃতীয় শ্রেণি চূড়ান্ত শ্রেণি; এখান থেকে অন্য শ্রেণিতে পাঠানো যায় না।');
+            if (!isGrad && RB_NEXT[fromCode] !== toCode) throw Error('শ্রেণি ক্রম ভুল: ' + fromCode + ' → ' + toCode);
+
+            const srcKey = `student:${fromCode}:${roll}`, feeSrcKey = `fee:${fromCode}:${roll}`;
+            const source = await rbReadStudent(fromCode, roll);
+            if (!source) throw Error('রোল ' + roll + ': বর্তমান শিক্ষার্থী পাওয়া যায়নি (আগেই সরানো হয়েছে?)।');
+            if (expectedName && String(source.name).trim() !== String(expectedName).trim())
+                throw Error('রোল ' + roll + ': ফলাফলের নাম ও শিক্ষার্থীর নাম মেলেনি।');
+            if (source.status === 'graduated') throw Error('রোল ' + roll + ': শিক্ষার্থী আগেই সমাপনী হয়েছে।');
+
+            const uid = source.studentUid || rbNewId('stu_');
+            const annualKey = `annual_${year}_${fromCode}`;
+            const claimPath = `${RB_HIST}/promoted/${annualKey}/${uid}`;
+
+            // 1) duplicate protection: claim (uid, annual exam) atomically
+            const db = await resultDb(), f = window.firebaseFns;
+            const claim = await f.runTransaction(f.ref(db, claimPath), cur => cur === null || cur === undefined ? {batchId, at: Date.now(), kind} : undefined);
+            if (!claim.committed) throw Error('রোল ' + roll + ': এই বার্ষিক পরীক্ষার ভিত্তিতে ইতিমধ্যে ' + (isGrad ? 'সমাপনী' : 'উন্নীত') + ' করা হয়েছে।');
+
+            try {
+                // 2) checks on the target class
+                let newKey = null, newFeeKey = null;
+                if (!isGrad) {
+                    if (newRoll === undefined || newRoll === null || String(newRoll).trim() === '') throw Error('রোল ' + roll + ': নতুন রোল দিন।');
+                    if (!/^[0-9A-Za-z\u0980-\u09FF]+$/.test(String(newRoll).trim())) throw Error('রোল ' + roll + ': নতুন রোলে শুধু অক্ষর/সংখ্যা ব্যবহার করুন।');
+                    newKey = `student:${toCode}:${String(newRoll).trim()}`;
+                    newFeeKey = `fee:${toCode}:${String(newRoll).trim()}`;
+                    if (await resultGet('madrasaData/' + newKey)) throw Error('রোল ' + roll + ': পরের শ্রেণিতে রোল ' + newRoll + ' আগে থেকেই আছে।');
+                    if (!rbIsEmptyFee(await resultGet('madrasaData/' + newFeeKey))) throw Error('রোল ' + roll + ': পরের শ্রেণির রোল ' + newRoll + '-এর নামে পুরোনো ফি রেকর্ড আছে।');
+                }
+                const dupe = (await rbListCurrentStudents()).filter(x => x.student.studentUid === uid && x.key !== srcKey);
+                if (dupe.length) throw Error('রোল ' + roll + ': এই শিক্ষার্থী ইতিমধ্যে আরেকটি শ্রেণিতে Current হিসেবে আছে (' + dupe.map(d => d.key).join(', ') + ')।');
+
+                // 3) build records
+                const now = Date.now(), nowIso = new Date(now).toISOString();
+                const oldEnrId = source.enrollmentId || rbNewId('enr_');
+                const feeRaw = await resultGet('madrasaData/' + feeSrcKey);
+                const oldSnapshot = {...source, studentUid: uid, enrollmentId: oldEnrId};
+                const profile = await resultGet(`${RB_HIST}/students/${uid}/profile`);
+                const paths = {};
+                paths[`${RB_HIST}/students/${uid}/profile`] = {
+                    uid, name: source.name, createdAt: (profile && profile.createdAt) || now, updatedAt: now
+                };
+                const oldEnr = {
+                    enrollmentId: oldEnrId, classCode: fromCode, className: RB_CLASS_LABEL[fromCode], roll: String(source.roll),
+                    studentName: source.name, admissionDate: source.admissionDate || '',
+                    studentSnapshotRaw: JSON.stringify(oldSnapshot),
+                    feeKey: feeSrcKey, feeSnapshotRaw: (feeRaw === null || feeRaw === undefined) ? null : (typeof feeRaw === 'string' ? feeRaw : JSON.stringify(feeRaw)),
+                    feeSummary: rbFeeSummary(feeRaw),
+                    status: isGrad ? 'graduated' : 'promoted',
+                    leftAt: now, batchId, year: Number(year),
+                    annualResult: resultRec ? {
+                        id: resultId || null, exam: resultRec.exam, year: resultRec.year, total: resultRec.total, fullMarks: resultRec.fullMarks,
+                        average: resultRec.average, grade: resultRec.grade, position: resultRec.position || null,
+                        statusMode: resultRec.statusMode || 'auto', finalStatus: rbFinalStatus(resultRec)
+                    } : null
+                };
+                let newEnrId = null, newStudent = null;
+                if (!isGrad) {
+                    newEnrId = rbNewId('enr_');
+                    oldEnr.toClassCode = toCode; oldEnr.toRoll = String(newRoll).trim(); oldEnr.nextEnrollmentId = newEnrId;
+                    newStudent = {...source, className: RB_CLASS_LABEL[toCode], roll: String(newRoll).trim(),
+                        studentUid: uid, enrollmentId: newEnrId, status: 'current',
+                        previousClass: RB_CLASS_LABEL[fromCode], previousRoll: String(source.roll),
+                        promotedFromYear: Number(year), promotedAt: now, promotionBatchId: batchId, updatedAt: nowIso};
+                    paths[`${RB_HIST}/students/${uid}/enrollments/${newEnrId}`] = {
+                        enrollmentId: newEnrId, classCode: toCode, className: RB_CLASS_LABEL[toCode], roll: String(newRoll).trim(),
+                        studentName: source.name, status: 'current', startedAt: now, batchId, fromEnrollmentId: oldEnrId
+                    };
+                    paths[`${RB_HIST}/students/${uid}/current`] = {status: 'current', classCode: toCode, roll: String(newRoll).trim(), enrollmentId: newEnrId, updatedAt: now};
+                } else {
+                    paths[`${RB_HIST}/students/${uid}/current`] = {status: 'graduated', lastClassCode: 'c3', lastRoll: String(source.roll), lastEnrollmentId: oldEnrId, graduatedAt: now, year: Number(year), updatedAt: now};
+                }
+                paths[`${RB_HIST}/students/${uid}/enrollments/${oldEnrId}`] = oldEnr;
+                paths[`${RB_HIST}/batches/${batchId}/items/${uid}`] = {
+                    uid, name: source.name, kind, year: Number(year), fromCode, fromRoll: String(source.roll),
+                    toCode: isGrad ? null : toCode, toRoll: isGrad ? null : String(newRoll).trim(),
+                    oldEnrollmentId: oldEnrId, newEnrollmentId: newEnrId, at: now, undone: false
+                };
+                // current-student side (madrasaData keeps JSON strings)
+                paths['madrasaData/' + srcKey] = null;
+                if (feeRaw !== null && feeRaw !== undefined) paths['madrasaData/' + feeSrcKey] = null;
+                if (!isGrad) {
+                    paths['madrasaData/' + newKey] = JSON.stringify(newStudent);
+                    paths['madrasaData/' + newFeeKey] = '[]';
+                }
+                await rbUpdate(paths);   // one atomic write: old class out, new class in, history saved
+
+                // 4) verify
+                const checkEnr = await resultGet(`${RB_HIST}/students/${uid}/enrollments/${oldEnrId}`);
+                const stillOld = await resultGet('madrasaData/' + srcKey);
+                if (!checkEnr || stillOld) throw Error('রোল ' + roll + ': সংরক্ষণ যাচাই ব্যর্থ — অনুগ্রহ করে হিস্ট্রি দেখুন।');
+                return {uid, newRoll: isGrad ? null : String(newRoll).trim(), oldEnrId, newEnrId};
+            } catch (e) {
+                // release the claim only if nothing was written for this student
+                try {
+                    const still = await resultGet('madrasaData/' + srcKey);
+                    if (still) await f.remove(f.ref(db, claimPath));
+                } catch (_) {}
+                throw e;
+            }
+        }
+
+        /* ---------- Undo (one student of a batch) ---------- */
+        async function rbUndoItem(batchId, uid){
+            const itemPath = `${RB_HIST}/batches/${batchId}/items/${uid}`;
+            const item = await resultGet(itemPath);
+            if (!item) throw Error('উন্নীতকরণ রেকর্ড পাওয়া যায়নি।');
+            if (item.undone) throw Error(item.name + ': আগেই Undo করা হয়েছে।');
+            const oldEnr = await resultGet(`${RB_HIST}/students/${uid}/enrollments/${item.oldEnrollmentId}`);
+            if (!oldEnr || !oldEnr.studentSnapshotRaw) throw Error(item.name + ': পুরোনো ক্লাসের সংরক্ষিত রেকর্ড পাওয়া যায়নি।');
+            const srcKey = `student:${item.fromCode}:${item.fromRoll}`, feeSrcKey = `fee:${item.fromCode}:${item.fromRoll}`;
+            if (await resultGet('madrasaData/' + srcKey)) throw Error(item.name + ': পুরোনো শ্রেণিতে রোল ' + item.fromRoll + ' এখন অন্য কারও দখলে।');
+            if (!rbIsEmptyFee(await resultGet('madrasaData/' + feeSrcKey))) throw Error(item.name + ': পুরোনো শ্রেণির ফি রেকর্ডের জায়গা খালি নেই।');
+
+            const paths = {};
+            const snap = rbParse(oldEnr.studentSnapshotRaw);
+            const now = Date.now();
+            if (item.kind === 'graduate') {
+                const cur = await resultGet(`${RB_HIST}/students/${uid}/current`);
+                if (!cur || cur.status !== 'graduated') throw Error(item.name + ': শিক্ষার্থীর অবস্থা আর সমাপনী নয়।');
+            } else {
+                const newKey = `student:${item.toCode}:${item.toRoll}`, newFeeKey = `fee:${item.toCode}:${item.toRoll}`;
+                const tgt = await rbReadStudent(item.toCode, item.toRoll);
+                if (!tgt || tgt.studentUid !== uid || tgt.enrollmentId !== item.newEnrollmentId)
+                    throw Error(item.name + ': নতুন শ্রেণির রেকর্ড পরে পরিবর্তিত হয়েছে (যেমন আবার উন্নীত/মুছে ফেলা), তাই Undo নিরাপদ নয়।');
+                if (!rbIsEmptyFee(await resultGet('madrasaData/' + newFeeKey))) throw Error(item.name + ': নতুন শ্রেণিতে ফি এন্ট্রি আছে। আগে সেগুলো ঠিক করুন, তারপর Undo করুন।');
+                paths['madrasaData/' + newKey] = null;
+                if (await resultGet('madrasaData/' + newFeeKey) !== null) paths['madrasaData/' + newFeeKey] = null;
+                paths[`${RB_HIST}/students/${uid}/enrollments/${item.newEnrollmentId}/status`] = 'reverted';
+                paths[`${RB_HIST}/students/${uid}/enrollments/${item.newEnrollmentId}/revertedAt`] = now;
+            }
+            paths['madrasaData/' + srcKey] = JSON.stringify(snap);
+            if (oldEnr.feeSnapshotRaw !== null && oldEnr.feeSnapshotRaw !== undefined) paths['madrasaData/' + feeSrcKey] = oldEnr.feeSnapshotRaw;
+            paths[`${RB_HIST}/students/${uid}/enrollments/${item.oldEnrollmentId}/status`] = 'current';
+            paths[`${RB_HIST}/students/${uid}/enrollments/${item.oldEnrollmentId}/reopenedAt`] = now;
+            paths[`${RB_HIST}/students/${uid}/current`] = {status: 'current', classCode: item.fromCode, roll: String(item.fromRoll), enrollmentId: item.oldEnrollmentId, updatedAt: now};
+            paths[`${RB_HIST}/promoted/annual_${item.year}_${item.fromCode}/${uid}`] = null;
+            paths[`${itemPath}/undone`] = true;
+            paths[`${itemPath}/undoneAt`] = now;
+            await rbUpdate(paths);
+            return true;
+        }
+
+        /* ---------- Safe identity migration: add permanent IDs, never match by name/roll ---------- */
+        async function rbAssignMissingUids(){
+            const all = await rbListCurrentStudents();
+            const paths = {}; let n = 0;
+            for (const x of all) {
+                if (x.student.studentUid) continue;
+                const s = {...x.student, studentUid: rbNewId('stu_'), enrollmentId: x.student.enrollmentId || rbNewId('enr_'), status: x.student.status || 'current'};
+                paths['madrasaData/' + x.key] = JSON.stringify(s);
+                n++;
+            }
+            if (n) await rbUpdate(paths);
+            return n;
+        }
+        /* Pairs created by the OLD "add to next class" button: found ONLY through the explicit
+           records in studentPromotionHistory/<year>/..., never by guessing from name or roll. */
+        async function rbFindLegacyPairs(){
+            const hist = await resultGet('studentPromotionHistory') || {};
+            const pairs = [];
+            for (const year of Object.keys(hist)) {
+                if (!/^\d{4}$/.test(year)) continue;
+                for (const [hk, h] of Object.entries(hist[year] || {})) {
+                    if (!h || !h.roll || !h.fromClass || !h.toClass) continue;
+                    const fromCode = resultClassCodes[h.fromClass], toCode = resultClassCodes[h.toClass];
+                    if (!fromCode || !toCode) continue;
+                    const oldS = await rbReadStudent(fromCode, h.roll), newS = await rbReadStudent(toCode, h.roll);
+                    if (!oldS || !newS) continue;
+                    if (newS.previousClass !== h.fromClass || String(newS.promotedFromYear) !== String(year)) continue;
+                    if (String(oldS.name).trim() !== String(newS.name).trim()) continue;
+                    pairs.push({year, historyKey: hk, fromCode, toCode, roll: String(h.roll), name: oldS.name});
+                }
+            }
+            return pairs;
+        }
+        async function rbArchiveLegacyOld(pair){
+            const {fromCode, toCode, roll, year} = pair;
+            const oldS = await rbReadStudent(fromCode, roll), newS = await rbReadStudent(toCode, roll);
+            if (!oldS || !newS) throw Error('জোড়াটি আর পাওয়া যায়নি।');
+            if (newS.previousClass !== RB_CLASS_LABEL[fromCode] || String(oldS.name).trim() !== String(newS.name).trim()) throw Error('পুরোনো ও নতুন রেকর্ড মিলছে না — হাতে যাচাই করুন।');
+            const uid = oldS.studentUid || newS.studentUid || rbNewId('stu_');
+            const oldEnrId = oldS.enrollmentId || rbNewId('enr_'), newEnrId = newS.enrollmentId || rbNewId('enr_');
+            const feeSrcKey = `fee:${fromCode}:${roll}`, feeRaw = await resultGet('madrasaData/' + feeSrcKey);
+            const now = Date.now(), paths = {};
+            const profile = await resultGet(`${RB_HIST}/students/${uid}/profile`);
+            paths[`${RB_HIST}/students/${uid}/profile`] = {uid, name: oldS.name, createdAt: (profile && profile.createdAt) || now, updatedAt: now};
+            paths[`${RB_HIST}/students/${uid}/enrollments/${oldEnrId}`] = {
+                enrollmentId: oldEnrId, classCode: fromCode, className: RB_CLASS_LABEL[fromCode], roll: String(roll), studentName: oldS.name,
+                admissionDate: oldS.admissionDate || '', studentSnapshotRaw: JSON.stringify({...oldS, studentUid: uid, enrollmentId: oldEnrId}),
+                feeKey: feeSrcKey, feeSnapshotRaw: feeRaw === null || feeRaw === undefined ? null : (typeof feeRaw === 'string' ? feeRaw : JSON.stringify(feeRaw)),
+                feeSummary: rbFeeSummary(feeRaw), status: 'promoted', leftAt: now, year: Number(year),
+                toClassCode: toCode, toRoll: String(roll), nextEnrollmentId: newEnrId, legacyMigration: true
+            };
+            paths[`${RB_HIST}/students/${uid}/enrollments/${newEnrId}`] = {enrollmentId: newEnrId, classCode: toCode, className: RB_CLASS_LABEL[toCode], roll: String(roll), studentName: newS.name, status: 'current', startedAt: newS.promotedAt || now, fromEnrollmentId: oldEnrId, legacyMigration: true};
+            paths[`${RB_HIST}/students/${uid}/current`] = {status: 'current', classCode: toCode, roll: String(roll), enrollmentId: newEnrId, updatedAt: now};
+            paths[`${RB_HIST}/legacyCleanups/${uid}`] = {uid, name: oldS.name, year: Number(year), fromCode, toCode, roll: String(roll), at: now};
+            paths['madrasaData/student:' + toCode + ':' + roll] = JSON.stringify({...newS, studentUid: uid, enrollmentId: newEnrId, status: 'current'});
+            paths['madrasaData/student:' + fromCode + ':' + roll] = null;
+            if (feeRaw !== null && feeRaw !== undefined) paths['madrasaData/' + feeSrcKey] = null;
+            await rbUpdate(paths);
+            return uid;
+        }
+        /* ===================== RB-CORE-END ===================== */
+
+        /* ===================== RB-UI-START ===================== */
+        const rbEl = id => document.getElementById(id);
+        const rbTaka = n => resultBn(Number(n || 0).toLocaleString('en-US'));
+        function rbDate(ts){ try { return resultBn(new Date(ts).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})); } catch (_) { return ''; } }
+        function rbBadge(st){ return `<span class="rb-badge rb-st-${st}">${resultEsc(rbStatusLabel(st))}</span>`; }
+        function rbModeSelect(mode, attrs){
+            mode = mode || 'auto';
+            return `<select class="rb-select" ${attrs || ''}>
+                <option value="auto"${mode==='auto'?' selected':''}>অটোমেটিক</option>
+                <option value="pass"${mode==='pass'?' selected':''}>উত্তীর্ণ</option>
+                <option value="fail"${mode==='fail'?' selected':''}>অনুত্তীর্ণ</option></select>`;
+        }
+        function rbMsg(t, ok, id){ resultMsg(t, ok !== false, id || 'resultAdminMsg'); }
+
+        /* ---------- modal (confirmation popup) ---------- */
+        function rbConfirm({title, html, okText, danger}){
+            return new Promise(resolve => {
+                const ov = rbEl('rbModal'), box = rbEl('rbModalBody');
+                box.innerHTML = `<h3>${resultEsc(title)}</h3><div class="rb-modal-content">${html}</div>
+                    <div class="rb-modal-actions"><button type="button" class="btn btn-ghost" id="rbModalNo">বাতিল</button>
+                    <button type="button" class="btn ${danger ? 'btn-alert' : 'btn-primary'}" id="rbModalYes">${resultEsc(okText || 'নিশ্চিত করুন')}</button></div>`;
+                ov.classList.add('show');
+                const done = v => { ov.classList.remove('show'); box.innerHTML = ''; resolve(v); };
+                rbEl('rbModalNo').onclick = () => done(false);
+                rbEl('rbModalYes').onclick = () => done(true);
+                ov.onclick = e => { if (e.target === ov) done(false); };
+            });
+        }
+        function rbInfoModal(title, html){
+            const ov = rbEl('rbModal'), box = rbEl('rbModalBody');
+            box.innerHTML = `<h3>${resultEsc(title)}</h3><div class="rb-modal-content">${html}</div>
+                <div class="rb-modal-actions"><button type="button" class="btn btn-primary" id="rbModalOk">বন্ধ করুন</button></div>`;
+            ov.classList.add('show');
+            const close = () => { ov.classList.remove('show'); box.innerHTML = ''; };
+            rbEl('rbModalOk').onclick = close;
+            ov.onclick = e => { if (e.target === ov) close(); };
+        }
+
+        /* ---------- sub tabs ---------- */
+        function rbShowTab(name){
+            document.querySelectorAll('.rb-tab').forEach(b => b.classList.toggle('active', b.dataset.rbTab === name));
+            document.querySelectorAll('.rb-pane').forEach(p => p.classList.toggle('active', p.id === 'rb-pane-' + name));
+            if (name === 'list') loadAdminSavedResults();
+            if (name === 'promote') { loadPromotionList(); loadPromotionBatches(); }
+            if (name === 'history') loadHistoryList();
+        }
+
+        /* ---------- entry form ---------- */
+        function resetResultEditor(){
+            editingResultId = null; editingResultWasPublished = false;
+            const b = rbEl('saveResultBtn'); b.textContent = 'ফলাফল সংরক্ষণ করুন';
+            rbEl('resultStudent').disabled = false;
+            const m = rbEl('resultStatusMode'); if (m) m.value = 'auto';
+            rbEl('resultAdminMsg').textContent = '';
+        }
+        async function buildResultMarkInputs(){
+            const cls = rbEl('resultClass').value, box = rbEl('resultMarksFields'); box.innerHTML = '';
+            (resultSubjectsByClass[cls] || []).forEach(subject => {
+                const d = document.createElement('div'); d.className = 'rb-mark-card result-mark-row'; d.dataset.subject = subject;
+                d.innerHTML = `<label class="rb-mark-label">${resultEsc(subject)} <small>(১০০)</small></label>
+                    <input class="result-mark" data-subject="${resultEsc(subject)}" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0">
+                    <label class="rb-absent"><input class="result-absent" type="checkbox"> অনুপস্থিত</label>`;
+                const absent = d.querySelector('.result-absent'), mark = d.querySelector('.result-mark');
+                absent.addEventListener('change', () => { mark.disabled = absent.checked; mark.value = absent.checked ? '' : '0'; });
+                box.appendChild(d);
+            });
+        }
+        async function loadResultStudents(){
+            const cls = rbEl('resultClass').value, sel = rbEl('resultStudent');
+            sel.innerHTML = '<option value="">শিক্ষার্থী বাছাই করুন</option>';
+            if (!cls) return;
+            try {
+                const group = resultGroupKey(), drafts = await resultGet('examResultDrafts') || {}, published = await resultGet('publicResults') || {},
+                    done = new Set([...Object.keys(drafts), ...Object.keys(published)]), code = resultClassCodes[cls],
+                    keys = await storeListKeys('student:' + code + ':'), students = [];
+                for (const key of keys) {
+                    const st = rbParse(await storeGet(key));
+                    if (!st || !st.name) continue;
+                    const roll = String(st.roll ?? key.split(':').pop()), id = group ? resultRecordId(group, roll) : '';
+                    if (id && done.has(id) && id !== editingResultId) continue;
+                    students.push({roll, name: st.name, uid: st.studentUid || ''});
+                }
+                students.sort(resultSortRoll);
+                students.forEach(st => {
+                    const op = document.createElement('option'); op.value = st.roll; op.textContent = `রোল ${st.roll} — ${st.name}`;
+                    op.dataset.name = st.name; op.dataset.uid = st.uid; sel.appendChild(op);
+                });
+                if (!students.length) sel.innerHTML = '<option value="">এই পরীক্ষায় বাকি শিক্ষার্থীর ফলাফল তৈরি হয়ে গেছে</option>';
+            } catch (e) { rbMsg(e.message, false); }
+        }
+        async function editExamResult(id){
+            try {
+                const draft = await resultGet('examResultDrafts/' + id), pub = await resultGet('publicResults/' + id), rec = draft || pub;
+                if (!rec) throw Error('ফলাফলটি পাওয়া যায়নি।');
+                rbShowTab('entry');
+                editingResultId = id; editingResultWasPublished = !!pub;
+                rbEl('resultYear').value = rec.year; rbEl('resultExam').value = rec.exam; rbEl('resultClass').value = rec.className;
+                await buildResultMarkInputs(); await loadResultStudents();
+                const sel = rbEl('resultStudent'); sel.value = String(rec.roll); sel.disabled = true;
+                rbEl('resultStatusMode').value = rec.statusMode || 'auto';
+                document.querySelectorAll('.result-mark-row').forEach(row => {
+                    const m = (rec.marks || []).find(x => x.subject === row.dataset.subject);
+                    const input = row.querySelector('.result-mark'), absent = row.querySelector('.result-absent');
+                    if (m && m.absent) { absent.checked = true; input.disabled = true; input.value = ''; } else { input.value = m && m.mark !== undefined && m.mark !== null ? m.mark : 0; }
+                });
+                rbEl('saveResultBtn').textContent = 'পরিবর্তন সংরক্ষণ করুন';
+                rbEl('resultMarksFields').scrollIntoView({behavior: 'smooth', block: 'center'});
+                rbMsg(`রোল ${rec.roll}-এর ফলাফল সম্পাদনার জন্য খোলা হয়েছে।`);
+            } catch (e) { rbMsg('সম্পাদনা করা যায়নি: ' + e.message, false); }
+        }
+        function rbRank(list){
+            return list.sort((a, b) => (a.status === 'অনুপস্থিত') - (b.status === 'অনুপস্থিত') || Number(b.total || 0) - Number(a.total || 0) || resultSortRoll(a, b));
+        }
+        async function saveExamResultToFirebase(){
+            const btn = rbEl('saveResultBtn');
+            try {
+                const year = rbEl('resultYear').value, exam = rbEl('resultExam').value, cls = rbEl('resultClass').value, sel = rbEl('resultStudent'),
+                    roll = sel.value, name = sel.selectedOptions[0]?.dataset.name, uid = sel.selectedOptions[0]?.dataset.uid || '';
+                if (!year || !cls || !roll || !name) throw Error('বছর, শ্রেণি ও শিক্ষার্থী নির্বাচন করুন।');
+                const wasPublished = editingResultWasPublished, group = resultGroupKey(), id = editingResultId || resultRecordId(group, roll);
+                if (!editingResultId) {
+                    if (await resultGet('examResultDrafts/' + id) || await resultGet('publicResults/' + id))
+                        throw Error(`রোল ${roll}-এর ফলাফল আগে থেকেই তৈরি আছে। তালিকা থেকে সম্পাদনা করুন।`);
+                }
+                const marks = [...document.querySelectorAll('.result-mark-row')].map(row => {
+                    const absent = row.querySelector('.result-absent').checked;
+                    return {subject: row.dataset.subject, mark: absent ? null : Number(row.querySelector('.result-mark').value), absent};
+                });
+                if (!marks.length || marks.some(x => !x.absent && (!Number.isFinite(x.mark) || x.mark < 0 || x.mark > 100)))
+                    throw Error('প্রতিটি বিষয়ের নম্বর ০ থেকে ১০০-এর মধ্যে দিন অথবা অনুপস্থিত নির্বাচন করুন।');
+                const total = marks.reduce((a, b) => a + (b.absent ? 0 : b.mark), 0), full = marks.length * 100, average = total / marks.length,
+                    allAbsent = marks.every(x => x.absent),
+                    previous = editingResultId ? (await resultGet('examResultDrafts/' + id) || await resultGet('publicResults/' + id)) : null;
+                const record = {
+                    year: Number(year), exam, className: cls, classCode: resultClassCodes[cls], roll: String(roll), studentName: name, studentUid: uid || previous?.studentUid || '',
+                    marks, total, fullMarks: full, average: Number(average.toFixed(2)),
+                    grade: allAbsent ? 'অনুপস্থিত' : resultGrade(average), status: allAbsent ? 'অনুপস্থিত' : 'উপস্থিত',
+                    createdAt: previous?.createdAt || Date.now(), updatedAt: Date.now(), published: wasPublished
+                };
+                record.statusMode = rbEl('resultStatusMode').value || 'auto';
+                record.autoStatus = rbAutoStatus(record);
+                record.finalStatus = rbFinalStatus(record);
+                await resultSet('examResultDrafts/' + id, record);
+                if (wasPublished) await rbRepublishGroup(group);
+                resetResultEditor();
+                rbMsg(wasPublished ? 'প্রকাশিত ফলাফল সংশোধন করে পাবলিক পেজেও আপডেট করা হয়েছে।' : `রোল ${roll}-এর ফলাফল খসড়া হিসেবে সংরক্ষিত হয়েছে।`);
+                await loadResultStudents(); await loadAdminSavedResults();
+            } catch (e) { console.error(e); rbMsg('সংরক্ষণ হয়নি: ' + e.message, false); }
+            finally { btn.disabled = false; btn.textContent = editingResultId ? 'পরিবর্তন সংরক্ষণ করুন' : 'ফলাফল সংরক্ষণ করুন'; }
+        }
+        async function rbRepublishGroup(group){
+            const drafts = await resultGet('examResultDrafts') || {}, prefix = group + '_';
+            const ranked = rbRank(Object.entries(drafts).filter(([k]) => k.startsWith(prefix)).map(([k, r]) => ({id: k, ...r})));
+            const now = Date.now(), paths = {};
+            ranked.forEach((r, i) => {
+                const {id, ...data} = r; data.position = i + 1; data.published = true; data.publishedAt = now; data.finalStatus = rbFinalStatus(data);
+                paths['publicResults/' + id] = data;
+            });
+            await rbUpdate(paths);
+            const meta = await resultGet('publicResultsMeta/' + group);
+            if (meta) await resultSet('publicResultsMeta/' + group, {...meta, totalStudents: ranked.length, updatedAt: now});
+        }
+        async function deleteExamResult(id){
+            const ok = await rbConfirm({title: 'ফলাফল মুছবেন?', html: 'এই শিক্ষার্থীর ফলাফল খসড়া ও পাবলিক তালিকা—দুই জায়গা থেকেই মুছে যাবে।', okText: 'হ্যাঁ, মুছুন', danger: true});
+            if (!ok) return;
+            try {
+                const draft = await resultGet('examResultDrafts/' + id), pub = await resultGet('publicResults/' + id);
+                if (!draft && !pub) throw Error('ফলাফলটি আর পাওয়া যাচ্ছে না।');
+                const rec = draft || pub, group = `${rec.year}_${encodeURIComponent(rec.exam)}_${rec.classCode}`, db = await resultDb();
+                await window.firebaseFns.remove(window.firebaseFns.ref(db, 'examResultDrafts/' + id));
+                await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResults/' + id));
+                const remaining = Object.keys(await resultGet('publicResults') || {}).filter(k => k.startsWith(group + '_'));
+                const meta = await resultGet('publicResultsMeta/' + group);
+                if (meta) {
+                    if (remaining.length) await resultSet('publicResultsMeta/' + group, {...meta, totalStudents: remaining.length, updatedAt: Date.now()});
+                    else await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResultsMeta/' + group));
+                }
+                await loadResultStudents(); await loadAdminSavedResults();
+                rbMsg(`রোল ${rec.roll}-এর ফলাফল মুছে ফেলা হয়েছে।`);
+            } catch (e) { rbMsg('মুছতে পারা যায়নি: ' + e.message, false); }
+        }
+
+        /* ---------- Admin: change Pass/Fail mode of one student at any time ---------- */
+        async function rbSetStatusMode(id, mode){
+            const draft = await resultGet('examResultDrafts/' + id), pub = await resultGet('publicResults/' + id);
+            if (!draft && !pub) throw Error('ফলাফলটি পাওয়া যায়নি।');
+            const base = draft || pub, finalStatus = rbFinalStatus({...base, statusMode: mode}), autoStatus = rbAutoStatus(base), now = Date.now(), upd = {};
+            [['examResultDrafts', draft], ['publicResults', pub]].forEach(([node, ex]) => {
+                if (!ex) return;
+                upd[`${node}/${id}/statusMode`] = mode; upd[`${node}/${id}/autoStatus`] = autoStatus;
+                upd[`${node}/${id}/finalStatus`] = finalStatus; upd[`${node}/${id}/updatedAt`] = now;
+            });
+            await rbUpdate(upd);
+            return finalStatus;
+        }
+
+        /* ---------- list + publish ---------- */
+        async function loadAdminSavedResults(){
+            const box = rbEl('adminSavedResults'); if (!box) return;
+            const group = resultGroupKey();
+            if (!group) { box.textContent = 'বছর, শ্রেণি ও পরীক্ষা নির্বাচন করুন।'; return; }
+            try {
+                const drafts = await resultGet('examResultDrafts') || {}, published = await resultGet('publicResults') || {}, prefix = group + '_',
+                    ids = new Set([...Object.keys(drafts).filter(i => i.startsWith(prefix)), ...Object.keys(published).filter(i => i.startsWith(prefix))]),
+                    students = [...ids].map(id => ({id, record: drafts[id] || published[id], isPublished: !!published[id]})).sort((a, b) => resultSortRoll(a.record, b.record)),
+                    ranked = rbRank([...students].map(x => x.record)); 
+                const pos = new Map(ranked.map((r, i) => [String(r.roll), i + 1]));
+                box.innerHTML = students.length ? `<div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>রোল</th><th>নাম</th><th>মোট</th><th>গ্রেড</th><th>মেধাস্থান</th><th>ফলাফল</th><th>স্ট্যাটাস নিয়ন্ত্রণ</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${students.map(x => {
+                    const r = x.record, fin = rbFinalStatus(r), manual = r.statusMode === 'pass' || r.statusMode === 'fail';
+                    return `<tr><td data-label="রোল">${resultEsc(resultBn(r.roll))}</td><td data-label="নাম" class="rb-name">${resultEsc(r.studentName)}</td>
+                        <td data-label="মোট">${r.status === 'অনুপস্থিত' ? '—' : `${resultBn(r.total)}/${resultBn(r.fullMarks)}`}</td><td data-label="গ্রেড">${resultEsc(r.grade)}</td>
+                        <td data-label="মেধাস্থান">${resultBn(pos.get(String(r.roll)))}</td>
+                        <td data-label="ফলাফল">${rbBadge(fin)}${manual ? '<small class="rb-manual">(ম্যানুয়াল)</small>' : ''}</td>
+                        <td data-label="স্ট্যাটাস">${rbModeSelect(r.statusMode, `data-status-id="${resultEsc(x.id)}"`)}</td>
+                        <td data-label="অবস্থা">${x.isPublished ? '<span class="rb-badge rb-pub">প্রকাশিত</span>' : '<span class="rb-badge rb-draft">খসড়া</span>'}</td>
+                        <td data-label="কাজ" class="rb-actions"><button type="button" class="btn btn-sm btn-ghost" data-edit-result="${resultEsc(x.id)}">সম্পাদনা</button> <button type="button" class="btn btn-sm btn-alert" data-remove-result="${resultEsc(x.id)}">মুছুন</button></td></tr>`;
+                }).join('')}</tbody></table></div><p class="rb-count">সংরক্ষিত: ${resultBn(students.length)} জন</p>` : 'এখনো কোনো ফলাফল তৈরি হয়নি।';
+                box.querySelectorAll('[data-edit-result]').forEach(b => b.addEventListener('click', () => editExamResult(b.dataset.editResult)));
+                box.querySelectorAll('[data-remove-result]').forEach(b => b.addEventListener('click', () => deleteExamResult(b.dataset.removeResult)));
+                box.querySelectorAll('[data-status-id]').forEach(s => s.addEventListener('change', async () => {
+                    s.disabled = true;
+                    try { const fin = await rbSetStatusMode(s.dataset.statusId, s.value); rbMsg('স্ট্যাটাস আপডেট হয়েছে: ' + rbStatusLabel(fin) + (published[s.dataset.statusId] ? ' (পাবলিক পেজেও আপডেট হয়েছে)' : ''), true, 'publishResultMsg'); }
+                    catch (e) { rbMsg('স্ট্যাটাস বদলানো যায়নি: ' + e.message, false, 'publishResultMsg'); }
+                    await loadAdminSavedResults();
+                }));
+                const publishedCount = students.filter(x => x.isPublished).length, btn = rbEl('publishResultsBtn');
+                btn.textContent = publishedCount ? 'প্রকাশ বন্ধ করুন' : 'সব ফলাফল প্রকাশ করুন';
+                btn.dataset.action = publishedCount ? 'unpublish' : 'publish'; btn.disabled = !students.length;
+                rbMsg(publishedCount ? 'ফলাফল বর্তমানে প্রকাশিত আছে। চাইলে প্রকাশ বন্ধ করতে পারেন।' : 'প্রকাশের আগে সব শিক্ষার্থীর ফলাফল তৈরি ও যাচাই করুন।', true, 'publishResultMsg');
+            } catch (e) { box.textContent = 'ফলাফল লোড হয়নি: ' + e.message; }
+        }
+        async function publishAllExamResults(){
+            const btn = rbEl('publishResultsBtn');
+            try {
+                const group = resultGroupKey(), cls = rbEl('resultClass').value;
+                if (!group || !cls) throw Error('বছর, শ্রেণি ও পরীক্ষা নির্বাচন করুন।');
+                const drafts = await resultGet('examResultDrafts') || {}, published = await resultGet('publicResults') || {}, prefix = group + '_',
+                    records = Object.entries(drafts).filter(([id]) => id.startsWith(prefix));
+                if (btn.dataset.action === 'unpublish') {
+                    if (!await rbConfirm({title: 'প্রকাশ বন্ধ করবেন?', html: 'প্রকাশিত ফলাফল পাবলিক পেজ থেকে সরবে। খসড়া ফলাফল মুছে যাবে না।', okText: 'প্রকাশ বন্ধ করুন', danger: true})) return;
+                    const db = await resultDb();
+                    for (const id of Object.keys(published).filter(i => i.startsWith(prefix))) await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResults/' + id));
+                    await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResultsMeta/' + group));
+                    await loadAdminSavedResults();
+                    rbMsg('ফলাফল প্রকাশ বন্ধ করা হয়েছে। খসড়া ফলাফল সংরক্ষিত আছে।', true, 'publishResultMsg'); return;
+                }
+                const keys = await storeListKeys('student:' + resultClassCodes[cls] + ':');
+                if (!keys.length) throw Error('এই শ্রেণিতে শিক্ষার্থী নেই।');
+                if (records.length !== keys.length) throw Error(`সব শিক্ষার্থীর ফলাফল তৈরি হয়নি। মোট শিক্ষার্থী ${keys.length} জন, ফলাফল তৈরি ${records.length} জন।`);
+                const ranked = rbRank(records.map(([id, r]) => ({id, ...r}))), now = Date.now(), paths = {};
+                ranked.forEach((r, i) => { const {id, ...rec} = r; rec.position = i + 1; rec.published = true; rec.publishedAt = now; rec.finalStatus = rbFinalStatus(rec); paths['publicResults/' + id] = rec; });
+                await rbUpdate(paths);
+                await resultSet('publicResultsMeta/' + group, {year: Number(rbEl('resultYear').value), exam: rbEl('resultExam').value, className: cls, totalStudents: ranked.length, published: true, publishedAt: now});
+                rbMsg('সফলভাবে সব শিক্ষার্থীর ফলাফল পাবলিক করা হয়েছে।', true, 'publishResultMsg');
+                await loadAdminSavedResults();
+            } catch (e) { console.error(e); rbMsg(e.message, false, 'publishResultMsg'); }
+            finally { btn.disabled = false; }
+        }
+
+        /* ---------- Promotion ---------- */
+        let rbPromoRows = [], rbPromoBusy = false;
+        async function loadPromotionList(){
+            const box = rbEl('promotionList'), cls = rbEl('promotionClass').value, year = rbEl('promotionYear').value;
+            rbPromoRows = []; box.innerHTML = ''; rbEl('promotionActions').style.display = 'none';
+            if (!cls || !year) { box.innerHTML = '<p class="rb-hint">বছর ও শ্রেণি নির্বাচন করলে বার্ষিক পরীক্ষার তালিকা আসবে।</p>'; return; }
+            box.textContent = 'লোড হচ্ছে...';
+            try {
+                const code = resultClassCodes[cls], group = `${year}_${encodeURIComponent(RB_ANNUAL)}_${code}`, meta = await resultGet('publicResultsMeta/' + group);
+                if (!meta || !meta.published) throw Error('এই বছরের বার্ষিক ফলাফল এখনো প্রকাশ করা হয়নি। আগে "ফলাফল তালিকা ও প্রকাশ" থেকে প্রকাশ করুন।');
+                const data = await resultGet('publicResults') || {}, claims = await resultGet(`${RB_HIST}/promoted/annual_${year}_${code}`) || {};
+                const recs = Object.entries(data).filter(([id, r]) => id.startsWith(group + '_') && r.published).map(([id, r]) => ({id, ...r})).sort(resultSortRoll);
+                const nextCode = RB_NEXT[code], existingTarget = nextCode ? await storeListKeys('student:' + nextCode + ':') : [];
+                const taken = new Set(existingTarget.map(k => k.split(':')[2]));
+                for (const r of recs) {
+                    const st = await rbReadStudent(code, r.roll); let note = '', disabled = false;
+                    if (!st) { note = 'বর্তমান শ্রেণিতে নেই (আগেই সরানো/মোছা)'; disabled = true; }
+                    else if (String(st.name).trim() !== String(r.studentName).trim()) { note = 'নাম মেলেনি — হাতে যাচাই করুন'; disabled = true; }
+                    else if (st.studentUid && claims[st.studentUid]) { note = 'এই পরীক্ষার ভিত্তিতে ইতিমধ্যে ' + (code === 'c3' ? 'সমাপনী' : 'উন্নীত'); disabled = true; }
+                    rbPromoRows.push({rec: r, student: st, finalStatus: rbFinalStatus(r), note, disabled});
+                }
+                rbRenderPromotion(code, year, taken);
+            } catch (e) { box.innerHTML = `<p class="rb-error">${resultEsc(e.message)}</p>`; }
+        }
+        function rbSuggestRolls(code){
+            if (!RB_NEXT[code]) return;
+            const used = new Set(rbPromoRows.__taken || []);
+            rbPromoRows.filter(r => r.checked && r.manualRoll && r.newRoll).forEach(r => used.add(String(r.newRoll)));
+            const nums = () => [...used].map(x => parseInt(x)).filter(Number.isFinite);
+            rbPromoRows.filter(r => !r.disabled && r.checked && !r.manualRoll).forEach(r => {
+                let n = (nums().length ? Math.max(...nums()) : 0) + 1;
+                while (used.has(String(n))) n++;
+                r.newRoll = String(n); used.add(String(n));
+            });
+            rbPromoRows.forEach(r => {
+                const inp = document.querySelector(`[data-newroll="${CSS.escape(r.rec.id)}"]`);
+                if (inp && !r.manualRoll) inp.value = r.checked ? (r.newRoll || '') : '';
+            });
+        }
+        function rbRenderPromotion(code, year, taken){
+            const box = rbEl('promotionList'), nextCode = RB_NEXT[code], isGrad = !nextCode;
+            rbPromoRows.__taken = [...taken];
+            const pass = rbPromoRows.filter(r => r.finalStatus === 'pass').length, fail = rbPromoRows.filter(r => r.finalStatus === 'fail').length, abs = rbPromoRows.filter(r => r.finalStatus === 'absent').length;
+            box.innerHTML = `<p class="rb-summary">মোট ${resultBn(rbPromoRows.length)} জন • উত্তীর্ণ ${resultBn(pass)} • অনুত্তীর্ণ ${resultBn(fail)}${abs ? ' • অনুপস্থিত ' + resultBn(abs) : ''} • নির্বাচিত <b id="rbSelCount">০</b></p>
+              <label class="rb-selectall"><input type="checkbox" id="rbSelectAll"> সব নির্বাচন/বাতিল (শুধু আপনার নিজের সিদ্ধান্তে)</label>
+              <div class="rb-table-wrap"><table class="rb-table rb-promo"><thead><tr><th>নির্বাচন</th><th>নাম</th><th>বর্তমান শ্রেণি</th><th>রোল</th><th>ফলাফল</th><th>স্ট্যাটাস</th><th>পরবর্তী শ্রেণি</th>${isGrad ? '' : '<th>নতুন রোল</th>'}</tr></thead><tbody>
+              ${rbPromoRows.map(r => `<tr class="${r.disabled ? 'rb-disabled' : ''}"><td data-label="নির্বাচন"><input type="checkbox" class="rb-check" data-pid="${resultEsc(r.rec.id)}" ${r.disabled ? 'disabled' : ''}></td>
+                <td data-label="নাম" class="rb-name">${resultEsc(r.rec.studentName)}${r.note ? `<small class="rb-note">${resultEsc(r.note)}</small>` : ''}</td>
+                <td data-label="বর্তমান শ্রেণি">${resultEsc(RB_CLASS_LABEL[code])}</td><td data-label="রোল">${resultEsc(resultBn(r.rec.roll))}</td>
+                <td data-label="ফলাফল">${r.rec.status === 'অনুপস্থিত' ? '—' : resultBn(r.rec.total) + '/' + resultBn(r.rec.fullMarks) + ' (' + resultEsc(r.rec.grade) + ')'}</td>
+                <td data-label="স্ট্যাটাস">${rbBadge(r.finalStatus)}</td>
+                <td data-label="পরবর্তী শ্রেণি">${isGrad ? '<span class="rb-badge rb-grad">সমাপনী (Graduated)</span>' : resultEsc(RB_CLASS_LABEL[nextCode])}</td>
+                ${isGrad ? '' : `<td data-label="নতুন রোল"><input class="rb-roll" data-newroll="${resultEsc(r.rec.id)}" inputmode="numeric" placeholder="নতুন রোল" disabled></td>`}</tr>`).join('')}</tbody></table></div>`;
+            const upd = () => { rbEl('rbSelCount').textContent = resultBn(rbPromoRows.filter(r => r.checked).length); };
+            box.querySelectorAll('.rb-check').forEach(c => c.addEventListener('change', () => {
+                const r = rbPromoRows.find(x => x.rec.id === c.dataset.pid); r.checked = c.checked;
+                const inp = box.querySelector(`[data-newroll="${CSS.escape(r.rec.id)}"]`); if (inp) inp.disabled = !c.checked;
+                rbSuggestRolls(code); upd();
+            }));
+            box.querySelectorAll('.rb-roll').forEach(inp => inp.addEventListener('input', () => {
+                const r = rbPromoRows.find(x => x.rec.id === inp.dataset.newroll); r.manualRoll = true; r.newRoll = inp.value.trim();
+            }));
+            rbEl('rbSelectAll').addEventListener('change', e => box.querySelectorAll('.rb-check:not(:disabled)').forEach(c => { c.checked = e.target.checked; c.dispatchEvent(new Event('change')); }));
+            const act = rbEl('promotionActions'); act.style.display = 'block';
+            rbEl('promoteStudentsBtn').textContent = isGrad ? 'নির্বাচিত শিক্ষার্থীদের সমাপনী (Graduated) করুন' : 'নির্বাচিত শিক্ষার্থীদের পরবর্তী শ্রেণিতে পাঠান';
+        }
+        async function promoteSelectedStudents(){
+            if (rbPromoBusy) return;
+            const btn = rbEl('promoteStudentsBtn');
+            try {
+                const cls = rbEl('promotionClass').value, year = rbEl('promotionYear').value, code = resultClassCodes[cls], nextCode = RB_NEXT[code], isGrad = !nextCode;
+                const sel = rbPromoRows.filter(r => r.checked && !r.disabled);
+                if (!sel.length) throw Error('কোনো শিক্ষার্থী নির্বাচন করা হয়নি।');
+                if (!isGrad) {
+                    const seen = new Set();
+                    for (const r of sel) {
+                        const v = String(r.newRoll || '').trim();
+                        if (!v) throw Error(`${r.rec.studentName}-এর নতুন রোল দিন।`);
+                        if (seen.has(v)) throw Error(`নতুন রোল ${v} একাধিক শিক্ষার্থীর জন্য দেওয়া হয়েছে।`);
+                        if ((rbPromoRows.__taken || []).includes(v)) throw Error(`পরের শ্রেণিতে রোল ${v} আগে থেকেই আছে।`);
+                        seen.add(v);
+                    }
+                }
+                const failN = sel.filter(r => r.finalStatus !== 'pass').length;
+                const html = `<p><b>${resultBn(sel.length)} জন</b> শিক্ষার্থীকে <b>${resultEsc(RB_CLASS_LABEL[code])}</b> থেকে <b>${isGrad ? 'সমাপনী (Graduated)' : resultEsc(RB_CLASS_LABEL[nextCode])}</b> করা হবে।</p>
+                    ${failN ? `<p class="rb-warn">⚠️ এদের মধ্যে ${resultBn(failN)} জন উত্তীর্ণ নন। আপনার সিদ্ধান্ত অনুযায়ী তবুও যাবে।</p>` : ''}
+                    <ul class="rb-modal-list">${sel.map(r => `<li>${resultEsc(r.rec.studentName)} — রোল ${resultEsc(resultBn(r.rec.roll))}${isGrad ? '' : ' → নতুন রোল ' + resultEsc(resultBn(r.newRoll))}</li>`).join('')}</ul>
+                    <p class="rb-hint">পুরোনো শ্রেণির রোল, ফলাফল, মার্কশিট ও ফি হিসাব ইতিহাসে সংরক্ষিত থাকবে। নির্বাচন না করা শিক্ষার্থীরা আগের শ্রেণিতেই থাকবে। প্রয়োজনে পরে Undo করা যাবে।</p>`;
+                if (!await rbConfirm({title: isGrad ? 'সমাপনী নিশ্চিত করুন' : 'শ্রেণি উন্নীতকরণ নিশ্চিত করুন', html, okText: isGrad ? 'হ্যাঁ, সমাপনী করুন' : 'হ্যাঁ, পাঠান'})) return;
+                rbPromoBusy = true; btn.disabled = true;
+                const batchId = rbNewId('batch_'), ok = [], bad = [];
+                await resultSet(`${RB_HIST}/batches/${batchId}/meta`, {batchId, year: Number(year), fromCode: code, toCode: nextCode, kind: isGrad ? 'graduate' : 'promote', count: sel.length, createdAt: Date.now()});
+                let i = 0;
+                for (const r of sel) {
+                    i++; rbMsg(`প্রক্রিয়া চলছে... ${resultBn(i)}/${resultBn(sel.length)}`, true, 'promotionMsg');
+                    try {
+                        await rbMoveStudent({fromCode: code, toCode: nextCode, roll: r.rec.roll, newRoll: r.newRoll, kind: isGrad ? 'graduate' : 'promote', year, batchId, resultRec: r.rec, resultId: r.rec.id, expectedName: r.rec.studentName});
+                        ok.push(r.rec.studentName);
+                    } catch (e) { console.error(e); bad.push(`${r.rec.studentName}: ${e.message}`); }
+                }
+                await rbRefreshApp();
+                rbMsg(`${resultBn(ok.length)} জন সফল।` + (bad.length ? ` ব্যর্থ ${resultBn(bad.length)} জন — ` + bad.join(' | ') : ''), bad.length === 0, 'promotionMsg');
+                await loadPromotionList(); await loadPromotionBatches();
+            } catch (e) { console.error(e); rbMsg(e.message, false, 'promotionMsg'); }
+            finally { rbPromoBusy = false; btn.disabled = false; }
+        }
+        async function rbRefreshApp(){
+            try { smsPanelDirty = true; await Promise.all([renderStudentsTable(), Promise.resolve(refreshFeesTabData())]); } catch (e) { console.warn(e); }
+        }
+
+        /* ---------- Undo list ---------- */
+        async function loadPromotionBatches(){
+            const box = rbEl('promotionBatches'); if (!box) return;
+            try {
+                const all = await resultGet(RB_HIST + '/batches') || {};
+                const list = Object.entries(all).filter(([,b]) => b && b.meta).sort((a, b) => b[1].meta.createdAt - a[1].meta.createdAt).slice(0, 15);
+                box.innerHTML = list.length ? list.map(([bid, b]) => {
+                    const items = Object.values(b.items || {}), active = items.filter(x => !x.undone);
+                    return `<details class="rb-batch"><summary>${resultEsc(rbDate(b.meta.createdAt))} — ${resultEsc(RB_CLASS_LABEL[b.meta.fromCode])} ${b.meta.kind === 'graduate' ? '→ সমাপনী' : '→ ' + resultEsc(RB_CLASS_LABEL[b.meta.toCode])} (${resultBn(b.meta.year)}) • ${resultBn(active.length)}/${resultBn(items.length)} জন সক্রিয়</summary>
+                        <div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>নাম</th><th>পুরোনো রোল</th><th>নতুন রোল</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${items.map(x => `<tr><td data-label="নাম" class="rb-name">${resultEsc(x.name)}</td><td data-label="পুরোনো রোল">${resultEsc(resultBn(x.fromRoll))}</td><td data-label="নতুন রোল">${x.toRoll ? resultEsc(resultBn(x.toRoll)) : '—'}</td><td data-label="অবস্থা">${x.undone ? '<span class="rb-badge rb-draft">Undo হয়েছে</span>' : '<span class="rb-badge rb-pub">সক্রিয়</span>'}</td><td data-label="কাজ">${x.undone ? '' : `<button type="button" class="btn btn-sm btn-alert" data-undo-batch="${resultEsc(bid)}" data-undo-uid="${resultEsc(x.uid)}">Undo</button>`}</td></tr>`).join('')}</tbody></table></div></details>`;
+                }).join('') : '<p class="rb-hint">এখনো কোনো উন্নীতকরণ হয়নি।</p>';
+                box.querySelectorAll('[data-undo-uid]').forEach(b => b.addEventListener('click', () => rbDoUndo(b.dataset.undoBatch, b.dataset.undoUid)));
+            } catch (e) { box.textContent = 'লোড হয়নি: ' + e.message; }
+        }
+        async function rbDoUndo(batchId, uid){
+            const item = await resultGet(`${RB_HIST}/batches/${batchId}/items/${uid}`);
+            if (!item) return;
+            const ok = await rbConfirm({title: 'Undo নিশ্চিত করুন', danger: true, okText: 'হ্যাঁ, ফিরিয়ে আনুন',
+                html: `<p><b>${resultEsc(item.name)}</b>-কে ${item.toCode ? resultEsc(RB_CLASS_LABEL[item.toCode]) + '-এর রোল ' + resultEsc(resultBn(item.toRoll)) + ' থেকে' : 'সমাপনী অবস্থা থেকে'} <b>${resultEsc(RB_CLASS_LABEL[item.fromCode])}-এর রোল ${resultEsc(resultBn(item.fromRoll))}</b>-এ ফিরিয়ে আনা হবে।</p><p class="rb-hint">পুরোনো শ্রেণির তথ্য ও ফি হিসাব যেমন ছিল তেমন ফিরবে। নতুন শ্রেণিতে করা কোনো পরিবর্তন (থাকলে) বাতিল হবে। নতুন শ্রেণিতে ফি এন্ট্রি থাকলে Undo আটকে যাবে।</p>`});
+            if (!ok) return;
+            try { await rbUndoItem(batchId, uid); await rbRefreshApp(); rbMsg(item.name + '-কে আগের শ্রেণিতে ফিরিয়ে আনা হয়েছে।', true, 'promotionMsg'); }
+            catch (e) { rbMsg(e.message, false, 'promotionMsg'); }
+            await loadPromotionBatches(); await loadPromotionList();
+        }
+
+        /* ---------- Student history viewer + safe migration tools ---------- */
+        let rbHistCache = {};
+        async function loadHistoryList(){
+            const box = rbEl('historyList'); if (!box) return;
+            box.textContent = 'লোড হচ্ছে...';
+            try {
+                rbHistCache = await resultGet(RB_HIST + '/students') || {};
+                rbRenderHistoryList();
+            } catch (e) { box.textContent = 'লোড হয়নি: ' + e.message; }
+        }
+        function rbRenderHistoryList(){
+            const box = rbEl('historyList'), q = (rbEl('historySearch').value || '').trim().toLowerCase();
+            const list = Object.values(rbHistCache).filter(s => s && s.profile).filter(s => !q || String(s.profile.name).toLowerCase().includes(q) || String(s.profile.uid).toLowerCase().includes(q));
+            box.innerHTML = list.length ? `<div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>নাম</th><th>বর্তমান অবস্থা</th><th>শ্রেণি-ইতিহাস</th><th>কাজ</th></tr></thead><tbody>${list.map(s => {
+                const enr = Object.values(s.enrollments || {}), cur = s.current || {};
+                const curTxt = cur.status === 'graduated' ? 'সমাপনী (Graduated)' : cur.classCode ? resultEsc(RB_CLASS_LABEL[cur.classCode]) + ', রোল ' + resultEsc(resultBn(cur.roll)) : '—';
+                return `<tr><td data-label="নাম" class="rb-name">${resultEsc(s.profile.name)}</td><td data-label="অবস্থা">${curTxt}</td><td data-label="ইতিহাস">${resultBn(enr.length)} টি শ্রেণি-রেকর্ড</td><td data-label="কাজ"><button type="button" class="btn btn-sm btn-ghost" data-hist-uid="${resultEsc(s.profile.uid)}">বিস্তারিত দেখুন</button></td></tr>`;
+            }).join('')}</tbody></table></div>` : '<p class="rb-hint">এখনো কোনো শিক্ষার্থীর শ্রেণি-ইতিহাস তৈরি হয়নি। প্রথম উন্নীতকরণের পর এখানে দেখা যাবে।</p>';
+            box.querySelectorAll('[data-hist-uid]').forEach(b => b.addEventListener('click', () => rbShowStudentHistory(b.dataset.histUid)));
+        }
+        async function rbShowStudentHistory(uid){
+            const s = rbHistCache[uid]; if (!s) return;
+            const enr = Object.values(s.enrollments || {}).sort((a, b) => (a.leftAt || a.startedAt || 0) - (b.leftAt || b.startedAt || 0));
+            const [drafts, pubs] = [await resultGet('examResultDrafts') || {}, await resultGet('publicResults') || {}];
+            const results = Object.values({...drafts, ...pubs}).filter(r => r && (r.studentUid === uid));
+            const statusTxt = {current: 'বর্তমান', promoted: 'উন্নীত হয়েছে', graduated: 'সমাপনী', reverted: 'Undo হয়েছে'};
+            const html = enr.map(e => {
+                const snap = rbParse(e.studentSnapshotRaw) || {}, fees = rbParse(e.feeSnapshotRaw);
+                const rs = results.concat(Object.values(drafts).concat(Object.values(pubs)).filter(r => r && !r.studentUid && r.classCode === e.classCode && String(r.roll) === String(e.roll) && r.studentName === e.studentName))
+                    .filter((r, i, arr) => r.classCode === e.classCode && String(r.roll) === String(e.roll) && arr.findIndex(x => x.exam === r.exam && x.year === r.year && x.classCode === r.classCode && String(x.roll) === String(r.roll)) === i);
+                return `<div class="rb-hist-card"><h4>${resultEsc(e.className)} — রোল ${resultEsc(resultBn(e.roll))} <span class="rb-badge ${e.status === 'current' ? 'rb-pub' : 'rb-draft'}">${resultEsc(statusTxt[e.status] || e.status)}</span></h4>
+                  <p>ভর্তির তারিখ: ${resultEsc(resultBn(snap.admissionDate || e.admissionDate || '—'))} • মাসিক ফি: ${rbTaka(snap.monthlyFee)} টাকা${e.leftAt ? ' • ছেড়েছে: ' + resultEsc(rbDate(e.leftAt)) : ''}${e.toRoll ? ' • পরের শ্রেণিতে রোল: ' + resultEsc(resultBn(e.toRoll)) : ''}</p>
+                  ${e.annualResult ? `<p>বার্ষিক ফলাফল (${resultBn(e.annualResult.year)}): ${resultBn(e.annualResult.total)}/${resultBn(e.annualResult.fullMarks)}, গ্রেড ${resultEsc(e.annualResult.grade)}, স্ট্যাটাস ${resultEsc(rbStatusLabel(e.annualResult.finalStatus))}</p>` : ''}
+                  ${rs.length ? `<p>সংরক্ষিত পরীক্ষার ফলাফল: ${rs.map(r => resultEsc(r.exam) + ' ' + resultBn(r.year) + ' (' + resultBn(r.total) + '/' + resultBn(r.fullMarks) + ')').join('، ')}</p>` : ''}
+                  ${Array.isArray(fees) ? `<p>ফি হিসাব: ${resultBn(fees.length)} টি এন্ট্রি, মোট পরিশোধ ${rbTaka(e.feeSummary && e.feeSummary.totalPaid)} টাকা</p>
+                    ${fees.length ? `<div class="rb-table-wrap"><table class="rb-table rb-mini"><thead><tr><th>মাস</th><th>বছর</th><th>টাকা</th><th>তারিখ</th></tr></thead><tbody>${fees.map(f => `<tr><td data-label="মাস">${resultEsc(f.month)}</td><td data-label="বছর">${resultEsc(resultBn(f.year))}</td><td data-label="টাকা">${rbTaka(f.amount)}</td><td data-label="তারিখ">${resultEsc(resultBn(f.date))}</td></tr>`).join('')}</tbody></table></div>` : ''}` : '<p>ফি রেকর্ড নেই।</p>'}</div>`;
+            }).join('');
+            rbInfoModal(s.profile.name + ' — শ্রেণি ইতিহাস', html || '<p>কোনো রেকর্ড নেই।</p>');
+        }
+        async function rbRunAudit(){
+            const box = rbEl('historyAudit'); box.textContent = 'পরীক্ষা চলছে...';
+            try {
+                const all = await rbListCurrentStudents(), noUid = all.filter(x => !x.student.studentUid), dups = await rbFindDuplicateCurrent(), pairs = await rbFindLegacyPairs();
+                box.innerHTML = `<ul class="rb-audit">
+                    <li>মোট বর্তমান শিক্ষার্থী: <b>${resultBn(all.length)}</b></li>
+                    <li>স্থায়ী ID নেই: <b class="${noUid.length ? 'rb-error' : ''}">${resultBn(noUid.length)}</b> ${noUid.length ? '<button type="button" class="btn btn-sm btn-primary" id="rbAssignUidBtn">ID যুক্ত করুন (নিরাপদ)</button>' : '✅'}</li>
+                    <li>একসঙ্গে একাধিক শ্রেণিতে Current (একই ID): <b class="${dups.length ? 'rb-error' : ''}">${resultBn(dups.length)}</b> ${dups.length ? '— ' + dups.map(d => resultEsc(d.items[0].student.name)).join('، ') : '✅'}</li>
+                    <li>পুরোনো "পরের শ্রেণিতে যুক্ত" পদ্ধতিতে তৈরি জোড়া: <b class="${pairs.length ? 'rb-error' : ''}">${resultBn(pairs.length)}</b></li></ul>
+                    ${pairs.length ? `<p class="rb-hint">নিচের শিক্ষার্থীরা ভুলবশত দুই শ্রেণিতেই আছে (আপনার পুরোনো উন্নীতকরণের রেকর্ড থেকে নিশ্চিত)। "পুরোনো শ্রেণি আর্কাইভ করুন" চাপলে পুরোনো শ্রেণির রেকর্ড ও ফি ইতিহাসে সংরক্ষিত হয়ে শুধু নতুন শ্রেণিতে Current থাকবে।</p>
+                    <div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>নাম</th><th>পুরোনো শ্রেণি</th><th>নতুন শ্রেণি</th><th>রোল</th><th>কাজ</th></tr></thead><tbody>${pairs.map((p, i) => `<tr><td data-label="নাম" class="rb-name">${resultEsc(p.name)}</td><td data-label="পুরোনো">${resultEsc(RB_CLASS_LABEL[p.fromCode])}</td><td data-label="নতুন">${resultEsc(RB_CLASS_LABEL[p.toCode])}</td><td data-label="রোল">${resultEsc(resultBn(p.roll))}</td><td data-label="কাজ"><button type="button" class="btn btn-sm btn-alert" data-legacy="${i}">পুরোনো শ্রেণি আর্কাইভ করুন</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+                const ab = rbEl('rbAssignUidBtn');
+                if (ab) ab.addEventListener('click', async () => {
+                    if (!await rbConfirm({title: 'স্থায়ী ID যুক্ত করবেন?', html: `${resultBn(noUid.length)} জন শিক্ষার্থীর রেকর্ডে শুধু নতুন ফিল্ড (<code>studentUid</code>) যোগ হবে। বাকি কোনো তথ্য বদলাবে না।`, okText: 'হ্যাঁ, যুক্ত করুন'})) return;
+                    ab.disabled = true; try { const n = await rbAssignMissingUids(); await rbRefreshApp(); rbMsg(resultBn(n) + ' জনের ID যুক্ত হয়েছে।', true, 'historyMsg'); } catch (e) { rbMsg(e.message, false, 'historyMsg'); }
+                    rbRunAudit();
+                });
+                box.querySelectorAll('[data-legacy]').forEach(b => b.addEventListener('click', async () => {
+                    const p = pairs[Number(b.dataset.legacy)];
+                    if (!await rbConfirm({title: 'পুরোনো শ্রেণি আর্কাইভ?', danger: true, okText: 'হ্যাঁ, আর্কাইভ করুন', html: `<b>${resultEsc(p.name)}</b>: ${resultEsc(RB_CLASS_LABEL[p.fromCode])}-এর রোল ${resultEsc(resultBn(p.roll))} রেকর্ড ও ফি হিসাব ইতিহাসে সংরক্ষিত হবে এবং ওই শ্রেণির বর্তমান তালিকা থেকে সরবে। ${resultEsc(RB_CLASS_LABEL[p.toCode])}-এর রেকর্ড অপরিবর্তিত থাকবে।`})) return;
+                    b.disabled = true; try { await rbArchiveLegacyOld(p); await rbRefreshApp(); rbMsg(p.name + ': আর্কাইভ সম্পন্ন।', true, 'historyMsg'); } catch (e) { rbMsg(e.message, false, 'historyMsg'); }
+                    rbRunAudit(); loadHistoryList();
+                }));
+            } catch (e) { box.textContent = 'পরীক্ষা ব্যর্থ: ' + e.message; }
+        }
+
+        /* ---------- wiring ---------- */
+        document.querySelectorAll('.rb-tab').forEach(b => b.addEventListener('click', () => rbShowTab(b.dataset.rbTab)));
+        rbEl('resultClass')?.addEventListener('change', async () => { resetResultEditor(); await buildResultMarkInputs(); await loadResultStudents(); await loadAdminSavedResults(); });
+        ['resultYear', 'resultExam'].forEach(id => rbEl(id)?.addEventListener('change', () => { resetResultEditor(); loadResultStudents(); loadAdminSavedResults(); }));
+        rbEl('saveResultBtn')?.addEventListener('click', function(){ this.disabled = true; this.textContent = 'সংরক্ষণ হচ্ছে...'; saveExamResultToFirebase(); });
+        rbEl('publishResultsBtn')?.addEventListener('click', function(){ this.disabled = true; this.textContent = this.dataset.action === 'unpublish' ? 'বন্ধ হচ্ছে...' : 'প্রকাশ হচ্ছে...'; publishAllExamResults(); });
+        rbEl('promotionClass')?.addEventListener('change', loadPromotionList);
+        rbEl('promotionYear')?.addEventListener('change', loadPromotionList);
+        rbEl('promoteStudentsBtn')?.addEventListener('click', promoteSelectedStudents);
+        rbEl('historySearch')?.addEventListener('input', rbRenderHistoryList);
+        rbEl('historyAuditBtn')?.addEventListener('click', rbRunAudit);
+        document.querySelector('.tab-btn[data-tab="results"]')?.addEventListener('click', () => { rbShowTab(document.querySelector('.rb-tab.active')?.dataset.rbTab || 'entry'); });
+        rbEl('resultYear').value = new Date().getFullYear();
+        rbEl('promotionYear').value = new Date().getFullYear();
+        /* ===================== RB-UI-END ===================== */
 
     </script>
 
@@ -7541,7 +8429,9 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             ref,
             get,
             set,
-            remove
+            remove,
+            update,
+            runTransaction
         }
         from
         "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
@@ -7671,7 +8561,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
 
             window.firebaseDb = db;
 
-            window.firebaseFns = { ref, get, set, remove };
+            window.firebaseFns = { ref, get, set, remove, update, runTransaction };
 
             // Load the public website visit count into the admin panel.
             async function loadSiteVisitCount() {
