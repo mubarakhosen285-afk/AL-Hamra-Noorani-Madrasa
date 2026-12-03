@@ -3249,14 +3249,17 @@ table.due-table td.name-cell {
 
             <!-- ---------- পাবলিক নোটিস ম্যানেজার ---------- -->
 
-            <div class="card">
+            <div class="card acc-card">
 
                 <div class="notice-manager">
 
-                    <div class="notice-manager-title">
+                    <div class="notice-manager-title acc-head" role="button" tabindex="0" aria-expanded="false">
                         <h3>📢 পাবলিক নোটিস ম্যানেজার</h3>
                         <span>এখান থেকে পাবলিক পেইজের স্ক্রলিং নোটিস ও নোটিস বক্স নিয়ন্ত্রণ করুন</span>
+                        <span class="acc-arrow" aria-hidden="true"></span>
                     </div>
+
+                    <div class="acc-body"><div class="acc-inner">
 
                     <div class="notice-input-grid">
 
@@ -3308,17 +3311,22 @@ table.due-table td.name-cell {
 
                     <div class="saved-notices" id="noticeBoxList"></div>
 
+                    </div></div>
+
                 </div>
 
             </div>
 
             <!-- ---------- নোটিশ SMS ---------- -->
 
-            <div class="card">
+            <div class="card acc-card">
 
-                <h2>
+                <h2 class="acc-head" role="button" tabindex="0" aria-expanded="false">
                     নোটিশ SMS
+                    <span class="acc-arrow" aria-hidden="true"></span>
                 </h2>
+
+                <div class="acc-body"><div class="acc-inner">
 
                 <p class="sub">
                     নিজের লেখা যেকোনো বার্তা একসাথে সব অভিভাবকের নম্বরে পাঠান —
@@ -3440,15 +3448,20 @@ table.due-table td.name-cell {
                     নম্বর ছাড়া বা ভুল নম্বরের শিক্ষার্থী তালিকা থেকে বাদ পড়বে।
                 </div>
 
+            </div></div>
+
             </div>
 
             <!-- ---------- বেতন তাগাদা ---------- -->
 
-            <div class="card">
+            <div class="card acc-card">
 
-                <h2>
+                <h2 class="acc-head" role="button" tabindex="0" aria-expanded="false">
                     চলতি মাসের বেতন তাগাদা
+                    <span class="acc-arrow" aria-hidden="true"></span>
                 </h2>
+
+                <div class="acc-body"><div class="acc-inner">
 
                 <p class="sub">
                     মাস বাছাই করে বকেয়া তালিকা বের করুন, তারপর একসাথে সবাইকে
@@ -3535,6 +3548,8 @@ table.due-table td.name-cell {
                 <div class="msg" id="dueMsg"></div>
 
                 <div class="send-log" id="dueLog"></div>
+
+            </div></div>
 
             </div>
 
@@ -8802,5 +8817,51 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
 
     </script>
 
+
+<style id="notice-accordion">
+/* নোটিস ও তাগাদা — Accordion */
+#panel-sms .acc-card{padding:0;overflow:hidden;transition:box-shadow .25s ease,border-color .25s ease}
+#panel-sms .acc-card.open{border-color:var(--green-deep,#1f5d3a)}
+#panel-sms .acc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:18px 22px;transition:background .2s ease}
+#panel-sms .acc-head:hover{background:rgba(0,0,0,.03)}
+#panel-sms .acc-head:focus-visible{outline:2px solid var(--green-deep,#1f5d3a);outline-offset:-2px}
+#panel-sms .acc-card .notice-manager{border:0;border-radius:0;margin:0;padding:0;background:transparent}
+#panel-sms .acc-card .notice-manager-title.acc-head{margin-bottom:0}
+#panel-sms .acc-arrow{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--green-deep,#1f5d3a);display:inline-flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+#panel-sms .acc-arrow::before{content:"";width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-2px) rotate(45deg)}
+#panel-sms .acc-card.open .acc-arrow{transform:rotate(180deg)}
+#panel-sms .acc-body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.4,0,.2,1),visibility 0s linear .4s}
+#panel-sms .acc-card.open .acc-body{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s cubic-bezier(.4,0,.2,1),visibility 0s}
+#panel-sms .acc-inner{overflow:hidden;min-height:0;padding:0 22px;opacity:0;transition:opacity .3s ease,padding .4s ease}
+#panel-sms .acc-card.open .acc-inner{opacity:1;padding:4px 22px 22px}
+@media (max-width:640px){#panel-sms .acc-head{padding:15px 14px}#panel-sms .acc-card.open .acc-inner{padding:4px 14px 18px}}
+@media (prefers-reduced-motion:reduce){#panel-sms .acc-body,#panel-sms .acc-inner,#panel-sms .acc-arrow{transition:none}}
+</style>
+<script id="notice-accordion-js">
+(function(){
+  function init(){
+    var panel=document.getElementById('panel-sms'); if(!panel) return;
+    var cards=[].slice.call(panel.querySelectorAll('.acc-card'));
+    function setOpen(c,open){
+      c.classList.toggle('open',open);
+      var h=c.querySelector('.acc-head'); if(h) h.setAttribute('aria-expanded',open?'true':'false');
+    }
+    function toggle(c){
+      var willOpen=!c.classList.contains('open');
+      cards.forEach(function(o){ if(o!==c) setOpen(o,false); });
+      setOpen(c,willOpen);
+    }
+    cards.forEach(function(c){
+      setOpen(c,false);
+      var h=c.querySelector('.acc-head'); if(!h) return;
+      h.addEventListener('click',function(){toggle(c);});
+      h.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(c);}
+      });
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 </body>
 </html>
