@@ -2761,6 +2761,28 @@ table.due-table td.name-cell {
 #panel-results .rb-select,#panel-results .rb-roll{width:100%;min-width:110px;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:'Hind Siliguri',sans-serif;font-size:.9rem}
 #panel-results .rb-roll{min-width:90px}
 #panel-results .rb-actions{white-space:nowrap}
+@media (min-width:761px){
+  #panel-results .rb-marks-table{table-layout:auto;font-size:.82rem}
+  #panel-results .rb-marks-table th,#panel-results .rb-marks-table td{text-align:center;vertical-align:middle;padding:8px 3px;min-width:0}
+  #panel-results .rb-marks-table th{white-space:normal;line-height:1.3;font-size:.78rem;word-break:keep-all;overflow-wrap:break-word}
+  #panel-results .rb-marks-table th.rb-c-name,#panel-results .rb-marks-table td.rb-c-name{text-align:left;padding-left:8px;min-width:120px;width:14%}
+  #panel-results .rb-marks-table th.rb-c-roll,#panel-results .rb-marks-table td.rb-c-roll{text-align:center;width:44px}
+  #panel-results .rb-marks-table td.rb-subj-td{white-space:nowrap}
+  #panel-results .rb-marks-table .rb-select{min-width:0;width:92px;max-width:100%;font-size:.76rem;padding:4px 2px;min-height:34px}
+  #panel-results .rb-marks-table td.rb-actions{white-space:normal}
+  #panel-results .rb-marks-table td.rb-actions .btn{display:block;width:100%;margin:2px 0;padding:5px 6px;font-size:.76rem;white-space:nowrap}
+  #panel-results .rb-marks-table .rb-badge{padding:2px 7px;font-size:.72rem}
+}
+#panel-results .rb-subj-abs{color:var(--red);font-size:.78rem;font-weight:600}
+#panel-results .rb-table td.rb-ms-cell{display:none}
+.rb-ms-head{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;color:var(--ink-soft);font-size:.88rem}
+.rb-ms-head strong{color:var(--green-deep);font-size:1.05rem}
+.rb-ms-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.rb-ms-table th{background:var(--green-soft);color:var(--green-deep);text-align:left;padding:8px 10px;border-bottom:2px solid var(--gold)}
+.rb-ms-table th:last-child,.rb-ms-num{text-align:right}
+.rb-ms-table td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.rb-ms-table tfoot td{font-weight:700;background:var(--cream)}
+.rb-ms-btn{white-space:nowrap}
 #panel-results .rb-count{color:var(--ink-soft);font-size:.86rem}
 #panel-results .rb-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
 #panel-results .rb-st-pass{background:#e4f3e8;color:#14733c}
@@ -2794,6 +2816,8 @@ table.due-table td.name-cell {
   #panel-results .rb-table td:last-child{border-bottom:none}
   #panel-results .rb-table td::before{content:attr(data-label);font-weight:600;color:var(--ink-soft);font-size:.82rem;text-align:left;flex:0 0 auto}
   #panel-results .rb-table td.rb-name{font-size:1rem}
+  #panel-results .rb-table td.rb-subj{display:none}
+  #panel-results .rb-table td.rb-ms-cell{display:flex}
   #panel-results .rb-select,#panel-results .rb-roll{max-width:170px}
   #panel-results .rb-actions{white-space:normal;flex-wrap:wrap;justify-content:flex-end}
   .rb-modal-actions .btn{flex:1 1 100%}
@@ -8134,6 +8158,18 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
         }
 
         /* ---------- list + publish ---------- */
+        let rbMarksheetData = {};
+        function rbShowMarksheet(id){
+            const d = rbMarksheetData[id]; if (!d) return;
+            const r = d.record, fin = rbFinalStatus(r), isAbs = r.status === 'অনুপস্থিত';
+            const rows = (r.marks || []).map(m => `<tr><td>${resultEsc(m.subject)}</td><td class="rb-ms-num">${m.absent ? '<span class="rb-subj-abs">অনুপস্থিত</span>' : resultEsc(resultBn(m.mark))}</td></tr>`).join('');
+            rbInfoModal('📄 মার্কশিট', `<div class="rb-ms-head"><strong>${resultEsc(r.studentName)}</strong><span>রোল: ${resultEsc(resultBn(r.roll))} • ${resultEsc(r.className || '')}</span><span>${resultEsc(r.exam || '')} ${resultEsc(resultBn(r.year || ''))}</span></div>
+                <table class="rb-ms-table"><thead><tr><th>বিষয়</th><th>প্রাপ্ত নম্বর</th></tr></thead><tbody>${rows}</tbody>
+                <tfoot><tr><td>মোট</td><td class="rb-ms-num">${isAbs ? '—' : resultEsc(resultBn(r.total)) + ' / ' + resultEsc(resultBn(r.fullMarks))}</td></tr>
+                <tr><td>গ্রেড</td><td class="rb-ms-num">${resultEsc(r.grade || '')}</td></tr>
+                <tr><td>মেধাস্থান</td><td class="rb-ms-num">${resultEsc(resultBn(d.position || ''))}</td></tr>
+                <tr><td>ফলাফল</td><td class="rb-ms-num">${rbBadge(fin)}</td></tr></tfoot></table>`);
+        }
         async function loadAdminSavedResults(){
             const box = rbEl('adminSavedResults'); if (!box) return;
             const group = resultGroupKey();
@@ -8144,9 +8180,15 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                     students = [...ids].map(id => ({id, record: drafts[id] || published[id], isPublished: !!published[id]})).sort((a, b) => resultSortRoll(a.record, b.record)),
                     ranked = rbRank([...students].map(x => x.record)); 
                 const pos = new Map(ranked.map((r, i) => [String(r.roll), i + 1]));
-                box.innerHTML = students.length ? `<div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>রোল</th><th>নাম</th><th>মোট</th><th>গ্রেড</th><th>মেধাস্থান</th><th>ফলাফল</th><th>স্ট্যাটাস নিয়ন্ত্রণ</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${students.map(x => {
+                const subjects = [];
+                students.forEach(x => (x.record.marks || []).forEach(m => { if (m && m.subject && !subjects.includes(m.subject)) subjects.push(m.subject); }));
+                rbMarksheetData = {};
+                students.forEach(x => { rbMarksheetData[x.id] = {record: x.record, position: pos.get(String(x.record.roll))}; });
+                box.innerHTML = students.length ? `<div class="rb-table-wrap"><table class="rb-table rb-marks-table"><thead><tr><th class="rb-c-roll">রোল</th><th class="rb-c-name">নাম</th>${subjects.map(sub => `<th class="rb-subj rb-subj-th">${resultEsc(sub)}</th>`).join('')}<th>মোট</th><th>গ্রেড</th><th>মেধাস্থান</th><th>ফলাফল</th><th>স্ট্যাটাস নিয়ন্ত্রণ</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${students.map(x => {
                     const r = x.record, fin = rbFinalStatus(r), manual = r.statusMode === 'pass' || r.statusMode === 'fail';
-                    return `<tr><td data-label="রোল">${resultEsc(resultBn(r.roll))}</td><td data-label="নাম" class="rb-name">${resultEsc(r.studentName)}</td>
+                    return `<tr><td data-label="রোল" class="rb-c-roll">${resultEsc(resultBn(r.roll))}</td><td data-label="নাম" class="rb-name rb-c-name">${resultEsc(r.studentName)}</td>
+                        ${subjects.map(sub => { const m = (r.marks || []).find(k => k.subject === sub); return `<td class="rb-subj rb-subj-td" data-label="${resultEsc(sub)}">${!m ? '—' : m.absent ? '<span class="rb-subj-abs">অনুপস্থিত</span>' : resultEsc(resultBn(m.mark))}</td>`; }).join('')}
+                        <td class="rb-ms-cell" data-label="মার্কশিট"><button type="button" class="btn btn-sm btn-ghost rb-ms-btn" data-marksheet="${resultEsc(x.id)}">📄 মার্কশিট দেখুন</button></td>
                         <td data-label="মোট">${r.status === 'অনুপস্থিত' ? '—' : `${resultBn(r.total)}/${resultBn(r.fullMarks)}`}</td><td data-label="গ্রেড">${resultEsc(r.grade)}</td>
                         <td data-label="মেধাস্থান">${resultBn(pos.get(String(r.roll)))}</td>
                         <td data-label="ফলাফল">${rbBadge(fin)}${manual ? '<small class="rb-manual">(ম্যানুয়াল)</small>' : ''}</td>
@@ -8154,6 +8196,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                         <td data-label="অবস্থা">${x.isPublished ? '<span class="rb-badge rb-pub">প্রকাশিত</span>' : '<span class="rb-badge rb-draft">খসড়া</span>'}</td>
                         <td data-label="কাজ" class="rb-actions"><button type="button" class="btn btn-sm btn-ghost" data-edit-result="${resultEsc(x.id)}">সম্পাদনা</button> <button type="button" class="btn btn-sm btn-alert" data-remove-result="${resultEsc(x.id)}">মুছুন</button></td></tr>`;
                 }).join('')}</tbody></table></div><p class="rb-count">সংরক্ষিত: ${resultBn(students.length)} জন</p>` : 'এখনো কোনো ফলাফল তৈরি হয়নি।';
+                box.querySelectorAll('[data-marksheet]').forEach(b => b.addEventListener('click', () => rbShowMarksheet(b.dataset.marksheet)));
                 box.querySelectorAll('[data-edit-result]').forEach(b => b.addEventListener('click', () => editExamResult(b.dataset.editResult)));
                 box.querySelectorAll('[data-remove-result]').forEach(b => b.addEventListener('click', () => deleteExamResult(b.dataset.removeResult)));
                 box.querySelectorAll('[data-status-id]').forEach(s => s.addEventListener('change', async () => {
