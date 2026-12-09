@@ -2,19 +2,25 @@
    আল হামরা অ্যাডমিন প্যানেল — Service Worker (কঠোর নিরাপদ সংস্করণ)
 
    নিরাপত্তার নিয়ম:
-   - অ্যাডমিন পেজ (index.html) কখনোই ক্যাশ করা হয় না; সবসময় নেটওয়ার্ক থেকে আসে।
-     ইন্টারনেট না থাকলে শুধু offline.html দেখায় — অ্যাডমিন স্ক্রিন বা ডেটা নয়।
+   - অ্যাডমিন পেজের খোলস (index.html) ও হাজিরার ফাইলগুলো ক্যাশ হয়, যাতে
+     লগইন করা অ্যাডমিন ইন্টারনেট ছাড়াও প্যানেল খুলতে পারেন (v1.4.2 থেকে)।
+     তবে লগইন ছাড়া কিছু দেখা যায় না: লগআউট থাকলে login-screen ছাড়া
+     সবকিছু লুকানো থাকে, আর আসল তথ্য আসে Firebase/IndexedDB থেকে —
+     Service Worker কোনো Firebase উত্তর ক্যাশ করে না।
+   - লগআউট হলে CLEAR_ADMIN_CACHES বার্তায় সব ক্যাশ মোছা হয় (আগের মতোই),
+     তাই লগআউটের পর অফলাইনে প্যানেল খুলতে আবার অনলাইনে লগইন লাগবে।
    - শুধু একটি নির্দিষ্ট তালিকার স্ট্যাটিক ফাইল (লোগো, আইকন, CSS) ক্যাশ হয়।
    - Firebase Database / Auth / লগইন / SMS API — কোনো অনুরোধ এই ফাইল স্পর্শ করে না।
    - ক্যাশের নাম "alhamra-admin-" দিয়ে শুরু; পাবলিক সাইটের ক্যাশ ("alhamra-shell-",
      "alhamra-runtime-") থেকে সম্পূর্ণ আলাদা, তাই একে অপরের ক্যাশ মোছে না।
    - Scope শুধু এই ফোল্ডার, পাবলিক সাইটের Service Worker-এর সাথে সংঘর্ষ নেই।
    ===================================================================== */
-const VERSION = 'v1.4.1';
+const VERSION = 'v1.5.0'; // v1.5.0: হাজিরা মোবাইল ডিজাইন, সবাই উপস্থিত চেকবক্স, মুছুন, A4 মাসিক PDF
 const STATIC_CACHE = 'alhamra-admin-static-' + VERSION;
 const RUNTIME_CACHE = 'alhamra-admin-runtime-' + VERSION;
 
 const STATIC_FILES = [
+  'index.html',
   'offline.html',
   'style.css',
   'design-upgrade.css',
@@ -22,6 +28,10 @@ const STATIC_FILES = [
   'manifest.json',
   'pwa-admin.js',
   'exam-routine-admin.js',
+  'attendance-db.js',
+  'attendance.js',
+  'ai-history.html',
+  'ai-teach.html',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-192.png',
@@ -70,6 +80,18 @@ self.addEventListener('message', function (event) {
   }
 });
 
+/* Background Sync: নেট ফিরলে খোলা প্যানেলকে জানানো হয়, প্যানেলই Sync করে।
+   (Service Worker নিজে Firebase লেখে না — Firebase কোড পেজেই থাকে।) */
+self.addEventListener('sync', function (event) {
+  if (event.tag === 'attendance-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+        list.forEach(function (c) { c.postMessage({ type: 'ATTENDANCE_SYNC_NOW' }); });
+      })
+    );
+  }
+});
+
 function staleWhileRevalidate(request, cacheName) {
   return caches.open(cacheName).then(function (cache) {
     return cache.match(request).then(function (hit) {
@@ -89,10 +111,17 @@ self.addEventListener('fetch', function (event) {
 
   if (url.origin === self.location.origin) {
     if (request.mode === 'navigate') {
-      /* কখনো ক্যাশ নয়: নেটওয়ার্ক, না পেলে offline.html */
+      /* নেটওয়ার্ক আগে; না পেলে ক্যাশ করা পেজ, তাও না পেলে offline.html।
+         লগইন ছাড়া ক্যাশ করা পেজেও login-screen ছাড়া কিছু দেখা যায় না। */
       event.respondWith(
         fetch(request).catch(function () {
-          return caches.match('offline.html').then(function (r) {
+          return caches.match(request, { ignoreSearch: true }).then(function (hit) {
+            if (hit) return hit;
+            if (url.pathname === '/' || url.pathname.endsWith('/')) {
+              return caches.match('index.html');
+            }
+            return caches.match('offline.html');
+          }).then(function (r) {
             return r || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
           });
         })

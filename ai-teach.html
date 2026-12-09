@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>AI-কে শেখান — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#f3f1e8;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626;--soft:#e7efe8;--app-h:100dvh}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overscroll-behavior:contain}
+body{background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6;display:flex;flex-direction:column;overflow:hidden;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.top{flex:none;background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));box-shadow:0 4px 16px rgba(0,0,0,.18);z-index:5}
+.top-in{display:flex;align-items:center;gap:10px}
+.top img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex:none}
+.top .tt{flex:1;min-width:0}
+.top h1{margin:0;font:700 1.02rem 'Noto Serif Bengali',serif;line-height:1.3}
+.top p{margin:0;font-size:.76rem;color:#e7e9dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbtn{flex:none;color:var(--deep);background:var(--gold);border:0;text-decoration:none;padding:8px 13px;border-radius:10px;font-weight:700;font-size:.84rem;white-space:nowrap}
+.topbtn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+#gate{margin:50px auto;max-width:520px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}
+#gate a{display:inline-block;margin-top:12px;text-decoration:none;background:var(--deep);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.stats{flex:none;display:flex;gap:8px;padding:8px 12px;overflow-x:auto;background:#fbfaf5;border-bottom:1px solid var(--line)}
+.stat{flex:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 14px;text-align:center;min-width:92px}
+.stat b{display:block;font-size:1.05rem;color:var(--deep);line-height:1.3}
+.stat span{font-size:.7rem;color:var(--mut)}
+.scroll{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.wrap{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font:700 1.05rem 'Noto Serif Bengali',serif;color:var(--deep)}
+.card .sub{margin:0 0 12px;color:var(--mut);font-size:.86rem}
+label{display:block;font-size:.86rem;font-weight:600;margin:10px 0 4px;color:var(--deep)}
+input[type=text],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid #d6d1bd;border-radius:10px;background:#fff;outline:none}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--green)}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+.hint{font-size:.78rem;color:var(--mut);margin-top:3px}
+.count{font-size:.76rem;color:var(--mut);text-align:right;margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;color:var(--deep)}
+.check input{width:18px;height:18px;accent-color:var(--green)}
+.btn{font-weight:700;font-size:.9rem;border:1px solid transparent;border-radius:10px;padding:10px 18px;min-height:42px}
+.btn-primary{background:var(--deep);color:#fff}
+.btn-ghost{background:#fff;color:var(--deep);border-color:#cfd8cf}
+.btn-danger{background:#fff5f5;color:var(--red);border-color:#e7caca}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+details.rules{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfaf5}
+details.rules summary{cursor:pointer;font-weight:700;color:var(--deep);font-size:.95rem}
+details.rules ul{margin:10px 0 4px;padding-left:20px}
+details.rules li{margin-bottom:5px;font-size:.9rem}
+details.rules .note{font-size:.82rem;color:var(--mut);margin-top:10px}
+.books{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btag{background:var(--soft);color:var(--deep);border:1px solid #cfd8cf;border-radius:999px;padding:3px 11px;font-size:.8rem;font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.search{flex:1;min-width:180px;padding:10px 12px;border:1px solid #d6d1bd;border-radius:12px;font:inherit;font-size:16px;background:#fff}
+.search:focus{outline:2px solid var(--gold);outline-offset:1px}
+.chip{border:1px solid #cfd8cf;background:#fff;color:var(--deep);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:600}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.lesson{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.lesson.off{opacity:.62}
+.lesson h3{margin:0 0 2px;color:var(--deep);font-size:1rem}
+.lesson .meta{font-size:.78rem;color:var(--mut);margin-bottom:6px}
+.lesson .prev{font-size:.9rem;color:#3d4a42;white-space:pre-wrap;overflow-wrap:anywhere}
+.lesson .kw{font-size:.78rem;color:var(--green);margin-top:6px}
+.lesson .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.mini{font-size:.8rem;font-weight:700;border-radius:8px;padding:6px 12px;border:1px solid #cfd8cf;background:#fff;color:var(--deep)}
+.mini.danger{color:var(--red);border-color:#e7caca;background:#fff5f5}
+.badge{display:inline-block;padding:0 8px;border-radius:999px;font-size:.7rem;font-weight:700;border:1px solid #cfd8cf;background:#f6faf6;color:var(--green)}
+.badge.off{background:#fff1f0;color:var(--red);border-color:#e7caca}
+.empty{padding:22px 16px;text-align:center;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:9px 16px;border-radius:12px;font-size:.88rem;z-index:30;display:none;max-width:90vw}
+@media(max-width:640px){
+  .row2{grid-template-columns:1fr}
+  .top h1{font-size:.96rem}
+  .topbtn{padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div class="tt"><h1>📚 AI-কে শেখান</h1><p>বইয়ের পাঠ শেখান — অভিভাবক বই হারালেও AI থেকে পড়তে পারবে</p></div>
+  <a class="topbtn ghost" href="ai-history.html">💬 চ্যাট দেখুন</a>
+  <a class="topbtn" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+
+<div class="stats" id="stats" hidden>
+  <div class="stat"><b id="sTotal">০</b><span>মোট পাঠ</span></div>
+  <div class="stat"><b id="sOn">০</b><span>চালু পাঠ</span></div>
+  <div class="stat"><b id="sBooks">০</b><span>বই</span></div>
+</div>
+
+<div class="scroll" id="app" hidden>
+<div class="wrap">
+
+  <div class="card">
+    <h2 id="formTitle">➕ নতুন পাঠ শেখান</h2>
+    <p class="sub">একটি বইয়ের একটি পাঠ (অধ্যায়) লিখুন। AI প্রশ্নের সঙ্গে মিলিয়ে এই পাঠ থেকেই উত্তর দেবে। পাঠ শেখানোর প্রায় ১ মিনিট পর AI সেটা ব্যবহার করতে পারবে।</p>
+    <div class="row2">
+      <div>
+        <label for="fBook">বইয়ের নাম *</label>
+        <input type="text" id="fBook" list="bookList" maxlength="100" autocomplete="off" placeholder="যেমন: বাংলা বই">
+        <datalist id="bookList"></datalist>
+      </div>
+      <div>
+        <label for="fClass">শ্রেণি</label>
+        <select id="fClass">
+          <option value="সাধারণ">সাধারণ (সব শ্রেণি)</option>
+          <option value="শিশু শ্রেণি">শিশু শ্রেণি</option>
+          <option value="প্রথম শ্রেণি">প্রথম শ্রেণি</option>
+          <option value="দ্বিতীয় শ্রেণি">দ্বিতীয় শ্রেণি</option>
+          <option value="তৃতীয় শ্রেণি">তৃতীয় শ্রেণি</option>
+        </select>
+      </div>
+    </div>
+    <label for="fChapter">অধ্যায় / পাঠের নাম *</label>
+    <input type="text" id="fChapter" maxlength="200" autocomplete="off" placeholder="যেমন: স্বরবর্ণ">
+    <label for="fContent">পাঠের লেখা *</label>
+    <textarea id="fContent" maxlength="8000" placeholder="বইয়ের পাঠটি এখানে লিখুন — যেমনটা বইয়ে আছে, সহজ ভাষায়।"></textarea>
+    <div class="count"><span id="cCount">০</span> / ৮০০০ অক্ষর</div>
+    <label for="fKeywords">মূল শব্দ (কমা দিয়ে আলাদা করুন)</label>
+    <input type="text" id="fKeywords" maxlength="500" autocomplete="off" placeholder="যেমন: স্বরবর্ণ, অ আ ই, বাংলা প্রথম পাঠ">
+    <div class="hint">মূল শব্দ মেলালে AI পাঠটি সহজে খুঁজে পায়। বই, অধ্যায় ও পাঠের ভেতরের শব্দ এমনিতেই মেলে।</div>
+    <label class="check"><input type="checkbox" id="fEnabled" checked> এই পাঠটি চালু থাকবে (AI উত্তর দেওয়ার সময় ব্যবহার করবে)</label>
+    <div class="btnrow">
+      <button class="btn btn-primary" id="saveBtn" type="button">💾 শেখান (সংরক্ষণ করুন)</button>
+      <button class="btn btn-ghost" id="cancelEdit" type="button" hidden>বাতিল</button>
+    </div>
+    <div class="hint" id="formMsg" role="alert" style="color:var(--red);min-height:1.2em"></div>
+  </div>
+
+  <div class="card">
+    <details class="rules" id="rulesBox">
+      <summary>📜 AI-এর আগের নির্দেশনা ও স্থায়ী নিয়ম দেখুন</summary>
+      <ul>
+        <li>AI শুধু মাদ্রাসার প্রকাশিত তথ্য, ওয়েবসাইটের গাইড ও আপনার শেখানো পাঠ থেকে উত্তর দেয় — নিজে থেকে বানায় না।</li>
+        <li>কোনো শিক্ষার্থীর বেতন/বকেয়া, মোবাইল নম্বর বা ব্যক্তিগত তথ্য AI বলে না — বেতন জানতে পরিচয় যাচাইয়ের ফরম দেয়।</li>
+        <li>সহজ বাংলায়, সংক্ষেপে উত্তর দেয়; সালাম/ধন্যবাদ/বিদায়ের উত্তর আলাদা নিয়মে দেয়।</li>
+        <li>কুরআনের আয়াত বা হাদিসের নম্বর নিশ্চিত না হলে বানায় না — আলেমের কাছে যাচাই করতে বলে।</li>
+        <li>AI-কে তৈরি করেছেন আল হামরা নূরানী মাদ্রাসার শিক্ষক মোবারক হোসেন।</li>
+        <li>পুরো নির্দেশনা Worker-এর কোডে (SYSTEM_PROMPT) আছে; এখানে সংক্ষেপে দেখানো হয়েছে।</li>
+      </ul>
+      <div><b>AI এখন যা জানে (শেখানো বই):</b></div>
+      <div class="books" id="bookTags"><span style="color:var(--mut);font-size:.85rem">এখনো কোনো পাঠ শেখানো হয়নি।</span></div>
+      <div class="note">নিচের তালিকায় এখন পর্যন্ত যা যা শেখানো হয়েছে, তার সবই দেখা যাবে — কোনো পাঠ বদলাতে চাইলে "সম্পাদনা" চাপুন।</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>📚 শেখানো পাঠ</h2>
+    <p class="sub">এখন পর্যন্ত AI-কে যা শেখানো হয়েছে। কোনো পাঠ ভুল হলে সম্পাদনা করুন, দরকার না হলে বন্ধ বা মুছে ফেলুন।</p>
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="🔍 বই, পাঠ বা লেখা খুঁজুন…" autocomplete="off">
+    </div>
+    <div class="tools" id="classFilters">
+      <button class="chip on" data-c="all" type="button">সব শ্রেণি</button>
+      <button class="chip" data-c="শিশু শ্রেণি" type="button">শিশু</button>
+      <button class="chip" data-c="প্রথম শ্রেণি" type="button">প্রথম</button>
+      <button class="chip" data-c="দ্বিতীয় শ্রেণি" type="button">দ্বিতীয়</button>
+      <button class="chip" data-c="তৃতীয় শ্রেণি" type="button">তৃতীয়</button>
+      <button class="chip" data-c="সাধারণ" type="button">সাধারণ</button>
+    </div>
+    <div id="list"><div class="empty">লোড হচ্ছে…</div></div>
+  </div>
+
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const LESSONS_PATH = "aiLessons";
+
+const $ = (id) => document.getElementById(id);
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (e.style.display = "none"), 2600); }
+
+let lessons = [];       /* {id, book, className, chapter, content, keywords, enabled, createdAt} */
+let editingId = null;
+let term = "", classFilter = "all";
+let currentUser = null;
+
+function formData() {
+  return {
+    book: $("fBook").value.trim(),
+    className: $("fClass").value,
+    chapter: $("fChapter").value.trim(),
+    content: $("fContent").value.trim(),
+    keywords: $("fKeywords").value.trim(),
+    enabled: $("fEnabled").checked
+  };
+}
+function fillForm(l) {
+  $("fBook").value = l.book || "";
+  $("fClass").value = l.className || "সাধারণ";
+  $("fChapter").value = l.chapter || "";
+  $("fContent").value = l.content || "";
+  $("fKeywords").value = l.keywords || "";
+  $("fEnabled").checked = l.enabled !== false;
+  updateCount();
+}
+function clearForm() {
+  editingId = null;
+  $("fBook").value = ""; $("fClass").value = "সাধারণ";
+  $("fChapter").value = ""; $("fContent").value = ""; $("fKeywords").value = "";
+  $("fEnabled").checked = true;
+  $("formTitle").textContent = "➕ নতুন পাঠ শেখান";
+  $("saveBtn").textContent = "💾 শেখান (সংরক্ষণ করুন)";
+  $("cancelEdit").hidden = true;
+  $("formMsg").textContent = "";
+  updateCount();
+}
+function updateCount() { $("cCount").textContent = bn($("fContent").value.length); }
+
+$("fContent").addEventListener("input", updateCount);
+$("cancelEdit").addEventListener("click", clearForm);
+
+$("saveBtn").addEventListener("click", async () => {
+  const d = formData(), msg = $("formMsg");
+  if (!d.book) { msg.textContent = "বইয়ের নাম দিন।"; $("fBook").focus(); return; }
+  if (!d.chapter) { msg.textContent = "অধ্যায় / পাঠের নাম দিন।"; $("fChapter").focus(); return; }
+  if (!d.content) { msg.textContent = "পাঠের লেখা দিন।"; $("fContent").focus(); return; }
+  if (d.content.length > 8000) { msg.textContent = "পাঠের লেখা ৮০০০ অক্ষরের বেশি হবে না।"; return; }
+  msg.textContent = "";
+  const btn = $("saveBtn");
+  btn.disabled = true; btn.textContent = "সংরক্ষণ হচ্ছে…";
+  try {
+    const now = Date.now();
+    const by = currentUser && currentUser.email ? currentUser.email : "admin";
+    if (editingId) {
+      await update(ref(db, LESSONS_PATH + "/" + editingId), {
+        book: d.book, className: d.className, chapter: d.chapter,
+        content: d.content, keywords: d.keywords, enabled: d.enabled,
+        updatedAt: now, updatedBy: by
+      });
+      toast("পাঠটি আপডেট হয়েছে");
+    } else {
+      const r = push(ref(db, LESSONS_PATH));
+      await set(r, {
+        id: r.key, book: d.book, className: d.className, chapter: d.chapter,
+        content: d.content, keywords: d.keywords, enabled: d.enabled,
+        createdAt: now, createdBy: by
+      });
+      toast("AI-কে পাঠটি শেখানো হয়েছে");
+    }
+    clearForm();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = "সংরক্ষণ করা যায়নি। Firebase Rules-এ aiLessons প্রকাশ করা হয়েছে কি না ও ইন্টারনেট পরীক্ষা করুন।";
+  }
+  btn.disabled = false;
+  btn.textContent = editingId ? "💾 আপডেট করুন" : "💾 শেখান (সংরক্ষণ করুন)";
+});
+
+function startEdit(l) {
+  editingId = l.id;
+  fillForm(l);
+  $("formTitle").textContent = "✏️ পাঠ সম্পাদনা করছেন";
+  $("saveBtn").textContent = "💾 আপডেট করুন";
+  $("cancelEdit").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  $("fBook").focus();
+}
+
+async function toggleLesson(l, btn) {
+  btn.disabled = true;
+  try {
+    await update(ref(db, LESSONS_PATH + "/" + l.id), {
+      enabled: !(l.enabled !== false),
+      updatedAt: Date.now(),
+      updatedBy: currentUser && currentUser.email ? currentUser.email : "admin"
+    });
+    toast(l.enabled !== false ? "পাঠটি বন্ধ করা হয়েছে" : "পাঠটি চালু করা হয়েছে");
+  } catch (e) { console.error(e); toast("বদলানো যায়নি"); btn.disabled = false; }
+}
+
+async function deleteLesson(l, btn) {
+  if (!confirm("“" + l.book + " — " + l.chapter + "” পাঠটি স্থায়ীভাবে মুছে ফেলবেন? AI আর এই পাঠ থেকে উত্তর দেবে না।")) return;
+  btn.disabled = true;
+  try {
+    await remove(ref(db, LESSONS_PATH + "/" + l.id));
+    toast("পাঠটি মুছে ফেলা হয়েছে");
+  } catch (e) { console.error(e); toast("মোছা যায়নি"); btn.disabled = false; }
+}
+
+function render() {
+  /* পরিসংখ্যান */
+  const on = lessons.filter(l => l.enabled !== false).length;
+  const books = new Set(lessons.map(l => l.book));
+  $("sTotal").textContent = bn(lessons.length);
+  $("sOn").textContent = bn(on);
+  $("sBooks").textContent = bn(books.size);
+
+  /* বইয়ের ট্যাগ (আগের নির্দেশনা অংশে) */
+  const tags = $("bookTags");
+  tags.textContent = "";
+  if (!lessons.length) {
+    tags.innerHTML = '<span style="color:var(--mut);font-size:.85rem">এখনো কোনো পাঠ শেখানো হয়নি।</span>';
+  } else {
+    const counts = {};
+    lessons.forEach(l => { counts[l.book] = (counts[l.book] || 0) + 1; });
+    Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([b, n]) => {
+      const s = document.createElement("span");
+      s.className = "btag";
+      s.textContent = b + " (" + bn(n) + "টি পাঠ)";
+      tags.appendChild(s);
+    });
+  }
+
+  /* বইয়ের নামের তালিকা (ফরমের datalist) */
+  const dl = $("bookList");
+  dl.textContent = "";
+  [...books].sort().forEach(b => {
+    const o = document.createElement("option");
+    o.value = b;
+    dl.appendChild(o);
+  });
+
+  /* পাঠের তালিকা */
+  const box = $("list");
+  box.textContent = "";
+  const t = term.toLowerCase();
+  const shown = lessons.filter(l => {
+    if (classFilter !== "all" && (l.className || "সাধারণ") !== classFilter) return false;
+    if (!t) return true;
+    return (l.book + " " + l.chapter + " " + l.content + " " + (l.keywords || "")).toLowerCase().includes(t);
+  });
+  if (!shown.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = lessons.length ? "খোঁজার সঙ্গে মেলে এমন কোনো পাঠ নেই।" : "এখনো কোনো পাঠ শেখানো হয়নি। উপরের ফরম থেকে প্রথম পাঠটি শেখান।";
+    box.appendChild(e);
+    return;
+  }
+  shown.forEach(l => {
+    const el = document.createElement("div");
+    el.className = "lesson" + (l.enabled === false ? " off" : "");
+    const h = document.createElement("h3");
+    h.textContent = l.book + " — " + l.chapter;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const dt = l.createdAt ? new Date(l.createdAt).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : "";
+    meta.textContent = (l.className || "সাধারণ") + (dt ? " • " + dt : "");
+    const badge = document.createElement("span");
+    badge.className = "badge" + (l.enabled === false ? " off" : "");
+    badge.textContent = l.enabled === false ? "বন্ধ" : "চালু";
+    badge.style.marginLeft = "6px";
+    meta.appendChild(badge);
+    const prev = document.createElement("div");
+    prev.className = "prev";
+    prev.textContent = l.content.length > 220 ? l.content.slice(0, 220) + "…" : l.content;
+    el.append(h, meta, prev);
+    if (l.keywords) {
+      const kw = document.createElement("div");
+      kw.className = "kw";
+      kw.textContent = "মূল শব্দ: " + l.keywords;
+      el.appendChild(kw);
+    }
+    const acts = document.createElement("div");
+    acts.className = "acts";
+    const eb = document.createElement("button");
+    eb.type = "button"; eb.className = "mini"; eb.textContent = "✏️ সম্পাদনা";
+    eb.addEventListener("click", () => startEdit(l));
+    const tb = document.createElement("button");
+    tb.type = "button"; tb.className = "mini";
+    tb.textContent = l.enabled === false ? "▶️ চালু করুন" : "⏸ বন্ধ করুন";
+    tb.addEventListener("click", () => toggleLesson(l, tb));
+    const db2 = document.createElement("button");
+    db2.type = "button"; db2.className = "mini danger"; db2.textContent = "🗑 মুছুন";
+    db2.addEventListener("click", () => deleteLesson(l, db2));
+    acts.append(eb, tb, db2);
+    el.appendChild(acts);
+    box.appendChild(el);
+  });
+}
+
+$("q").addEventListener("input", (e) => { term = e.target.value.trim(); render(); });
+$("classFilters").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  classFilter = b.dataset.c;
+  document.querySelectorAll("#classFilters .chip").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+
+function startLive() {
+  onValue(ref(db, LESSONS_PATH), (snap) => {
+    const v = snap.val() || {};
+    lessons = Object.values(v).filter(x => x && x.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    render();
+  }, (err) => {
+    console.error(err);
+    $("list").innerHTML = "";
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "লোড করা যায়নি। Firebase Rules-এ aiLessons প্রকাশ করা হয়েছে কি না ও লগইন পরীক্ষা করুন।";
+    $("list").appendChild(d);
+  });
+}
+
+let started = false;
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    $("app").hidden = true; $("stats").hidden = true; $("gate").hidden = false;
+    $("gateText").innerHTML = "<h2>🔒 আগে লগইন করুন</h2><p>এই পেজ শুধু অ্যাডমিনের জন্য। অ্যাডমিন প্যানেলে লগইন করে আবার আসুন।</p>";
+    return;
+  }
+  currentUser = user;
+  $("gate").hidden = true; $("app").hidden = false; $("stats").hidden = false;
+  if (started) return;
+  started = true;
+  startLive();
+});
+updateCount();
+</script>
+</body>
+</html>

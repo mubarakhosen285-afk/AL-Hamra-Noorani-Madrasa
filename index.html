@@ -2616,6 +2616,84 @@ table.due-table td.name-cell {
       @media(max-width:600px){ .login-card{padding:22px;} #admin-logout-button{top:auto;bottom:12px;right:12px;} }
     </style>
 
+    <style id="attendance-styles">
+        /* ================= হাজিরা খাতা (নতুন) ================= */
+        .att-statusbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+        .att-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:600}
+        .att-pill-green{background:#e7f3e8;color:#1b5e42}
+        .att-pill-orange{background:#fdf0d5;color:#8a6d1a}
+        .att-pill-blue{background:#e3eefb;color:#1d4e89}
+        .att-pill-red{background:#fdecea;color:#a12626}
+        .att-pill-grey{background:#eef0ea;color:#5c665e}
+        .att-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+        .att-subtab{font-family:'Hind Siliguri',sans-serif;background:#eef0ea;border:1px solid #d8dccf;color:#1f2b24;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.9rem;font-weight:600}
+        .att-subtab.active{background:#0f3d2e;color:#fff;border-color:#0f3d2e}
+        .att-note{background:#f6f3e8;border:1px solid #e5dfca;border-radius:10px;padding:10px 12px;margin:10px 0;color:#5c665e;line-height:1.7}
+        .att-warn{background:#fdf0d5;border:1px solid #e0bd54;border-radius:10px;padding:12px;margin:10px 0;color:#6d5a10;line-height:1.7}
+        .att-class-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+        .att-class-card{font-family:'Hind Siliguri',sans-serif;background:#fff;border:2px solid #d8dccf;border-radius:12px;padding:12px 6px;cursor:pointer;font-size:.95rem;font-weight:600;color:#1f2b24;display:flex;flex-direction:column;align-items:center;gap:4px}
+        .att-class-card.on{border-color:#c9a227;background:#fdf8e7}
+        .att-take-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
+        .att-counts{font-size:.95rem}
+        .att-c-green{color:#1b5e42}
+        .att-c-red{color:#a12626}
+        .att-c-yellow{color:#8a6d1a}
+        .att-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+        .att-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e5dfca;border-radius:12px;padding:8px 10px}
+        .att-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #c9a227;flex:none}
+        .att-photo-fallback{display:flex;align-items:center;justify-content:center;background:#1b5e42;color:#fff;font-weight:700;font-size:1.1rem}
+        .att-student{flex:1;min-width:0}
+        .att-roll{font-size:.78rem;color:#5c665e}
+        .att-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .att-status-btns{display:flex;gap:6px;flex-wrap:wrap}
+        .att-st-btn{font-family:'Hind Siliguri',sans-serif;border:1px solid #d8dccf;background:#f6f6f2;border-radius:999px;padding:7px 10px;cursor:pointer;font-size:.82rem;font-weight:600}
+        .att-st-present.on{background:#1b5e42;color:#fff;border-color:#1b5e42}
+        .att-st-absent.on{background:#a12626;color:#fff;border-color:#a12626}
+        .att-st-leave.on{background:#c9a227;color:#0f3d2e;border-color:#c9a227}
+        .att-st-btn:disabled{opacity:.45;cursor:not-allowed}
+        .att-summary{background:#e7efe8;border-radius:10px;padding:10px 12px;margin:10px 0}
+        .att-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+        .att-pending-card{background:#fff;border:1px solid #e5dfca;border-radius:12px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+        .att-conflict{background:#fdecea;border:1px solid #e0a49a;border-radius:10px;padding:10px;margin:6px 0}
+        .att-holiday-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #e5dfca;border-radius:10px;padding:10px 12px;margin:8px 0}
+        .att-report-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}
+        .att-report-table th,.att-report-table td{border:1px solid #d8dccf;padding:7px 8px;text-align:left}
+        .att-report-table th{background:#0f3d2e;color:#fff}
+        .att-report-table tr:nth-child(even){background:#f6f3e8}
+        /* ================= মোবাইল Bottom Navigation (নতুন) ================= */
+        .att-bnav{display:none}
+        .att-more-sheet{display:none}
+        @media (max-width:768px){
+            /* এই ৩টি ট্যাব মোবাইলে নিচের Bottom Nav-এ আছে — উপরে লুকানো (বাটন থাকে, কারণ নিচের বাটন এগুলোই click করে) */
+            .tabs .tab-btn[data-tab="attendance"],.tabs .tab-btn[data-tab="sms"],.tabs .tab-btn[data-tab="online-payments"]{display:none !important}
+            body{padding-bottom:calc(64px + env(safe-area-inset-bottom)) !important}
+            #admin-logout-button{bottom:calc(68px + env(safe-area-inset-bottom)) !important;top:auto !important}
+            .att-bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:21000;background:#fff;border-top:2px solid #c9a227;box-shadow:0 -4px 16px rgba(15,61,46,.14);padding:4px 4px calc(4px + env(safe-area-inset-bottom));font-family:'Hind Siliguri',sans-serif}
+            .att-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;color:#657067;background:none;border:0;font-size:.62rem;font-weight:600;line-height:1.2;border-radius:10px;cursor:pointer;position:relative}
+            .att-bnav button.on{color:#0f3d2e;background:#e7efe8}
+            .att-bnav-badge{position:absolute;top:0;right:calc(50% - 22px);background:#a12626;color:#fff;border-radius:999px;font-size:.6rem;min-width:15px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+            .att-more-sheet{display:block;position:fixed;inset:0;z-index:20999;pointer-events:none}
+            .att-more-sheet .att-more-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
+            .att-more-sheet .att-more-panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .2s;box-shadow:0 -8px 30px rgba(0,0,0,.2);max-height:70vh;overflow:auto}
+            .att-more-sheet.open{pointer-events:auto}
+            .att-more-sheet.open .att-more-backdrop{opacity:1}
+            .att-more-sheet.open .att-more-panel{transform:translateY(0)}
+            .att-more-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#0f3d2e;margin-bottom:8px}
+            .att-more-x{border:0;background:#eef0ea;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:.9rem}
+            .att-more-panel button,.att-more-panel a{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eee;font-family:'Hind Siliguri',sans-serif;font-size:1rem;color:#1f2b24;padding:12px 4px;cursor:pointer;text-decoration:none}
+            .att-class-cards{grid-template-columns:repeat(2,1fr)}
+        }
+        @media (min-width:769px){
+            .att-bnav,.att-more-sheet{display:none !important}
+        }
+        @media print{
+            body *{visibility:hidden}
+            #attReportPrint,#attReportPrint *{visibility:visible}
+            #attReportPrint{position:absolute;left:0;top:0;width:100%;background:#fff}
+        }
+    </style>
+
+
 <style>\n
     /* ================= VISITOR DETAILS MENU ================= */
     .visitor-counter-card{display:flex;align-items:center;justify-content:flex-end;width:auto;max-width:none;margin:0;padding:0;background:transparent;border:0;box-shadow:none;position:absolute;top:10px;right:118px;z-index:1200}
@@ -2716,6 +2794,79 @@ table.due-table td.name-cell {
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <script src="pwa-admin.js" defer></script>
     <script src="exam-routine-admin.js" defer></script>
+    <script src="attendance-db.js" defer></script>
+    <script src="attendance.js" defer></script>
+    <style id="att-mobile-v2">
+        /* ===== হাজিরা: মোবাইল-ফার্স্ট ডিজাইন (v2) ===== */
+        #panel-attendance .card{padding:14px}
+        #panel-attendance .att-subtabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px -4px;padding:2px 4px 6px;scrollbar-width:none}
+        #panel-attendance .att-subtabs::-webkit-scrollbar{display:none}
+        #panel-attendance .att-subtab{flex:none;white-space:nowrap;padding:9px 14px;font-size:.88rem}
+        #panel-attendance .att-controls input,#panel-attendance .att-controls select{min-height:44px;font-size:1rem}
+        #panel-attendance .att-controls label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:#3b4a40}
+        #panel-attendance #attDate{width:100%}
+        .att-class-cards{grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+        .att-class-card{padding:9px 2px;font-size:.78rem;line-height:1.25;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center}
+        .att-class-ic{font-size:1.15rem}
+        .att-take-head2{margin:8px 0 6px}
+        .att-th-title{font-size:1.02rem;color:#0f3d2e}
+        .att-th-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+        .att-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+        .att-stat{border-radius:12px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;line-height:1.2}
+        .att-stat b{font-size:1.35rem}
+        .att-stat span{font-size:.66rem;font-weight:600}
+        .att-stat-p{background:#e3f3e8;color:#14683f}.att-stat-a{background:#fde7e4;color:#b3201a}
+        .att-stat-l{background:#fdf0d5;color:#8a6d1a}.att-stat-t{background:#eef0ea;color:#3b4a40}
+        .att-allpresent{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #c9a227;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+        .att-allpresent.on{background:#e3f3e8;border-color:#1b5e42}
+        .att-allpresent input{position:absolute;opacity:0;pointer-events:none}
+        .att-allpresent-box{flex:none;width:30px;height:30px;border-radius:8px;border:2.5px solid #1b5e42;background:#fff;display:grid;place-items:center;transition:.15s}
+        .att-allpresent input:checked + .att-allpresent-box{background:#1b5e42}
+        .att-allpresent input:checked + .att-allpresent-box::after{content:"✓";color:#fff;font-size:1.2rem;font-weight:800;line-height:1}
+        .att-allpresent-txt{display:flex;flex-direction:column;font-weight:700;font-size:1.05rem;color:#0f3d2e;line-height:1.3}
+        .att-allpresent-txt small{font-weight:400;font-size:.74rem;color:#5c665e}
+        .att-list{gap:6px;margin:8px 0 12px}
+        .att-row{padding:6px 8px;gap:8px;border-radius:12px;border-left:5px solid #d8dccf}
+        .att-row.is-present{border-left-color:#1b5e42;background:#f4fbf6}
+        .att-row.is-absent{border-left-color:#b3201a;background:#fff3f1}
+        .att-row.is-leave{border-left-color:#c9a227;background:#fffaea}
+        .att-photo{width:38px;height:38px;border-width:1.5px}
+        .att-name{font-size:.95rem;white-space:normal;line-height:1.25;display:-webkit-box;line-clamp:2;-webkit-box-orient:vertical}
+        .att-roll{font-size:.7rem}
+        .att-status-btns{flex-wrap:nowrap;gap:5px;flex:none}
+        .att-st-btn{width:44px;height:44px;padding:0;border-radius:12px;font-size:1.05rem;font-weight:800;display:grid;place-items:center;border:2px solid #d8dccf;background:#fff;color:#5c665e;-webkit-tap-highlight-color:transparent}
+        .att-st-present{color:#1b5e42;border-color:#b7d9c4}.att-st-absent{color:#b3201a;border-color:#efc3be}.att-st-leave{color:#8a6d1a;border-color:#ead9a3}
+        .att-st-btn:active{transform:scale(.93)}
+        .att-actionbar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));z-index:50;background:rgba(255,255,255,.97);border:1px solid #e5dfca;border-radius:16px;box-shadow:0 -6px 18px rgba(15,61,46,.14);padding:8px;margin-top:10px}
+        .att-unmarked{text-align:center;color:#b3201a;font-weight:700;font-size:.8rem;margin-bottom:6px}
+        .att-actionbar-btns{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:6px}
+        .att-actionbar .btn{min-height:46px;padding:8px 10px;font-size:.88rem;white-space:nowrap}
+        .att-btn-danger{background:#b3201a;color:#fff;border:0;border-radius:10px;min-height:46px;padding:0 18px;font-weight:700;font-family:'Hind Siliguri',sans-serif;cursor:pointer}
+        .att-btn-danger:disabled{opacity:.6}
+        .att-clean-form{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+        .att-del-btn{color:#b3201a !important;border-color:#e7caca !important}
+        /* মাসিক গ্রিড (স্ক্রিনে) */
+        .att-grid-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid #d8dccf;border-radius:10px;max-height:70vh}
+        table.att-grid{border-collapse:separate;border-spacing:0;font-size:.76rem;min-width:max-content}
+        table.att-grid th,table.att-grid td{border-right:1px solid #e1e4da;border-bottom:1px solid #e1e4da;text-align:center;padding:0;min-width:25px;height:30px}
+        table.att-grid thead th{position:sticky;top:0;background:#0f3d2e;color:#fff;z-index:2}
+        table.att-grid thead th.g-holiday{background:#7b817b}
+        table.att-grid .g-roll{position:sticky;left:0;min-width:34px;background:#f4f6f2;z-index:1;font-weight:700}
+        table.att-grid .g-name{position:sticky;left:34px;min-width:118px;max-width:150px;text-align:left;padding:0 6px;background:#fff;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;box-shadow:2px 0 0 #d8dccf}
+        table.att-grid thead .g-roll,table.att-grid thead .g-name{background:#0f3d2e;color:#fff;z-index:3}
+        table.att-grid td.g-holiday{background:#e4e6e1}
+        table.att-grid td.g-P{color:#0b6b3a;font-weight:700}
+        table.att-grid td.g-A{color:#b3201a;background:#fbd9d5;font-weight:800}
+        table.att-grid td.g-L{color:#8a6d1a;background:#fdf0d5;font-weight:700}
+        table.att-grid .g-tot{min-width:30px;font-weight:700;background:#f4f6f2}
+        table.att-grid .g-tp{color:#0b6b3a}table.att-grid .g-ta{color:#b3201a}table.att-grid .g-tl{color:#8a6d1a}
+        @media (min-width:769px){
+            .att-actionbar{bottom:8px}
+            .att-class-cards{max-width:560px}
+            .att-list{display:grid;grid-template-columns:repeat(2,1fr)}
+        }
+        @media print{ .att-actionbar,.att-bnav{display:none !important} }
+    </style>
     <style id="modal-center-fix">
 /* ভিজিটর/মতামত পপআপ সবসময় পর্দার মাঝখানে */
 .visitor-modal, .feedback-modal { align-items:center !important; justify-content:center !important; }
@@ -2916,7 +3067,15 @@ table.due-table td.name-cell {
             </button>
 
             <button class="tab-btn" data-tab="sms">
-                নোটিশ ও তাগাদা SMS
+                SMS
+            </button>
+
+            <button class="tab-btn" data-tab="online-payments">
+                অনলাইন পেমেন্ট খাতা
+            </button>
+
+            <button class="tab-btn" data-tab="attendance">
+                📝 হাজিরা খাতা
             </button>
 
             <button class="tab-btn tab-corner" data-tab="admission">
@@ -3635,6 +3794,153 @@ table.due-table td.name-cell {
 
             </div>
 
+        </section>
+
+        <!-- ================= ONLINE PAYMENT REGISTER (নতুন) ================= -->
+        <!-- আলাদা খাতা। অনুমোদন করলেই মূল বেতন খাতায় টাকা জমা হয় না। -->
+        <section class="panel" id="panel-online-payments">
+            <div class="card">
+                <h2>অনলাইন পেমেন্ট খাতা</h2>
+                <p class="sub">অভিভাবকদের বিকাশ পেমেন্টের আবেদন এখানে যাচাই করা হয়। অনুমোদন করলেই মূল বেতন খাতায় টাকা জমা হয় না — অ্যাডমিনকে মূল বেতন খাতায় নিজে টাকা জমা দিতে হয়, তারপর এখানে “মূল খাতায় জমা সম্পূর্ণ” করতে হয়।</p>
+
+                <div class="card" style="margin:14px 0">
+                    <h3 style="margin-top:0">বিকাশ নম্বর ও অনলাইন পেমেন্ট চালু/বন্ধ</h3>
+                    <p class="sub">বিকাশ নম্বর পরিবর্তন হলে এখান থেকে বদলান। অনলাইন পেমেন্ট বন্ধ থাকলে অভিভাবক “পরিশোধ করুন” বাটন দেখতে পাবেন না।</p>
+                    <div class="modal-form">
+                        <div class="field">
+                            <label>মাদ্রাসার বিকাশ (পার্সোনাল) নম্বর</label>
+                            <input type="text" id="opBkashNumber" inputmode="numeric" placeholder="যেমন 01XXXXXXXXX" style="width:100%;padding:10px">
+                        </div>
+                        <div class="field" style="margin-top:10px">
+                            <label><input type="checkbox" id="opEnabled"> অনলাইন পেমেন্ট চালু আছে</label>
+                        </div>
+                    </div>
+                    <div style="margin-top:12px">
+                        <button type="button" class="btn btn-primary" id="opSaveSettingsBtn">সেটিংস সংরক্ষণ করুন</button>
+                    </div>
+                    <div class="msg" id="opSettingsMsg"></div>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="all">সবগুলো (<span id="opCountAll">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="pending">যাচাই বাকি (<span id="opCountPending">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="approved">জমা বাকি (<span id="opCountApproved">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="completed">সম্পূর্ণ (<span id="opCountCompleted">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="rejected">বাতিল (<span id="opCountRejected">০</span>)</button>
+                    <button type="button" class="btn btn-gold btn-sm" id="opRefreshBtn">↻ রিফ্রেশ</button>
+                </div>
+
+                <div id="opMsg" class="msg"></div>
+                <div id="opList"><div class="loading">অনলাইন পেমেন্ট খাতা লোড হচ্ছে...</div></div>
+            </div>
+        </section>
+
+        <section class="panel" id="panel-attendance">
+            <div class="card">
+                <h2>📝 হাজিরা খাতা</h2>
+                <p class="sub">শ্রেণি বেছে হাজিরা নিন — নেট না থাকলেও চলবে। নেট ফিরলে Pending হাজিরা নিজে থেকে Firebase-এ যাবে, আর সম্পূর্ণ হাজিরা পাবলিক পেজে প্রকাশিত হবে।</p>
+
+                <div class="att-statusbar">
+                    <span id="attNetBadge"></span>
+                    <span id="attPendingBadge"></span>
+                    <button type="button" class="btn btn-gold btn-sm" id="attSyncNowBtn">↻ এখনই Sync করুন</button>
+                </div>
+
+                <div class="att-subtabs">
+                    <button type="button" class="att-subtab active" data-att-view="take">✅ হাজিরা নিন</button>
+                    <button type="button" class="att-subtab" data-att-view="pending">Pending ও Sync</button>
+                    <button type="button" class="att-subtab" data-att-view="holidays">ছুটির দিন</button>
+                    <button type="button" class="att-subtab" data-att-view="report">📄 রিপোর্ট / PDF</button>
+                    <button type="button" class="att-subtab" data-att-view="clean">🗑️ মুছুন</button>
+                </div>
+
+                <div id="attViewTake" class="att-view">
+                    <div class="att-controls">
+                        <label style="font-weight:600">তারিখ
+                            <input type="date" id="attDate" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <div id="attClassCards" class="att-class-cards"></div>
+                    </div>
+                    <div id="attTakeArea"></div>
+                </div>
+
+                <div id="attViewPending" class="att-view" style="display:none">
+                    <p class="sub">এখানে ডিভাইসে সংরক্ষিত সব হাজিরা দেখা যায়। Pending হাজিরা Firebase-এ Sync না হওয়া পর্যন্ত মোছা হয় না।</p>
+                    <div id="attPendingList"></div>
+                </div>
+
+                <div id="attViewHolidays" class="att-view" style="display:none">
+                    <p class="sub">শুক্রবার নিজে থেকে ছুটি ধরা হয় না — প্রয়োজন হলে এখানে ছুটি যোগ করুন। ছুটির দিনে হাজিরা নেওয়া যাবে না, আর রিপোর্টে ছুটির দিন কার্যদিবসে গণনা হবে না।</p>
+                    <div class="att-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+                        <label style="font-weight:600">তারিখ
+                            <input type="date" id="attHolDate" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <label style="font-weight:600">ছুটির ধরন
+                            <select id="attHolType" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                                <option>শুক্রবার</option>
+                                <option>সরকারি ছুটি</option>
+                                <option>বিশেষ ছুটি</option>
+                                <option>মাদ্রাসার ছুটি</option>
+                            </select>
+                        </label>
+                        <label style="font-weight:600">মন্তব্য (ঐচ্ছিক)
+                            <input type="text" id="attHolNote" placeholder="যেমন: ঈদের ছুটি" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <button type="button" class="btn btn-primary" id="attHolSaveBtn">ছুটি যোগ করুন</button>
+                    </div>
+                    <div id="attHolidayList"></div>
+                </div>
+
+                <div id="attViewReport" class="att-view" style="display:none">
+                    <p class="sub">শুধু সম্পূর্ণ হাজিরা আছে এমন দিন কার্যদিবস। যে দিন হাজিরা নেওয়া হয়নি, সে দিন গণনায় আসে না। ভর্তির আগের দিন ও ছুটির দিন বাদ যায়।</p>
+                    <div class="att-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+                        <label style="font-weight:600">ধরন
+                            <select id="attRepType" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                                <option value="monthly">মাসিক</option>
+                                <option value="yearly">বার্ষিক</option>
+                            </select>
+                        </label>
+                        <label style="font-weight:600">শ্রেণি
+                            <select id="attRepClass" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                                <option value="c0">শিশু শ্রেণি</option>
+                                <option value="c1">প্রথম শ্রেণি</option>
+                                <option value="c2">দ্বিতীয় শ্রেণি</option>
+                                <option value="c3">তৃতীয় শ্রেণি</option>
+                            </select>
+                        </label>
+                        <label style="font-weight:600">মাস
+                            <input type="month" id="attRepMonth" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <label style="font-weight:600">বছর
+                            <input type="number" id="attRepYear" min="2024" max="2100" value="2026" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif;width:90px">
+                        </label>
+                        <button type="button" class="btn btn-primary" id="attRepBtn">রিপোর্ট দেখুন</button>
+                        <button type="button" class="btn btn-gold" id="attPrintBtn" style="display:none">🖨️ প্রিন্ট / PDF</button>
+                    </div>
+                    <div id="attReportOut"></div>
+                </div>
+
+                <div id="attViewClean" class="att-view" style="display:none">
+                    <div class="att-warn">⚠️ Firebase-এ ডাটা জমে ভারী না হতে পুরোনো মাসের হাজিরা এখান থেকে মুছুন। <b>মোছার আগে অবশ্যই "রিপোর্ট / PDF" থেকে ওই মাসের A4 PDF নামিয়ে রাখুন</b> — মুছলে ফেরত আনা যায় না।</div>
+                    <div class="att-controls att-clean-form">
+                        <label>মাস
+                            <input type="month" id="attCleanMonth">
+                        </label>
+                        <label>শ্রেণি
+                            <select id="attCleanClass">
+                                <option value="">সব শ্রেণি</option>
+                                <option value="c0">শিশু শ্রেণি</option>
+                                <option value="c1">প্রথম শ্রেণি</option>
+                                <option value="c2">দ্বিতীয় শ্রেণি</option>
+                                <option value="c3">তৃতীয় শ্রেণি</option>
+                            </select>
+                        </label>
+                        <button type="button" class="btn att-btn-danger" id="attCleanBtn">🗑️ মুছুন</button>
+                    </div>
+                    <div id="attCleanOut"></div>
+                    <p class="sub">একটি নির্দিষ্ট দিনের হাজিরা মুছতে "Pending ও Sync" ট্যাবে ওই হাজিরার নিচে "🗑️ মুছুন" চাপুন।</p>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -4721,6 +5027,14 @@ ${feeLine}${dateLine}ধন্যবাদ
                 if (btn.dataset.tab === 'sms') {
                     initSmsPanel();
                     loadPublicNoticeManager();
+                }
+
+                if (btn.dataset.tab === 'online-payments') {
+                    initOnlinePayments();
+                }
+
+                if (btn.dataset.tab === 'attendance') {
+                    if (typeof initAttendanceTab === 'function') initAttendanceTab();
                 }
 
             });
@@ -8455,7 +8769,350 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
         rbEl('promotionYear').value = new Date().getFullYear();
         /* ===================== RB-UI-END ===================== */
 
-    </script>
+    
+        /* =========================================================
+           ONLINE PAYMENT REGISTER — অনলাইন পেমেন্ট খাতা (নতুন)
+           নিয়ম (বদলানো যাবে না):
+           ১. অনুমোদন করলেই মূল বেতন খাতায় কিছু লেখা হয় না।
+           ২. মূল খাতায় টাকা জমা অ্যাডমিন নিজে পুরোনো নিয়মে করেন।
+           ৩. তারপর এখানে “মূল খাতায় জমা সম্পূর্ণ” করা হয়।
+           ৪. অনুমোদন/সম্পূর্ণ — দুটোই runTransaction দিয়ে হয়,
+              যাতে একই আবেদন দুবার অনুমোদন/সম্পূর্ণ না হয়।
+           ৫. SMS ব্যর্থ হলেও অনুমোদন/সম্পূর্ণ রেকর্ড বদলায় না;
+              SMS-এর অবস্থা আলাদা সংরক্ষণ করা হয়, আবার পাঠানো যায়।
+        ========================================================= */
+        const OP_PATH = 'onlinePayments';
+        const OP_SETTINGS_PATH = 'onlinePaymentSettings';
+        let opListCache = [];
+        let opFilter = 'pending';
+        let opBusy = false;
+        let opSettingsBound = false;
+
+        function opAdminIdentity() {
+            try {
+                var u = window.firebaseAuth && window.firebaseAuth.currentUser;
+                return (u && (u.email || u.uid)) || 'admin';
+            } catch (e) { return 'admin'; }
+        }
+        function opToEnDigits(s) {
+            return String(s || '').replace(/[০-৯]/g, function (d) { return String('০১২৩৪৫৬৭৮৯'.indexOf(d)); });
+        }
+        function opFmtDate(ts) {
+            var d = new Date(Number(ts) || 0);
+            if (isNaN(d.getTime())) return '-';
+            try { return d.toLocaleString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+            catch (e) { return d.toLocaleString(); }
+        }
+        function opStatusLabel(status) {
+            if (status === 'pending') return 'যাচাই বাকি';
+            if (status === 'approved') return 'যাচাই সম্পন্ন, মূল খাতায় জমা বাকি';
+            if (status === 'completed') return 'মূল খাতায় জমা সম্পূর্ণ';
+            if (status === 'rejected') return 'বাতিল';
+            return String(status || '-');
+        }
+        function buildOnlineApprovedSmsMessage(req) {
+            return MADRASA_NAME + '\nশিক্ষার্থী: ' + req.studentName + '\nপিতা: ' + req.fatherName + '\nশ্রেণি: ' + req.className + ' (রোল ' + toBn(req.roll) + ')\nআপনার পাঠানো টাকার তথ্য সঠিক পাওয়া গেছে। কিছুক্ষণের মধ্যে মাদ্রাসার মূল বেতন খাতায় আপনার সন্তানের বেতন জমা সম্পন্ন করে SMS পাঠানো হবে।\nপরিমাণ: ' + fmtAmountPlain(req.amount) + ' টাকা';
+        }
+        function buildOnlineCompletedSmsMessage(req, remainingDue) {
+            return MADRASA_NAME + '\nশিক্ষার্থী: ' + req.studentName + '\nপিতা: ' + req.fatherName + '\nআপনার সন্তানের বেতন খাতায় ' + fmtAmountPlain(req.amount) + ' টাকা জমা হয়েছে। বর্তমানে বকেয়া রয়েছে ' + fmtAmountPlain(remainingDue) + ' টাকা।';
+        }
+        async function opLoadSettings() {
+            try {
+                var db = await resultDb();
+                var f = window.firebaseFns;
+                var snap = await f.get(f.ref(db, OP_SETTINGS_PATH));
+                return snap.exists() ? (snap.val() || {}) : {};
+            } catch (e) { console.warn('Online payment settings load failed:', e); return {}; }
+        }
+        async function opSaveSettings() {
+            var msgEl = document.getElementById('opSettingsMsg');
+            var num = opToEnDigits(document.getElementById('opBkashNumber').value || '').replace(/[^0-9]/g, '');
+            var enabled = !!document.getElementById('opEnabled').checked;
+            if (!/^01[3-9][0-9]{8}$/.test(num)) { showMsg(msgEl, 'সঠিক বিকাশ নম্বর লিখুন (১১ সংখ্যা, যেমন 01XXXXXXXXX)।', false); return; }
+            try {
+                var db = await resultDb();
+                var f = window.firebaseFns;
+                await f.set(f.ref(db, OP_SETTINGS_PATH), { bkashNumber: num, enabled: enabled, updatedAt: Date.now(), updatedBy: opAdminIdentity() });
+                showMsg(msgEl, 'সেটিংস সংরক্ষণ হয়েছে।', true);
+            } catch (e) { showMsg(msgEl, 'সংরক্ষণ করা যায়নি: ' + (e.message || 'ত্রুটি'), false); }
+        }
+        async function opLoadRequests() {
+            var listEl = document.getElementById('opList');
+            try {
+                var db = await resultDb();
+                var f = window.firebaseFns;
+                var snap = await f.get(f.ref(db, OP_PATH));
+                var val = snap.exists() ? (snap.val() || {}) : {};
+                opListCache = Object.keys(val).map(function (k) { var r = val[k] || {}; r.id = r.id || k; return r; })
+                    .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+            } catch (e) {
+                console.error('Online payments load failed:', e);
+                if (listEl) listEl.innerHTML = '<div class="loading">খাতা লোড করা যায়নি। লগইন করে আবার চেষ্টা করুন।</div>';
+                return;
+            }
+            opRenderRequests();
+        }
+        function opRenderRequests() {
+            var listEl = document.getElementById('opList');
+            if (!listEl) return;
+            var counts = { all: opListCache.length, pending: 0, approved: 0, completed: 0, rejected: 0 };
+            opListCache.forEach(function (r) { if (counts[r.status] !== undefined) counts[r.status]++; });
+            ['all', 'pending', 'approved', 'completed', 'rejected'].forEach(function (k) {
+                var el = document.getElementById('opCount' + k.charAt(0).toUpperCase() + k.slice(1));
+                if (el) el.textContent = toBn(counts[k]);
+            });
+            var items = opFilter === 'all' ? opListCache : opListCache.filter(function (r) { return r.status === opFilter; });
+            if (!items.length) {
+                listEl.innerHTML = '<div class="loading">এই তালিকায় কোনো আবেদন নেই।</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(function (r) {
+                var safeId = escapeHtml(r.id);
+                var sms1 = r.sms1Status ? ('১ম SMS: ' + (r.sms1Status === 'sent' ? 'পাঠানো হয়েছে' : r.sms1Status === 'failed' ? 'পাঠানো যায়নি' : 'বাকি')) : '';
+                var sms2 = r.sms2Status ? ('২য় SMS: ' + (r.sms2Status === 'sent' ? 'পাঠানো হয়েছে' : r.sms2Status === 'failed' ? 'পাঠানো যায়নি' : 'বাকি')) : '';
+                var hist = [];
+                if (r.approvedAt) hist.push('অনুমোদন: ' + opFmtDate(r.approvedAt) + (r.approvedBy ? ' (' + escapeHtml(r.approvedBy) + ')' : ''));
+                if (r.completedAt) hist.push('সম্পূর্ণ: ' + opFmtDate(r.completedAt) + (r.completedBy ? ' (' + escapeHtml(r.completedBy) + ')' : ''));
+                if (r.rejectedAt) hist.push('বাতিল: ' + opFmtDate(r.rejectedAt) + (r.rejectedReason ? ' — কারণ: ' + r.rejectedReason : ''));
+                var actions = '';
+                if (r.status === 'pending') {
+                    actions += '<button type="button" class="btn btn-primary btn-sm" onclick="opApprove(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>অনুমোদন করুন</button> ';
+                    actions += '<button type="button" class="btn btn-alert btn-sm" onclick="opReject(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>বাতিল করুন</button> ';
+                }
+                if (r.status === 'approved') {
+                    actions += '<button type="button" class="btn btn-ghost btn-sm" disabled>মূল খাতায় জমা বাকি</button> ';
+                    actions += '<button type="button" class="btn btn-primary btn-sm" style="background:var(--green,#1B5E42);border-color:var(--green,#1B5E42)" onclick="opComplete(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>মূল খাতায় জমা সম্পূর্ণ</button> ';
+                    if (r.sms1Status === 'failed') actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opResendSms(\'' + safeId + '\',1)">১ম SMS আবার পাঠান</button> ';
+                }
+                if (r.status === 'completed') {
+                    actions += '<button type="button" class="btn btn-ghost btn-sm" disabled>মূল খাতায় জমা বাকি</button> ';
+                    actions += '<button type="button" class="btn btn-primary btn-sm" style="background:var(--green,#1B5E42);border-color:var(--green,#1B5E42)" disabled>✓ মূল খাতায় জমা সম্পূর্ণ</button> ';
+                    if (r.sms2Status === 'failed') actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opResendSms(\'' + safeId + '\',2)">২য় SMS আবার পাঠান</button> ';
+                }
+                actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opOpenLedger(\'' + safeId + '\')">মূল খাতা দেখুন</button>';
+                actions += ' <button type="button" class="btn btn-ghost btn-sm" style="color:#b3261e;border-color:#d33" onclick="opDeleteRequest(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>🗑 মুছুন</button>';
+                return '<div class="card" style="margin:12px 0">'
+                    + '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + escapeHtml(r.studentName) + '</b><span>' + escapeHtml(opStatusLabel(r.status)) + '</span></div>'
+                    + '<p class="sub">পিতা: ' + escapeHtml(r.fatherName) + ' • ' + escapeHtml(r.className) + ' • রোল ' + escapeHtml(r.roll) + '</p>'
+                    + '<p>পরিমাণ: <b>' + fmtTaka(r.amount) + '</b> • বিকাশ নম্বরের শেষ ২ সংখ্যা: <b>••' + escapeHtml(r.bkashLast2) + '</b></p>'
+                    + '<p class="sub">আবেদনের তারিখ: ' + opFmtDate(r.createdAt) + (typeof r.dueAtSubmit === 'number' ? ' • আবেদনের সময় বকেয়া ছিল: ' + fmtTaka(r.dueAtSubmit) : '') + '</p>'
+                    + (r.status === 'completed' && typeof r.remainingDueAfterDeposit === 'number' ? '<p class="sub">জমা: ' + fmtTaka(r.depositedAmount) + ' • জমার পর বকেয়া: ' + fmtTaka(r.remainingDueAfterDeposit) + '</p>' : '')
+                    + (hist.length ? '<p class="sub">' + hist.map(escapeHtml).join('<br>') + '</p>' : '')
+                    + ((sms1 || sms2) ? '<p class="sub">' + escapeHtml([sms1, sms2].filter(Boolean).join(' • ')) + '</p>' : '')
+                    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + actions + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+        /* BUG FIX (2026-12-06): runTransaction-এর callback প্রথমে
+           স্থানীয় ক্যাশ থেকে null পেতে পারে, যদিও সার্ভারে আবেদন
+           আছে। আগের কোডে null পেলেই undefined ফিরিয়ে transaction
+           বাতিল করা হতো — তাই অনুমোদন সবসময় “ইতিমধ্যে পরিবর্তন
+           করা হয়েছে” দেখাত। এখন প্রথমে সার্ভার থেকে তাজা তথ্য
+           get() করে নেওয়া হয়, আর callback-এ null এলে সেই তাজা
+           তথ্যকেই ভিত্তি ধরা হয়। */
+        async function opTransactStatus(id, fromStatus, toStatus, extra) {
+            var db = await resultDb();
+            var f = window.firebaseFns;
+            var freshSnap;
+            try {
+                freshSnap = await f.get(f.ref(db, OP_PATH + '/' + id));
+            } catch (e) {
+                console.error('opTransactStatus: fresh read failed:', e);
+                throw e;
+            }
+            if (!freshSnap.exists()) return { ok: false, reason: 'not-found' };
+            var fresh = freshSnap.val() || {};
+            if (fresh.status !== fromStatus) return { ok: false, reason: 'already-changed', currentStatus: fresh.status };
+            var res;
+            try {
+                res = await f.runTransaction(f.ref(db, OP_PATH + '/' + id), function (txCur) {
+                    var base = txCur || fresh;
+                    if (!base || base.status !== fromStatus) return undefined;
+                    var next = {};
+                    Object.keys(base).forEach(function (k) { next[k] = base[k]; });
+                    next.status = toStatus;
+                    Object.keys(extra || {}).forEach(function (k) { next[k] = extra[k]; });
+                    return next;
+                });
+            } catch (e) {
+                console.error('opTransactStatus: transaction failed:', e);
+                throw e;
+            }
+            if (res && res.committed) return { ok: true };
+            /* Transaction commit হয়নি — সার্ভারে এখন কী অবস্থা, দেখে নিন */
+            try {
+                var afterSnap = await f.get(f.ref(db, OP_PATH + '/' + id));
+                var after = afterSnap.exists() ? (afterSnap.val() || {}) : null;
+                if (after && after.status === toStatus) return { ok: true };
+                if (after && after.status !== fromStatus) return { ok: false, reason: 'already-changed', currentStatus: after.status };
+            } catch (e) { console.warn('opTransactStatus: after-check failed:', e); }
+            return { ok: false, reason: 'not-committed' };
+        }
+        function opTransactErrorText(e) {
+            var msg = (e && (e.code || e.message)) || '';
+            if (/permission/i.test(String(msg))) return 'অনুমতি পাওয়া যায়নি। নতুন Rules কি Firebase Console-এ Publish করা হয়েছে? আর এই অ্যাডমিন অ্যাকাউন্ট দিয়েই কি লগইন করা হয়েছে?';
+            if (/validate|validation/i.test(String(msg))) return 'Firebase Rules-এর যাচাইয়ে আটকে গেছে। Rules ফাইলটি আবার Publish করুন।';
+            return 'ত্রুটি: ' + String(msg || 'অজানা ত্রুটি');
+        }
+        async function opUpdateSmsStatus(id, which, res) {
+            try {
+                var db = await resultDb();
+                var f = window.firebaseFns;
+                var patch = {};
+                patch['sms' + which + 'Status'] = res.success ? 'sent' : 'failed';
+                patch['sms' + which + 'At'] = Date.now();
+                patch['sms' + which + 'Error'] = res.success ? '' : String(res.error || 'SMS পাঠানো যায়নি').slice(0, 500);
+                await f.update(f.ref(db, OP_PATH + '/' + id), patch);
+            } catch (e) { console.warn('SMS status update failed:', e); }
+        }
+        async function opComputeRemainingDue(student) {
+            var fees = await getFees(student.roll, student.className);
+            var now = new Date();
+            var y = now.getFullYear();
+            var mi = now.getMonth();
+            var start = dueStartPoint(student, fees, y, mi);
+            if (!start) return 0;
+            var total = 0;
+            var monthlyFee = Number(student.monthlyFee) || 0;
+            for (var yy = start.year; yy <= y; yy++) {
+                var from = (yy === start.year) ? start.month : 0;
+                var to = (yy === y) ? mi : 11;
+                for (var mm = from; mm <= to; mm++) {
+                    var due = monthlyFee - monthPaidFor(fees, mm, yy);
+                    if (due > 0) total += due;
+                }
+            }
+            return total;
+        }
+        window.opApprove = async function (id) {
+            var req = opListCache.find(function (r) { return r.id === id; });
+            if (!req || req.status !== 'pending' || opBusy) return;
+            if (!confirm('এই আবেদনটি অনুমোদন করবেন?\n\nশিক্ষার্থী: ' + req.studentName + '\nপরিমাণ: ' + fmtTaka(req.amount) + '\n\nমনে রাখবেন: অনুমোদন করলেই মূল বেতন খাতায় টাকা জমা হবে না।')) return;
+            opBusy = true;
+            var msgEl = document.getElementById('opMsg');
+            try {
+                var tr = await opTransactStatus(id, 'pending', 'approved', { approvedAt: Date.now(), approvedBy: opAdminIdentity(), sms1Status: 'pending' });
+                if (!tr.ok) {
+                    if (tr.reason === 'not-found') showMsg(msgEl, 'আবেদনটি Firebase-এ পাওয়া যায়নি। Rules Publish হয়েছে কি না দেখুন, তারপর রিফ্রেশ করুন।', false);
+                    else if (tr.reason === 'already-changed') showMsg(msgEl, 'আবেদনটি ইতিমধ্যে পরিবর্তন করা হয়েছে (এখন অবস্থা: ' + opStatusLabel(tr.currentStatus) + ')। তালিকা রিফ্রেশ করুন।', false);
+                    else showMsg(msgEl, 'অনুমোদন করা যায়নি — transaction হয়নি। ব্রাউজারে F12 চেপে Console-এর লাল লেখাটা দেখুন, অথবা পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', false);
+                    await opLoadRequests(); return;
+                }
+                var smsRes = { success: false, error: 'মোবাইল নম্বর পাওয়া যায়নি।' };
+                try {
+                    var student = await getStudent(req.roll, req.className);
+                    if (student && student.mobile) smsRes = await sendSms(student.mobile, buildOnlineApprovedSmsMessage(req));
+                } catch (e) { smsRes = { success: false, error: (e && e.message) || 'SMS ত্রুটি' }; }
+                await opUpdateSmsStatus(id, 1, smsRes);
+                showMsg(msgEl, smsRes.success ? 'অনুমোদন হয়েছে। প্রথম SMS পাঠানো হয়েছে।' : 'অনুমোদন হয়েছে, কিন্তু প্রথম SMS পাঠানো যায়নি: ' + smsRes.error + ' — “১ম SMS আবার পাঠান” বাটনে ক্লিক করে আবার পাঠাতে পারবেন।', smsRes.success);
+                await opLoadRequests();
+            } catch (e) { console.error('opApprove failed:', e); showMsg(msgEl, opTransactErrorText(e), false); }
+            finally { opBusy = false; opRenderRequests(); }
+        };
+window.opDeleteRequest = async function (id) {
+            var req = opListCache.find(function (r) { return r.id === id; });
+            if (!req || opBusy) return;
+            var warn = 'এই আবেদনটি স্থায়ীভাবে মুছে ফেলবেন?\n\nশিক্ষার্থী: ' + req.studentName + '\nপরিমাণ: ' + fmtTaka(req.amount) + '\nঅবস্থা: ' + opStatusLabel(req.status) + '\n\nমূল বেতন খাতার জমা মুছবে না — শুধু অনলাইন আবেদনের রেকর্ড মুছবে।';
+            if (req.status === 'pending' || req.status === 'approved') warn += '\n\nএই আবেদনটি এখনো চলমান — মুছে ফেললে অভিভাবক আর এর স্ট্যাটাস দেখতে পাবেন না।';
+            if (!confirm(warn)) return;
+            opBusy = true;
+            var msgEl = document.getElementById('opMsg');
+            try {
+                await f.remove(f.ref(db, OP_PATH + '/' + id));
+                showMsg(msgEl, 'আবেদনটি মুছে ফেলা হয়েছে।', true);
+                await opLoadRequests();
+            } catch (e) { console.error('opDeleteRequest failed:', e); showMsg(msgEl, opTransactErrorText(e), false); }
+            finally { opBusy = false; opRenderRequests(); }
+        };
+        window.opReject = async function (id) {
+            var req = opListCache.find(function (r) { return r.id === id; });
+            if (!req || req.status !== 'pending' || opBusy) return;
+            var reason = prompt('এই আবেদনটি বাতিল করবেন?\n\nশিক্ষার্থী: ' + req.studentName + '\nপরিমাণ: ' + fmtTaka(req.amount) + '\n\nবাতিলের কারণ লিখুন (অভিভাবক পেমেন্ট ইতিহাসে দেখতে পাবেন):', 'তথ্য মেলেনি');
+            if (reason === null) return;
+            reason = String(reason).trim().slice(0, 200);
+            if (!reason) { alert('বাতিলের কারণ লিখুন।'); return; }
+            opBusy = true;
+            var msgEl = document.getElementById('opMsg');
+            try {
+                var tr = await opTransactStatus(id, 'pending', 'rejected', { rejectedAt: Date.now(), rejectedBy: opAdminIdentity(), rejectedReason: reason });
+                showMsg(msgEl, tr.ok ? 'আবেদনটি বাতিল করা হয়েছে।' : (tr.reason === 'not-found' ? 'আবেদনটি Firebase-এ পাওয়া যায়নি।' : tr.reason === 'already-changed' ? 'আবেদনটি ইতিমধ্যে পরিবর্তন করা হয়েছে। তালিকা রিফ্রেশ করুন।' : 'বাতিল করা যায়নি — transaction হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।'), tr.ok);
+                await opLoadRequests();
+            } catch (e) { console.error('opReject failed:', e); showMsg(msgEl, opTransactErrorText(e), false); }
+            finally { opBusy = false; opRenderRequests(); }
+        };
+        window.opComplete = async function (id) {
+            var req = opListCache.find(function (r) { return r.id === id; });
+            if (!req || req.status !== 'approved' || opBusy) return;
+            var student = null;
+            var remainingDue = 0;
+            try { student = await getStudent(req.roll, req.className); if (student) remainingDue = await opComputeRemainingDue(student); } catch (e) { console.warn('Remaining due compute failed:', e); }
+            var expectedDue = Math.max(0, (Number(req.dueAtSubmit) || 0) - (Number(req.amount) || 0));
+            var warnText = '';
+            if (student && remainingDue !== expectedDue) { warnText = '\n\n⚠ সতর্কতা: আবেদনের সময় বকেয়া ছিল ' + fmtTaka(req.dueAtSubmit) + ', পরিমাণ ' + fmtTaka(req.amount) + ' — আশা করা বকেয়া ' + fmtTaka(expectedDue) + ', কিন্তু মূল খাতায় এখন বকেয়া ' + fmtTaka(remainingDue) + '। কোন মাসে জমা দিয়েছেন, দেখে নিন।'; }
+            if (!confirm('আপনি কি নিশ্চিত যে এই পেমেন্টের টাকা শিক্ষার্থীর মূল বেতন খাতায় জমা দিয়েছেন?\n\nশিক্ষার্থী: ' + req.studentName + '\nপরিমাণ: ' + fmtTaka(req.amount) + warnText + '\n\nমূল খাতায় জমা না দিয়ে থাকলে এখনই সম্পূর্ণ করবেন না।')) return;
+            opBusy = true;
+            var msgEl = document.getElementById('opMsg');
+            try {
+                var tr = await opTransactStatus(id, 'approved', 'completed', { completedAt: Date.now(), completedBy: opAdminIdentity(), depositedAmount: Number(req.amount) || 0, remainingDueAfterDeposit: remainingDue, sms2Status: 'pending' });
+                if (!tr.ok) {
+                    if (tr.reason === 'not-found') showMsg(msgEl, 'আবেদনটি Firebase-এ পাওয়া যায়নি।', false);
+                    else if (tr.reason === 'already-changed') showMsg(msgEl, 'আবেদনটি ইতিমধ্যে পরিবর্তন করা হয়েছে। তালিকা রিফ্রেশ করুন।', false);
+                    else showMsg(msgEl, 'সম্পূর্ণ করা যায়নি — transaction হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', false);
+                    await opLoadRequests(); return;
+                }
+                var smsRes = { success: false, error: 'মোবাইল নম্বর পাওয়া যায়নি।' };
+                try {
+                    if (student && student.mobile) smsRes = await sendSms(student.mobile, buildOnlineCompletedSmsMessage(req, remainingDue));
+                } catch (e) { smsRes = { success: false, error: (e && e.message) || 'SMS ত্রুটি' }; }
+                await opUpdateSmsStatus(id, 2, smsRes);
+                showMsg(msgEl, smsRes.success ? 'মূল খাতায় জমা সম্পূর্ণ হয়েছে। দ্বিতীয় SMS পাঠানো হয়েছে।' : 'মূল খাতায় জমা সম্পূর্ণ হয়েছে, কিন্তু দ্বিতীয় SMS পাঠানো যায়নি: ' + smsRes.error + ' — “২য় SMS আবার পাঠান” বাটনে ক্লিক করে আবার পাঠাতে পারবেন।', smsRes.success);
+                await opLoadRequests();
+            } catch (e) { console.error('opComplete failed:', e); showMsg(msgEl, opTransactErrorText(e), false); }
+            finally { opBusy = false; opRenderRequests(); }
+        };
+        window.opResendSms = async function (id, which) {
+            var req = opListCache.find(function (r) { return r.id === id; });
+            if (!req || opBusy) return;
+            opBusy = true;
+            var msgEl = document.getElementById('opMsg');
+            try {
+                var student = await getStudent(req.roll, req.className);
+                if (!student || !student.mobile) { showMsg(msgEl, 'মোবাইল নম্বর পাওয়া যায়নি।', false); return; }
+                var msg = which === 2 ? buildOnlineCompletedSmsMessage(req, Number(req.remainingDueAfterDeposit) || 0) : buildOnlineApprovedSmsMessage(req);
+                var res = await sendSms(student.mobile, msg);
+                await opUpdateSmsStatus(id, which, res);
+                showMsg(msgEl, res.success ? 'SMS আবার পাঠানো হয়েছে।' : 'SMS পাঠানো যায়নি: ' + res.error, res.success);
+                await opLoadRequests();
+            } catch (e) { showMsg(msgEl, 'SMS পাঠানো যায়নি: ' + (e.message || 'ত্রুটি'), false); }
+            finally { opBusy = false; opRenderRequests(); }
+        };
+        window.opOpenLedger = function (id) {
+            var req = opListCache.find(function (r) { return r.id === id; });
+            if (!req) return;
+            var tab = document.querySelector('.tab-btn[data-tab="fees"]');
+            if (tab) tab.click();
+            setTimeout(function () { if (window.selectClass) window.selectClass(req.className); }, 300);
+        };
+        async function initOnlinePayments() {
+            if (!opSettingsBound) {
+                opSettingsBound = true;
+                var saveBtn = document.getElementById('opSaveSettingsBtn');
+                if (saveBtn) saveBtn.addEventListener('click', opSaveSettings);
+                var refreshBtn = document.getElementById('opRefreshBtn');
+                if (refreshBtn) refreshBtn.addEventListener('click', function () { opLoadRequests(); });
+                document.querySelectorAll('[data-op-filter]').forEach(function (b) {
+                    b.addEventListener('click', function () { opFilter = b.getAttribute('data-op-filter'); opRenderRequests(); });
+                });
+            }
+            var settings = await opLoadSettings();
+            var numEl = document.getElementById('opBkashNumber');
+            var enEl = document.getElementById('opEnabled');
+            if (numEl) numEl.value = settings.bkashNumber || '';
+            if (enEl) enEl.checked = settings.enabled === true;
+            await opLoadRequests();
+        }
+
+</script>
 
 
     <!-- =========================================================

@@ -106,6 +106,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 <div class="top"><div class="top-in">
   <img src="madrasa.jpeg" alt="logo">
   <div class="tt"><h1>🤖 AI কথোপকথন</h1><p>ওয়েবসাইটের AI সহকারীর সঙ্গে ভিজিটরদের সব কথোপকথন</p></div>
+  <a class="back" href="ai-teach.html">📚 AI-কে শেখান</a>
   <button class="back" id="backBtn" type="button">← অ্যাডমিন প্যানেল</button>
 </div></div>
 
@@ -127,6 +128,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
         <button class="chip on" data-f="all" type="button">সব</button>
         <button class="chip" data-f="today" type="button">আজ</button>
         <button class="chip" data-f="error" type="button">ত্রুটি</button>
+        <button class="chip" data-f="unanswered" type="button">উত্তর পাওয়া যায়নি</button>
         <button class="chip ref" id="refresh" type="button" title="নতুন করে লোড">⟳ রিফ্রেশ</button>
       </div>
     </div>
@@ -237,6 +239,7 @@ function updateStats() {
 function matches(c) {
   if (filter === "error" && !c.errors) return null;
   if (filter === "today" && dayKey(c.last) !== dayKey(Date.now())) return null;
+  if (filter === "unanswered" && !c.items.some((it) => it.status === "error" || /পাওয়া যাচ্ছে না|পাওয়া যায়নি|দিতে পারছি না|উত্তর দিতে পারছি না/i.test(String(it.aiResponse || "")))) return null;
   if (!term) return { snippet: "" };
   const t = term.toLowerCase();
   const hay0 = (c.id + " " + c.userId + " " + visitorName(c)).toLowerCase();
