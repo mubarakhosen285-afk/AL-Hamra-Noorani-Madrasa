@@ -196,3 +196,16 @@ footer span{
 /* রুটিন: সময় এখন আলাদা একটি ঘর — প্রতিটি দিনের সারিতে শুধু তারিখ ও মুছুন বাটন */
 .routine-row-top{ grid-template-columns:1fr auto !important; }
 @media (max-width:760px){ .routine-row-top{ grid-template-columns:1fr !important; } .routine-row-top .rt-del{ grid-column:auto; justify-self:start; } }
+
+/* =====================================================================
+   মোবাইল সংশোধন (রিভিউ অনুযায়ী)
+   ===================================================================== */
+/* হেডারের তিনটি লিংক-বাটন: একটু বড় (হেডারের উচ্চতা নির্দিষ্ট, তাই ৩৪px-এর বেশি নয়) */
+@media (max-width:760px){
+  .new-update .ay-bay a{ display:inline-flex; align-items:center; min-height:26px; }
+  /* হাজিরার উপ-ট্যাব: কেটে না গিয়ে দুই সারিতে ভাঙবে */
+  #panel-attendance .att-subtabs{ flex-wrap:wrap !important; overflow-x:visible !important; margin:10px 0 !important; padding:0 !important; }
+  #panel-attendance .att-subtab{ flex:1 1 auto; min-height:42px; }
+  /* লগআউট বাটন: লেখার ওপর না ভেসে ছোট ও কোণায় থাকবে */
+  #admin-logout-button{ opacity:.92; padding:7px 12px !important; font-size:13px !important; right:8px !important; }
+}
