@@ -10,11 +10,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--soft:#f4e9c8;--bg:#f3f1e8;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--soft:#f4e9c8;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
-.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
 .top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif;line-height:1.3}
@@ -124,7 +124,7 @@ function safeUrl(u) {
 }
 
 /* ---------- ডেটা ---------- */
-const S = { about: {}, admission: {}, teachers: [], gallery: [], faq: [], off: {} };
+const S = { about: {}, admission: {}, notice: {}, teachers: [], gallery: [], faq: [], off: {} };
 const DEFAULT_CLASSES = ["শিশু শ্রেণি", "প্রথম শ্রেণি", "দ্বিতীয় শ্রেণি", "তৃতীয় শ্রেণি"];
 
 const LISTS = {
@@ -180,6 +180,7 @@ function section(key, title) {
 function hasContent(key) {
   if (key === "about") { const a = S.about; return !!(a.text || a.address || a.mapUrl || (a.stats && a.stats.length)); }
   if (key === "admission") { const a = S.admission; return !!(a.open || a.age || a.lastDate || a.fee || a.docs || a.note || (a.classFees && a.classFees.length)); }
+  if (key === "notice") { const a = S.notice || {}; return !!(a.on && a.text); }
   return S[key].some((x) => !x.hidden);
 }
 function refreshHead(key) {
@@ -278,8 +279,8 @@ function buildAdmission() {
   existing.forEach(addFee);
 
   const g = el("div", "grid"); g.style.marginTop = "14px";
-  const age = txt(120, "যেমন: ৪ থেকে ১০ বছর", a.age), last = txt(120, "যেমন: ৩০ ডিসেম্বর ২০২৬", a.lastDate), fee = txt(160, "যেমন: বই ও পোশাক খরচ আলাদা", a.fee);
-  g.appendChild(field("বয়স", age)); g.appendChild(field("ভর্তির শেষ তারিখ / সময়কাল", last)); g.appendChild(field("অন্যান্য ফি (ঐচ্ছিক)", fee));
+  const age = txt(120, "যেমন: শিশু শ্রেণি থেকে তৃতীয় শ্রেণি পর্যন্ত", a.age), last = txt(120, "যেমন: ৩০ ডিসেম্বর ২০২৬", a.lastDate), fee = txt(160, "যেমন: বই ও পোশাক খরচ আলাদা", a.fee);
+  g.appendChild(field("শ্রেণি", age)); g.appendChild(field("ভর্তির শেষ তারিখ / সময়কাল", last)); g.appendChild(field("অন্যান্য ফি (ঐচ্ছিক)", fee));
   body.appendChild(g);
   const docs = area(600, 3, "প্রতিটি লাইনে একটি করে লিখুন (Enter চাপুন)", a.docs), note = area(400, 2, "", a.note);
   body.appendChild(field("প্রয়োজনীয় কাগজপত্র", docs)); body.appendChild(field("বিশেষ নোট", note));
@@ -296,6 +297,25 @@ function buildAdmission() {
     S.admission = obj; refreshHead("admission");
   }));
   refreshHead("admission");
+}
+
+/* ================= বিশেষ কথা (হোম পেজে রুটিন বাটনের উপরে) ================= */
+function buildNotice() {
+  const body = section("notice", "📢 বিশেষ কথা (পাবলিক হোম পেজে)");
+  const a = S.notice || {};
+  const on = document.createElement("input"); on.type = "checkbox"; on.id = "noticeOn"; on.checked = !!a.on;
+  const chk = el("div", "chk"); chk.appendChild(on);
+  const cl = el("label", null, 'দেখান (হোম পেজে পরীক্ষার রুটিন বাটনের উপরে দেখাবে)'); cl.htmlFor = "noticeOn"; chk.appendChild(cl);
+  body.appendChild(chk);
+  const text = area(500, 3, "যেমন: আগামীকাল পরীক্ষা — সবাই সকাল ৯টায় উপস্থিত হবেন", a.text);
+  body.appendChild(field("বিশেষ কথা", text));
+  body.appendChild(el("p", "hint", "বন্ধ রাখলে বা লেখা মুছে সংরক্ষণ করলে পাবলিক পেজ থেকে সরে যাবে — কোনো ফাঁকা জায়গা থাকবে না, আগের ডিজাইন আগের মতোই থাকবে।"));
+  body.parentNode.appendChild(footer(async () => {
+    const obj = { on: on.checked, text: text.value.trim() };
+    await put("notice", obj.text ? obj : null);
+    S.notice = obj; refreshHead("notice");
+  }));
+  refreshHead("notice");
 }
 
 /* ================= তালিকা (শিক্ষক / গ্যালারি / FAQ) ================= */
@@ -388,8 +408,9 @@ async function loadAll() {
   if (S.admission.classFees && !Array.isArray(S.admission.classFees)) S.admission.classFees = Object.values(S.admission.classFees);
   ["teachers", "gallery", "faq"].forEach((k) => { const v = d[k]; S[k] = Array.isArray(v) ? v.filter(Boolean) : (v ? Object.values(v) : []); });
   S.off = d.sectionOff || {};
+  S.notice = d.notice || {};
   $("sections").textContent = "";
-  buildAbout(); buildAdmission(); buildList("teachers"); buildList("gallery"); buildList("faq");
+  buildAbout(); buildAdmission(); buildNotice(); buildList("teachers"); buildList("gallery"); buildList("faq");
 }
 
 let started = false;

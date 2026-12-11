@@ -209,3 +209,206 @@ footer span{
   /* লগআউট বাটন: লেখার ওপর না ভেসে ছোট ও কোণায় থাকবে */
   #admin-logout-button{ opacity:.92; padding:7px 12px !important; font-size:13px !important; right:8px !important; }
 }
+
+/* =====================================================================
+   পাবলিক প্যানেলের সাথে মিল (design-only) — কোনো ফাংশন/JS পরিবর্তন নেই
+   পাবলিক সাইটের theme.css অনুযায়ী: গাঢ় সবুজ + সোনালি + ক্রিম,
+   Hind Siliguri লেখা, Noto Serif Bengali শিরোনাম, ১৮px কার্ড, নরম ছায়া।
+   ===================================================================== */
+
+/* ---------- ফন্ট এক করা: পুরনো Cambria সেরিফ সরানো ---------- */
+body, .btn, .btn-primary, .btn-gold, .btn-ghost, .btn-danger, .btn-alert, .btn-sm,
+input, select, textarea, button, table, thead th, tbody td, label, .tab-btn, .msg{
+  font-family:'Hind Siliguri', system-ui, sans-serif !important;
+}
+body{ background:var(--cream); }
+::selection{ background:var(--gold-soft); }
+
+/* ---------- হেডার: পাবলিকের মতো গ্রেডিয়েন্ট + সোজা সোনালি বর্ডার ---------- */
+.topbar{
+  background:linear-gradient(135deg, var(--green-deep), var(--green));
+  border-bottom:3px solid var(--gold);
+}
+.topbar::after{ display:none; } /* পুরনো স্ক্যালপ ধাঁর সরানো */
+.brand img{ border-radius:12px; border:2px solid rgba(201,162,39,.75); background:#fff; }
+.brand p{ color:#f4e9c8; }
+.tab-btn{ border-radius:999px; }
+.tab-btn.active{ background:var(--green-deep); border-color:var(--gold); color:#fff; box-shadow:inset 0 0 0 2px var(--gold); }
+.tab-btn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(201,162,39,.45); }
+
+/* ---------- কার্ড: পাবলিকের ১৮px রেডিয়াস ও নরম ছায়া ---------- */
+.card{
+  border-radius:18px; border:1px solid #ddd6c4;
+  box-shadow:0 4px 14px rgba(15,61,46,.07);
+}
+.card h2{ font-family:'Noto Serif Bengali', serif; color:var(--green-deep); }
+.card .sub{ color:var(--ink-soft); }
+
+/* ---------- ফর্ম: পাবলিকের মতো ইনপুট ---------- */
+input, select, textarea{ font-size:16px; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select{
+  min-height:46px; border:2px solid #c3cfc5; border-radius:12px; background:#fff;
+}
+input:focus, select:focus, textarea:focus{
+  border-color:var(--green); box-shadow:0 0 0 3px rgba(201,162,39,.35); outline:none;
+}
+input[type="checkbox"], input[type="radio"]{ accent-color:var(--green); }
+label{ color:var(--green-deep); font-weight:600; }
+
+/* ---------- বাটন: পাবলিকের আকার ও রং ---------- */
+.btn{
+  min-height:44px; padding:9px 18px; border-radius:12px;
+  font-size:1rem; font-weight:700; border:2px solid transparent;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  text-align:center; -webkit-tap-highlight-color:transparent;
+}
+.btn-primary{ background:var(--green-deep); color:#fff; }
+.btn-primary:hover{ background:var(--green); }
+.btn-gold{ background:var(--gold); color:var(--green-deep); }
+.btn-gold:hover{ opacity:.92; }
+.btn-ghost{ background:#fff; color:var(--green-deep); border-color:var(--green); }
+.btn-ghost:hover{ background:var(--green-soft); }
+.btn-danger{ background:#fff; color:var(--red); border-color:#e9c9c2; }
+.btn-danger:hover{ background:#fceeea; }
+.btn-alert{ background:#fff; color:#b5451d; border-color:#f0c4a8; }
+.btn-alert:hover{ background:#fdeee3; }
+.btn-sm{ min-height:38px; padding:6px 14px; font-size:.9rem; border-radius:10px; }
+.btn:disabled{ opacity:.5; }
+.btn:active{ transform:translateY(1px); filter:brightness(.96); }
+.btn:focus-visible, a:focus-visible, button:focus-visible{
+  outline:3px solid var(--gold); outline-offset:2px;
+}
+
+/* ---------- টেবিল: বিশাল লেখা ঠিক করে পাবলিকের মতো সাজানো ---------- */
+table{ font-size:.95rem; }
+thead th{
+  background:var(--green-deep); color:#fff; font-weight:700;
+  padding:10px 8px; border-bottom:3px solid var(--gold); white-space:normal;
+}
+tbody td{ padding:10px 8px; overflow-wrap:break-word; }
+tbody tr:nth-child(even){ background:#f8fbf7; }
+tbody tr:hover{ background:var(--green-soft); }
+.table-wrap{ border-radius:14px; -webkit-overflow-scrolling:touch; }
+.roll-chip{ background:var(--gold-soft); color:var(--green-deep); }
+
+/* ---------- শ্রেণি কার্ড: সক্রিয় অবস্থা পাবলিকের choice.on-এর মতো ---------- */
+.class-card{ border-radius:16px; }
+.class-card.active{ background:var(--green-deep); border-color:var(--green-deep); box-shadow:inset 0 0 0 2px var(--gold); }
+.class-card.active .cls-label, .class-card.active .cls-count{ color:#fff; }
+.class-card.active .cls-badge{ background:var(--gold); color:var(--green-deep); }
+.year-switch button{ border-radius:10px; }
+.year-switch button:hover{ background:var(--green-soft); }
+.settle-box{ border-radius:14px; background:#fff7e0; border:1px solid #ecd98e; }
+
+/* ---------- বার্তা ---------- */
+.msg{ border-radius:12px; line-height:1.6; }
+.msg.ok{ background:#e6f3ea; color:#145236; border-color:#b6dfc6; }
+.msg.err{ background:#fdecea; color:#8a1c14; border-color:#f0b8b3; }
+
+/* ---------- মডাল ---------- */
+.modal-box{ border-radius:20px; border-top:5px solid var(--gold); }
+
+/* ---------- লগইন স্ক্রিন: পাবলিক কার্ডের মতো ---------- */
+.login-card{ border-radius:18px; box-shadow:0 18px 50px rgba(0,0,0,.30); }
+.login-card input{ min-height:50px; font-size:16px; border-radius:12px; }
+.login-card button{ min-height:50px; border-radius:12px; font-size:1rem; }
+
+/* ---------- ফুটার: পাবলিকের গাঢ় সবুজ ডিজাইন ---------- */
+footer{
+  text-align:center; color:#dce9e0; line-height:1.8;
+  padding:24px 16px 26px; margin-top:14px;
+  background:linear-gradient(160deg, var(--green-deep), var(--green));
+  border-top:3px solid var(--gold);
+}
+footer::before{
+  content:"✦ ✦ ✦"; display:block; color:var(--gold);
+  font-size:.8rem; letter-spacing:6px; margin-bottom:8px;
+}
+footer span{
+  display:inline-block; margin-top:6px; padding:0;
+  background:transparent !important; border:0 !important;
+  color:var(--gold) !important; font:700 .9rem 'Hind Siliguri',sans-serif !important;
+}
+
+
+.btn[hidden]{ display:none !important; }
+
+/* ---------- কম্পিউটার: কার্ডের ভেতরে সুবিধাজনক প্রস্থ ---------- */
+@media (min-width:1024px){
+  .card{ padding:28px 30px; }
+  main{ padding-left:28px; padding-right:28px; }
+}
+
+/* ---------- মোবাইল: ছোট স্ক্রিনে আরামদায়ক ---------- */
+@media (max-width:700px){
+  main{ padding:20px 12px calc(28px + env(safe-area-inset-bottom) + 56px); }
+  .card{ padding:16px; border-radius:16px; }
+  .card h2{ font-size:1.15rem; }
+  .btn{ min-height:46px; }
+  .row-actions{ gap:10px; }
+  .row-actions .btn{ flex:1 1 auto; }
+  .search-row input{ min-width:0; flex:1 1 100%; }
+  .tabs{ -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab-btn{ flex:0 0 auto; white-space:nowrap; }
+  .modal-overlay{ padding:10px; }
+  .modal-box{ width:100%; max-width:100%; border-radius:18px; }
+  footer{ padding-bottom:calc(22px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:400px){
+  .brand h1{ font-size:1.15rem; }
+  .brand img{ width:48px; height:48px; }
+  thead th, tbody td{ padding:8px 5px; }
+  .card{ padding:14px; }
+}
+@media print{
+  footer::before{ display:none; }
+  footer{ background:#fff !important; color:#000 !important; border-top:2px solid #000; }
+  footer span{ color:#000 !important; }
+}
+
+
+/* =====================================================================
+   মোবাইল হেডার ফিক্স (ছবি অনুযায়ী) + বেতন খাতায় পিতার নাম কলাম
+   শুধু ডিজাইন — কোনো ফাংশন পরিবর্তন নেই
+   ===================================================================== */
+/* হেডারের শিরোনাম যেন মেনু বাটনের নিচে কেটে না যায়, ট্যাব এক সারিতে */
+@media (max-width:700px){
+  .topbar{ height:178px; }
+  body{ padding-top:178px; }
+  .brand{ padding-right:54px; flex-wrap:nowrap; }
+  .brand h1{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; font-size:1rem; line-height:1.35; }
+  .brand p{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; font-size:.72rem; line-height:1.4; }
+  .new-update{ top:86px; }
+  .tabs{ flex-wrap:nowrap !important; overflow-x:auto !important; bottom:12px; }
+  .tab-btn{ flex:0 0 auto; }
+  #siteVisitCounterCard.visitor-counter-card{ top:10px !important; right:10px !important; }
+}
+@media (max-width:400px){
+  .topbar{ height:172px; }
+  body{ padding-top:172px; }
+  .brand h1{ font-size:.94rem; }
+  .new-update{ top:82px; }
+}
+@media (min-width:701px) and (max-width:1150px){
+  .tabs{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab-btn{ flex:0 0 auto; }
+  .brand{ padding-right:150px; }
+}
+
+/* বেতন খাতা: পিতার নাম কলাম স্ক্রলে আর ভেসে/আটকে থাকবে না —
+   শুধু রোল + নাম আটকে থাকে (আগের মতো), পিতার নাম স্বাভাবিকভাবে স্ক্রল হয় */
+table.ledger td.col-father{ position:static; box-shadow:none; }
+table.ledger thead th.col-father{ position:sticky; top:0; left:auto; box-shadow:none; }
+
+/* ফলাফল ব্যাচ: খোলার চিহ্নের বদলে বোঝা যায় এমন বাটন */
+#panel-results .rb-batch summary{
+  list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+#panel-results .rb-batch summary::-webkit-details-marker{ display:none; }
+#panel-results .rb-batch summary::after{
+  content:"আরো"; flex:0 0 auto; padding:3px 14px; background:#f4e9c8; color:#0f3d2e;
+  border:1.5px solid #c9a227; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap;
+}
+#panel-results .rb-batch[open] summary::after{ content:"কম"; }
