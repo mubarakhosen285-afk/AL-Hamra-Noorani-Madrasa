@@ -727,6 +727,31 @@
         });
     }
 
+    /* সার্ভারের রেকর্ড শুধু পড়া (লোকাল না বদলিয়ে) — অন্য ডিভাইস লক করেছে কি না দেখতে। */
+    function peekServerAttendance(dateStr, classCode) {
+        if (!isOnline()) return Promise.resolve(null);
+        return getDb().then(function (db) {
+            var F = fbFns();
+            if (!db || !F) return null;
+            return F.get(fbRef(db, 'attendance/' + dateStr + '/' + classCode)).then(function (snap) {
+                return snap.exists() ? snap.val() : null;
+            });
+        }).catch(function () { return null; });
+    }
+
+    /* লাইভ ওয়াচ — অন্য ডিভাইসে বদল হলে সাথে সাথে callback(serverVal); ফিরতি হয় unsubscribe function-এর Promise। */
+    function watchAttendance(dateStr, classCode, cb) {
+        return getDb().then(function (db) {
+            var F = fbFns();
+            if (!db || !F || !F.onValue) return null;
+            try {
+                return F.onValue(fbRef(db, 'attendance/' + dateStr + '/' + classCode), function (snap) {
+                    try { cb(snap.exists() ? snap.val() : null); } catch (e) {}
+                });
+            } catch (e) { return null; }
+        }).catch(function () { return null; });
+    }
+
     /* ---------------- ছুটির দিন ---------------- */
 
     function getHoliday(dateStr) { return idbGet('holidays', dateStr); }
@@ -936,6 +961,8 @@
         syncAllPending: syncAllPending,
         resolveConflict: resolveConflict,
         loadFromServer: loadFromServer,
+        peekServerAttendance: peekServerAttendance,
+        watchAttendance: watchAttendance,
         unpublishStep: unpublishStep,
         getHoliday: getHoliday,
         listHolidays: listHolidays,

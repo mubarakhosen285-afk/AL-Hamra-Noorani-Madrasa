@@ -258,17 +258,61 @@
 
     function studentId(st) { return st.studentUid || st.id; }
 
+    /* লাইভ ওয়াচ: এই পেজ খোলা থাকা অবস্থায় অন্য ডিভাইস (কম্পিউটার/মোবাইল)
+       হাজিরা বদলালে/সম্পূর্ণ করলে সাথে সাথে এই পেজও আপডেট হবে। */
+    var attWatchUnsub = null;
+    var attWatchToken = 0;
+    function stopAttWatch() {
+        attWatchToken++;
+        if (attWatchUnsub) { try { attWatchUnsub(); } catch (e) {} attWatchUnsub = null; }
+    }
+    function startAttWatch() {
+        stopAttWatch();
+        if (!attDate || !attClass || !window.AttDB.isOnline() || !window.AttDB.watchAttendance) return;
+        var token = ++attWatchToken;
+        var d = attDate, c = attClass;
+        window.AttDB.watchAttendance(d, c, function (server) {
+            if (token !== attWatchToken || d !== attDate || c !== attClass || !server) return;
+            if (attDirty || !attRecord) return;
+            if ((server.updatedAt || 0) === (attRecord.baseUpdatedAt || 0) &&
+                (server.version || 0) === (attRecord.baseVersion || 0)) return;
+            window.AttDB.loadFromServer(d, c).then(function (res) {
+                if (res.ok && token === attWatchToken) {
+                    attRecord = res.record;
+                    attDirty = false;
+                    if (attView === 'take') renderTakeArea();
+                    refreshStatusBar();
+                }
+            }).catch(function () {});
+        }).then(function (unsub) {
+            if (token === attWatchToken) attWatchUnsub = unsub;
+            else if (unsub) { try { unsub(); } catch (e) {} }
+        }).catch(function () {});
+    }
+
     function loadTakeRecord() {
         if (!attDate || !attClass) return Promise.resolve(null);
         return window.AttDB.getLocalAttendance(attDate, attClass).then(function (local) {
-            if (local) return local;
-            if (!window.AttDB.isOnline()) return window.AttDB.newLocalRecord(attDate, attClass);
-            return window.AttDB.loadFromServer(attDate, attClass).then(function (res) {
-                if (res.ok) return res.record;
-                return window.AttDB.newLocalRecord(attDate, attClass);
-            }).catch(function () {
-                return window.AttDB.newLocalRecord(attDate, attClass);
-            });
+            var fresh = function () { return window.AttDB.newLocalRecord(attDate, attClass); };
+            if (!window.AttDB.isOnline()) return local || fresh();
+            var fromServer = function () {
+                return window.AttDB.loadFromServer(attDate, attClass).then(function (res) {
+                    return res.ok ? res.record : (local || fresh());
+                }).catch(function () { return local || fresh(); });
+            };
+            if (!window.AttDB.peekServerAttendance) return local || fromServer();
+            /* অনলাইনে থাকলে আগে সার্ভার দেখা হয় — যাতে অন্য ডিভাইসে সম্পূর্ণ করা
+               দিন এই ডিভাইসে লক অবস্থায়ই দেখায় (আগের মতো লোকাল রেকর্ড থাকলেই
+               সার্ভার না দেখলে মোবাইল/কম্পিউটারে আলাদা হাজিরা নেওয়া যেত)। */
+            return window.AttDB.peekServerAttendance(attDate, attClass).then(function (server) {
+                if (!server) return local || fresh();
+                if (server.isCompleted && !(local && local.isCompleted)) return fromServer();
+                var dirty = local && ['pending', 'failed', 'conflict', 'syncing'].indexOf(local.syncStatus) >= 0;
+                if (dirty) return local;
+                if (!local || (server.version || 0) !== (local.baseVersion || 0) ||
+                    (server.updatedAt || 0) !== (local.baseUpdatedAt || 0)) return fromServer();
+                return local;
+            }).catch(function () { return local || fresh(); });
         });
     }
 
@@ -297,7 +341,17 @@
             return;
         }
         area.innerHTML = '<div class="att-note">তালিকা লোড হচ্ছে…</div>';
-        Promise.all([ensureStudents(), loadTakeRecord(), window.AttDB.getHoliday(attDate)])
+        startAttWatch();
+        var holidayP;
+        if (window.AttDB.isOnline() && window.AttDB.refreshHolidaysFromServer &&
+            (Date.now() - (renderTakeArea._holAt || 0)) > 60000) {
+            renderTakeArea._holAt = Date.now();
+            holidayP = window.AttDB.refreshHolidaysFromServer().catch(function () {})
+                .then(function () { return window.AttDB.getHoliday(attDate); });
+        } else {
+            holidayP = window.AttDB.getHoliday(attDate);
+        }
+        Promise.all([ensureStudents(), loadTakeRecord(), holidayP])
             .then(function (parts) {
                 attStudents = parts[0];
                 attRecord = parts[1];
@@ -430,6 +484,28 @@
     }
 
     function saveTake(toFirebase, complete) {
+        if (!attRecord || !attStudents.length) return;
+        if ((!toFirebase && !complete) || !window.AttDB.isOnline() || !window.AttDB.peekServerAttendance) {
+            doSaveTake(toFirebase, complete);
+            return;
+        }
+        /* সংরক্ষণ/সম্পূর্ণ করার ঠিক আগে সার্ভার আবার দেখা — অন্য ডিভাইস ইতিমধ্যে
+           দিনটি সম্পূর্ণ (লক) করে থাকলে এখান থেকে নতুন হাজিরা নেওয়া বন্ধ। */
+        window.AttDB.peekServerAttendance(attDate, attClass).then(function (server) {
+            if (server && server.isCompleted && !attRecord.isCompleted &&
+                server.syncId !== attRecord.syncId) {
+                alert('🔒 এই দিনের হাজিরা অন্য ডিভাইসে সম্পূর্ণ (লক) করা হয়েছে। এখন আর নতুন করে হাজিরা নেওয়া যাবে না — লক করা হাজিরাই দেখানো হচ্ছে।');
+                attDirty = false;
+                return window.AttDB.loadFromServer(attDate, attClass).then(function (res) {
+                    if (res.ok) attRecord = res.record;
+                    renderTakeArea();
+                });
+            }
+            doSaveTake(toFirebase, complete);
+        }).catch(function () { doSaveTake(toFirebase, complete); });
+    }
+
+    function doSaveTake(toFirebase, complete) {
         if (!attRecord || !attStudents.length) return;
         var unmarked = 0;
         attStudents.forEach(function (st) {
@@ -1034,7 +1110,10 @@
             });
             window.addEventListener('offline', function () { refreshStatusBar(); });
             document.addEventListener('visibilitychange', function () {
-                if (!document.hidden && window.AttDB && window.AttDB.isOnline()) syncNow(false);
+                if (!document.hidden && window.AttDB && window.AttDB.isOnline()) {
+                    syncNow(false);
+                    if (attView === 'take' && !attDirty && attClass) renderTakeArea();
+                }
             });
             if (navigator.serviceWorker) {
                 navigator.serviceWorker.addEventListener('message', function (ev) {

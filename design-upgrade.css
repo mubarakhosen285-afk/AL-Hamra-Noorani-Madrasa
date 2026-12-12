@@ -408,7 +408,16 @@ table.ledger thead th.col-father{ position:sticky; top:0; left:auto; box-shadow:
 }
 #panel-results .rb-batch summary::-webkit-details-marker{ display:none; }
 #panel-results .rb-batch summary::after{
-  content:"আরো"; flex:0 0 auto; padding:3px 14px; background:#f4e9c8; color:#0f3d2e;
+  content:"বিস্তারিত"; flex:0 0 auto; padding:3px 14px; background:#f4e9c8; color:#0f3d2e;
   border:1.5px solid #c9a227; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap;
 }
-#panel-results .rb-batch[open] summary::after{ content:"কম"; }
+#panel-results .rb-batch[open] summary::after{ content:"✕"; }
+
+/* অফলাইন ভর্তি Pending বক্স */
+.pending-adm-box{margin-top:18px;border:2px dashed #d97706;background:#fff7e6;border-radius:14px;padding:16px}
+.pending-adm-box h3{margin:0 0 6px;font-size:1.02rem;color:#92400e}
+.pending-adm-sub{margin:0 0 10px;font-size:.85rem;color:#78716c}
+.pending-adm-item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:#fff;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.pending-adm-meta{font-size:.78rem;color:#78716c}
+.pending-adm-err{font-size:.8rem;color:#b42318;margin-top:4px}
+.pending-adm-tag{background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 8px;font-size:.72rem}
