@@ -3108,6 +3108,7 @@ table.due-table td.name-cell {
                 <button type="button" class="rb-tab" data-rb-tab="history">🗂️ শিক্ষার্থীর ইতিহাস</button>
             </div>
 
+            <div class="rb-pane active" id="rb-pane-entry">
             <div class="card rb-card">
                 <h2>পরীক্ষা নির্বাচন</h2>
                 <p class="sub">বছর, পরীক্ষা ও শ্রেণি নির্বাচন করুন। নম্বরের ভিত্তিতে মেধাস্থান স্বয়ংক্রিয়ভাবে নির্ধারিত হবে; সমান নম্বর হলে রোল নম্বর অনুযায়ী আলাদা স্থান হবে।</p>
@@ -3118,7 +3119,6 @@ table.due-table td.name-cell {
                 </div>
             </div>
 
-            <div class="rb-pane active" id="rb-pane-entry">
                 <div class="card rb-card">
                     <h2>নম্বর ইনপুট</h2>
                     <div class="rb-grid">
@@ -3137,8 +3137,8 @@ table.due-table td.name-cell {
                     <h2>নির্বাচিত পরীক্ষার ফলাফল</h2>
                     <p class="sub">সব শিক্ষার্থীর ফলাফল তৈরি হলে তালিকা যাচাই করে প্রকাশ করুন। প্রতিটি শিক্ষার্থীর পাশে স্ট্যাটাস নিয়ন্ত্রণ আছে — পরিবর্তন করলে পাবলিক ফলাফল ও মার্কশিটেও সাথে সাথে আপডেট হবে।</p>
                     <div id="adminSavedResults">শ্রেণি ও পরীক্ষা নির্বাচন করুন।</div>
-                    <button class="btn btn-primary rb-wide-btn" id="publishResultsBtn" type="button">সব ফলাফল পাবলিক করুন</button>
-                    <button class="btn btn-gold rb-wide-btn" id="downloadResultPdfBtn" type="button">📄 সবার ফলাফল PDF ডাউনলোড (A4)</button>
+                    <button class="btn btn-primary rb-wide-btn" id="publishResultsBtn" type="button" data-net-hint="📶 ফলাফল প্রকাশের জন্য ইন্টারনেট লাগবে — নেট চালু করে আবার চাপুন">সব ফলাফল পাবলিক করুন</button>
+                    <button class="btn btn-gold rb-wide-btn" id="downloadResultPdfBtn" type="button" data-net-hint="📶 PDF তৈরি করতে ইন্টারনেট লাগবে — নেট চালু করে আবার চাপুন">📄 সবার ফলাফল PDF ডাউনলোড (A4)</button>
                     <div id="publishResultMsg" class="rb-msg"></div>
                 </div>
             </div>
@@ -3159,22 +3159,6 @@ table.due-table td.name-cell {
                     <h2>সাম্প্রতিক উন্নীতকরণ ও Undo</h2>
                     <p class="sub">ভুল হলে এখান থেকে নিরাপদে আগের শ্রেণিতে ফিরিয়ে আনতে পারবেন।</p>
                     <div id="promotionBatches"></div>
-                </div>
-            </div>
-
-            <div class="rb-pane" id="rb-pane-history">
-                <div class="card rb-card">
-                    <h2>শিক্ষার্থীর শ্রেণি-ইতিহাস</h2>
-                    <p class="sub">উন্নীত বা সমাপনী শিক্ষার্থীর পুরোনো শ্রেণির রোল, ফলাফল ও ফি হিসাব এখানে দেখা যাবে। কিছুই মুছে যায় না।</p>
-                    <div class="field"><label for="historySearch">নাম দিয়ে খুঁজুন</label><input id="historySearch" type="search" placeholder="শিক্ষার্থীর নাম"></div>
-                    <div id="historyList"></div>
-                </div>
-                <div class="card rb-card">
-                    <h2>তথ্য নিরীক্ষা ও নিরাপদ মাইগ্রেশন</h2>
-                    <p class="sub">পুরোনো শিক্ষার্থীদের স্থায়ী ID আছে কিনা এবং কেউ একসঙ্গে দুই শ্রেণিতে আছে কিনা পরীক্ষা করুন। নাম বা রোল মিলিয়ে অনুমান করা হয় না।</p>
-                    <button class="btn btn-ghost" id="historyAuditBtn" type="button">নিরীক্ষা চালান</button>
-                    <div id="historyAudit" class="rb-audit-box"></div>
-                    <div id="historyMsg" class="rb-msg"></div>
                 </div>
             </div>
 
@@ -3607,7 +3591,7 @@ table.due-table td.name-cell {
 
                 <div class="row-actions">
 
-                    <button type="button" class="btn btn-primary" id="noticeSendBtn">
+                    <button type="button" class="btn btn-primary" id="noticeSendBtn" data-net-hint="📶 SMS পাঠাতে ইন্টারনেট লাগবে — নেট চালু করে আবার পাঠান">
                         নোটিশ পাঠান
                     </button>
 
@@ -3721,7 +3705,7 @@ table.due-table td.name-cell {
 
                 <div class="row-actions" id="dueActions" style="display:none;">
 
-                    <button type="button" class="btn btn-alert" id="dueSendBtn">
+                    <button type="button" class="btn btn-alert" id="dueSendBtn" data-net-hint="📶 তাগাদা SMS পাঠাতে ইন্টারনেট লাগবে — নেট চালু করে আবার পাঠান">
                         ⚠️ নির্বাচিতদের তাগাদা SMS পাঠান
                     </button>
 
@@ -3789,6 +3773,7 @@ table.due-table td.name-cell {
                     </div>
 
                     <div id="feeMsg" class="msg"></div>
+                    <div id="pendingFeeBox" class="pending-adm-box" hidden></div>
 
                     <div id="ledgerWrap" class="ledger-wrap">
                         <div class="loading">
@@ -4032,7 +4017,7 @@ table.due-table td.name-cell {
                         যোগ করুন
                     </button>
 
-                    <button type="button" class="btn btn-alert btn-sm" id="modalDueAlertBtn">
+                    <button type="button" class="btn btn-alert btn-sm" id="modalDueAlertBtn" data-net-hint="📶 তাগাদা SMS-এর জন্য ইন্টারনেট লাগবে">
                         ⚠️ বকেয়া তাগাদা SMS পাঠান
                     </button>
 

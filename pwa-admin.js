@@ -31,10 +31,16 @@
     '.pwaBar button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}',
     '.pwaBar .pwaGo{background:#c9a227;color:#0f3d2e}',
     '.pwaBar .pwaNo{background:transparent;color:#e7efe8;padding:9px 8px}',
-    '.pwaStatus{position:fixed;top:0;left:0;right:0;z-index:2147483001;text-align:center;padding:8px 12px;',
-    'padding-top:max(8px,env(safe-area-inset-top));font-family:"Hind Siliguri",system-ui,sans-serif;font-size:.9rem;font-weight:600;display:none}',
-    '.pwaStatus.off{background:#a6402f;color:#fff}',
-    '.pwaStatus.on{background:#1b5e42;color:#fff}'
+    /* ছোট ভাসমান বার্তা — পেইজের উপর জায়গা নেয় না, নিচের নেভের ঠিক উপরে */
+    '.pwaStatus{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));',
+    'z-index:2147483001;text-align:center;padding:6px 14px;border-radius:999px;max-width:92vw;',
+    'font-family:"Hind Siliguri",system-ui,sans-serif;font-size:.8rem;font-weight:600;display:none;',
+    'box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pwaStatus.off{background:rgba(122,58,38,.95);color:#fff}',
+    '.pwaStatus.on{background:rgba(20,95,60,.95);color:#fff}',
+    /* ইন্টারনেট-দরকারি জায়গার নিজস্ব ছোট নোট (শুধু অফলাইনে দেখায়) */
+    '.netHint{display:none;margin-top:6px;font-size:.78rem;color:#92580a;background:#fdf3e3;border:1px solid #ecd9ae;border-radius:8px;padding:5px 9px;line-height:1.45}',
+    'html.net-offline .netHint{display:block}'
   ].join('');
   var st = document.createElement('style');
   st.setAttribute('data-pwa', '1');
@@ -73,11 +79,39 @@
     statusEl.style.display = 'block';
     if (autoHideMs) statusTimer = setTimeout(function () { statusEl.style.display = 'none'; }, autoHideMs);
   }
+  function setNetClass(off) {
+    try { document.documentElement.classList.toggle('net-offline', !!off); } catch (e) {}
+  }
   window.addEventListener('offline', function () {
-    showStatus('off', '📡 ইন্টারনেট সংযোগ নেই — পরিবর্তন সংরক্ষণ হবে না, ইন্টারনেট চালু করুন');
+    setNetClass(true);
+    showStatus('off', '📶 অফলাইন — হাজিরা, ভর্তি ও বেতন চলবে; নেট-লাগা কাজ নেট এলেই হবে');
   });
-  window.addEventListener('online', function () { showStatus('on', '✅ ইন্টারনেট ফিরে এসেছে', 3000); });
-  if (navigator.onLine === false) window.dispatchEvent(new Event('offline'));
+  window.addEventListener('online', function () {
+    setNetClass(false);
+    showStatus('on', '✅ ইন্টারনেট ফিরেছে — Pending Sync হচ্ছে', 2500);
+  });
+  if (navigator.onLine === false) { setNetClass(true); window.dispatchEvent(new Event('offline')); }
+
+  /* যেসব বাটন/জায়গায় ইন্টারনেট লাগে (data-net-hint) — সেখানে ছোট নোট,
+     অফলাইনে দেখাবে, অনলাইনে লুকানো থাকবে। বাকি পেইজে কোনো বার্তা আসবে না। */
+  function applyNetHints() {
+    var nodes = document.querySelectorAll('[data-net-hint]');
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (el.getAttribute('data-net-hint-done')) return;
+      el.setAttribute('data-net-hint-done', '1');
+      var hint = document.createElement('div');
+      hint.className = 'netHint';
+      hint.textContent = el.getAttribute('data-net-hint');
+      if (el.nextSibling) el.parentNode.insertBefore(hint, el.nextSibling);
+      else el.parentNode.appendChild(hint);
+    });
+  }
+  if (document.body) applyNetHints();
+  document.addEventListener('DOMContentLoaded', applyNetHints);
+  window.AlhamraNet = {
+    isOnline: function () { return navigator.onLine !== false; },
+    refreshHints: applyNetHints
+  };
 
   /* ---------- ইনস্টল ---------- */
   var deferredPrompt = null, DISMISS_KEY = 'alhamra_admin_install_dismissed_at';
@@ -129,6 +163,9 @@
           });
         });
         setInterval(function () { reg.update().catch(function () {}); }, 60 * 60 * 1000);
+        try {
+          if (reg.sync && reg.sync.register) reg.sync.register('alhamra-sync').catch(function () {});
+        } catch (e) {}
       }).catch(function (err) { console.warn('Service Worker চালু হয়নি:', err); });
     });
   }

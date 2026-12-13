@@ -128,6 +128,174 @@
             }
         }
 
+        /* =========================================================
+           অফলাইন Pending Queue (নতুন)
+           নেট না থাকলে madrasaData-তে লেখা (বেতন, শিক্ষার্থী, settle ইত্যাদি)
+           এই ডিভাইসে জমে থাকে; নেট ফিরলেই (online / প্যানেলে ফিরলে /
+           Service Worker Background Sync) নিজে নিজে Firebase-এ Sync হয়।
+           বেতনের Paid SMS-ও একইভাবে Pending হয়ে নেট এলে পাঠানো হয়।
+           Firebase set-এর await অফলাইনে ঝুলে থাকে না — timeout দিয়ে
+           Pending-এ রাখা হয়, তাই অফলাইনে বেতন জমা সঙ্গে সঙ্গে সম্পন্ন দেখায়।
+        ========================================================= */
+        const PENDING_CLOUD_KEY = 'alhamra_pending_cloud_v1';
+        const PENDING_SMS_KEY = 'alhamra_pending_sms_v1';
+        let pendingCloudFlushing = false;
+        let firebaseDbQuickPromise = null;
+
+        function pendingCloudLoad() {
+            try { const v = JSON.parse(localStorage.getItem(PENDING_CLOUD_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+            catch (e) { return []; }
+        }
+        function pendingCloudSave(list) {
+            try { localStorage.setItem(PENDING_CLOUD_KEY, JSON.stringify(list)); } catch (e) {}
+            renderPendingFees();
+        }
+        function pendingCloudQueue(key, value, deleted) {
+            const list = pendingCloudLoad();
+            const entry = deleted ? { key: key, deleted: true, at: Date.now() } : { key: key, value: value, at: Date.now() };
+            const i = list.findIndex(x => x.key === key);
+            if (i >= 0) list[i] = entry; else list.push(entry);
+            pendingCloudSave(list);
+        }
+        function pendingCloudRemove(key) {
+            const list = pendingCloudLoad();
+            const next = list.filter(x => x.key !== key);
+            if (next.length !== list.length) pendingCloudSave(next);
+        }
+        function pendingSmsLoad() {
+            try { const v = JSON.parse(localStorage.getItem(PENDING_SMS_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+            catch (e) { return []; }
+        }
+        function pendingSmsSave(list) {
+            try { localStorage.setItem(PENDING_SMS_KEY, JSON.stringify(list)); } catch (e) {}
+            renderPendingFees();
+        }
+        function pendingSmsQueue(entry) {
+            const list = pendingSmsLoad();
+            const i = list.findIndex(x => x.id === entry.id);
+            if (i >= 0) list[i] = entry; else list.push(entry);
+            pendingSmsSave(list);
+        }
+        function pendingSmsRemoveForFee(feeId) {
+            const list = pendingSmsLoad();
+            const next = list.filter(x => String(x.feeId) !== String(feeId));
+            if (next.length !== list.length) pendingSmsSave(next);
+        }
+        function withTimeout(promise, ms) {
+            return Promise.race([
+                Promise.resolve(promise),
+                new Promise(resolve => setTimeout(() => resolve('__timeout__'), ms))
+            ]);
+        }
+        function quickDb() {
+            if (window.firebaseDb) return Promise.resolve(window.firebaseDb);
+            if (!firebaseDbQuickPromise) {
+                firebaseDbQuickPromise = withTimeout(waitForFirebase(), 6000)
+                    .then(v => (v === '__timeout__' ? null : v))
+                    .catch(() => null);
+            }
+            return firebaseDbQuickPromise.then(v => v || window.firebaseDb || null);
+        }
+        async function flushPendingSms() {
+            const list = pendingSmsLoad();
+            if (!list.length) return;
+            const remain = [];
+            for (const entry of list) {
+                try {
+                    /* বেতনটি মোছা হয়ে গেলে তার SMS আর পাঠানো হবে না */
+                    if (entry.feeKey && entry.feeId) {
+                        const fees = await getFees(entry.roll || '', entry.className || '');
+                        if (!fees.some(f => String(f.id) === String(entry.feeId))) continue;
+                    }
+                    if (!entry.mobile || !entry.msg) continue;
+                    const res = await sendSms(entry.mobile, entry.msg);
+                    if (!res || !res.success) {
+                        entry.attempts = (entry.attempts || 0) + 1;
+                        remain.push(entry);
+                    }
+                } catch (e) { remain.push(entry); }
+            }
+            pendingSmsSave(remain);
+        }
+        async function flushPendingCloud(manual) {
+            if (pendingCloudFlushing) return;
+            if (navigator.onLine === false) {
+                if (manual) alert('ইন্টারনেট নেই। নেট চালু করলেই Pending নিজে নিজে Sync হবে।');
+                return;
+            }
+            const list = pendingCloudLoad();
+            const smsList = pendingSmsLoad();
+            if (!list.length && !smsList.length) { renderPendingFees(); return; }
+            const db = await quickDb();
+            if (!db || !window.firebaseFns) {
+                if (manual) alert('Firebase সংযোগ হয়নি। লগইন/নেট ঠিক করে আবার Sync করুন।');
+                return;
+            }
+            pendingCloudFlushing = true;
+            const remain = [];
+            let okCount = 0;
+            for (const entry of list) {
+                try {
+                    if (entry.deleted) {
+                        const r = await withTimeout(window.firebaseFns.remove(window.firebaseFns.ref(db, 'madrasaData/' + entry.key)), 12000);
+                        if (r === '__timeout__') throw new Error('timeout');
+                    } else {
+                        const r = await withTimeout(window.firebaseFns.set(window.firebaseFns.ref(db, 'madrasaData/' + entry.key), entry.value), 12000);
+                        if (r === '__timeout__') throw new Error('timeout');
+                    }
+                    if (firebaseDataCache !== null) {
+                        if (entry.deleted) delete firebaseDataCache[entry.key];
+                        else firebaseDataCache[entry.key] = entry.value;
+                    }
+                    okCount++;
+                } catch (e) { remain.push(entry); }
+            }
+            pendingCloudSave(remain);
+            pendingCloudFlushing = false;
+            try { await flushPendingSms(); } catch (e) {}
+            renderPendingFees();
+            if (okCount > 0) {
+                try { await refreshFeesTabData(); } catch (e) {}
+                try { smsPanelDirty = true; } catch (e) {}
+            }
+            if (manual) {
+                if (okCount && !remain.length) alert('✅ সব Pending Sync হয়েছে (' + toBn(okCount) + 'টি)।');
+                else if (okCount) alert('আংশিক Sync: ' + toBn(okCount) + 'টি সফল, ' + toBn(remain.length) + 'টি Pending আছে। নেট ঠিক করে আবার Sync করুন।');
+                else alert('Sync হয়নি। নেট/লগইন ঠিক আছে কি না দেখুন।');
+            }
+        }
+        function renderPendingFees() {
+            const box = document.getElementById('pendingFeeBox');
+            if (!box) return;
+            let cloud = [], sms = [];
+            try { cloud = pendingCloudLoad(); sms = pendingSmsLoad(); } catch (e) { return; }
+            if (!cloud.length && !sms.length) { box.hidden = true; box.innerHTML = ''; return; }
+            box.hidden = false;
+            const feePending = cloud.filter(x => String(x.key).indexOf('fee:') === 0).length;
+            box.innerHTML = '<h3>⏳ অফলাইনে জমা Pending — ' + toBn(cloud.length + sms.length) + 'টি</h3>' +
+                '<p class="pending-adm-sub">ইন্টারনেট ফিরলেই স্বয়ংক্রিয়ভাবে ক্লাউডে Sync হবে' +
+                (feePending ? ' (এর মধ্যে বেতন: ' + toBn(feePending) + 'টি)' : '') +
+                (sms.length ? ' এবং ' + toBn(sms.length) + 'টি SMS পাঠানো হবে' : '') + '।</p>' +
+                '<button type="button" class="btn btn-primary" id="syncPendingFeeBtn"' + (pendingCloudFlushing ? ' disabled' : '') + '>' + (pendingCloudFlushing ? 'Sync হচ্ছে...' : '🔄 এখনই Sync করুন') + '</button>';
+            const sb = document.getElementById('syncPendingFeeBtn');
+            if (sb) sb.addEventListener('click', () => flushPendingCloud(true));
+        }
+        window.addEventListener('online', () => { flushPendingCloud(false); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) flushPendingCloud(false); });
+        if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+            navigator.serviceWorker.addEventListener('message', e => {
+                if (e.data && e.data.type === 'ALHAMRA_SYNC_NOW') flushPendingCloud(false);
+            });
+        }
+        try {
+            if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                navigator.serviceWorker.ready.then(reg => {
+                    if (reg.sync && reg.sync.register) reg.sync.register('alhamra-sync').catch(() => {});
+                }).catch(() => {});
+            }
+        } catch (e) {}
+        setTimeout(() => { renderPendingFees(); flushPendingCloud(false); }, 4000);
+
 
         /* =========================================================
            FIREBASE CACHE
@@ -212,27 +380,8 @@
 
             memStore[key] = value;
 
-            if (firebaseDataCache !== null) {
-                firebaseDataCache[key] = value;
-            }
-
-            let cloudSaved = false;
-
-            const db = await waitForFirebase();
-
-            if (db && window.firebaseFns) {
-                try {
-                    await window.firebaseFns.set(
-                        window.firebaseFns.ref(db, 'madrasaData/' + key),
-                        value
-                    );
-                    cloudSaved = true;
-                } catch (e) {
-                    console.warn('Firebase write failed:', e);
-                }
-            }
-
-            if (!cloudSaved && hasRealStorage) {
+            /* আগে এই ডিভাইসে (অফলাইনেও কাজ হবে), তারপর ক্লাউড */
+            if (hasRealStorage) {
                 try {
                     const r = await window.storage.set(key, value, SHARED);
                     if (!r) {
@@ -242,7 +391,32 @@
                     showStorageBanner();
                 }
             }
+            if (firebaseDataCache !== null) {
+                firebaseDataCache[key] = value;
+            }
 
+            if (navigator.onLine === false) {
+                pendingCloudQueue(key, value, false);
+                return true;
+            }
+
+            const db = await quickDb();
+
+            if (db && window.firebaseFns) {
+                try {
+                    const r = await withTimeout(window.firebaseFns.set(
+                        window.firebaseFns.ref(db, 'madrasaData/' + key),
+                        value
+                    ), 12000);
+                    if (r === '__timeout__') throw new Error('timeout');
+                    pendingCloudRemove(key);
+                    return true;
+                } catch (e) {
+                    console.warn('Firebase write failed (Pending-এ রাখা হলো):', e);
+                }
+            }
+
+            pendingCloudQueue(key, value, false);
             return true;
 
         }
@@ -256,23 +430,33 @@
                 delete firebaseDataCache[key];
             }
 
-            const db = await waitForFirebase();
-
-            if (db && window.firebaseFns) {
-                try {
-                    await window.firebaseFns.remove(
-                        window.firebaseFns.ref(db, 'madrasaData/' + key)
-                    );
-                } catch (e) {
-                    console.warn('Firebase delete failed:', e);
-                }
-            }
-
             if (hasRealStorage) {
                 try {
                     await window.storage.delete(key, SHARED);
                 } catch (e) {}
             }
+
+            if (navigator.onLine === false) {
+                pendingCloudQueue(key, null, true);
+                return;
+            }
+
+            const db = await quickDb();
+
+            if (db && window.firebaseFns) {
+                try {
+                    const r = await withTimeout(window.firebaseFns.remove(
+                        window.firebaseFns.ref(db, 'madrasaData/' + key)
+                    ), 12000);
+                    if (r === '__timeout__') throw new Error('timeout');
+                    pendingCloudRemove(key);
+                    return;
+                } catch (e) {
+                    console.warn('Firebase delete failed (Pending-এ রাখা হলো):', e);
+                }
+            }
+
+            pendingCloudQueue(key, null, true);
 
         }
 
@@ -2402,7 +2586,23 @@ ${feeLine}${dateLine}ধন্যবাদ
                    PAID SMS
                    ============================ */
 
-                if (student && student.mobile) {
+                if (navigator.onLine === false) {
+
+                    /* অফলাইন: বেতন ইতিমধ্যে এই ডিভাইসে জমা + ক্লাউড Pending;
+                       SMS-ও Pending রাখা হলো — নেট ফিরলেই Sync-এর পর যাবে। */
+                    if (student && student.mobile) {
+                        pendingSmsQueue({
+                            id: 'sms_' + entry.id, feeId: String(entry.id),
+                            roll: String(modalRoll), className: modalClassName,
+                            mobile: student.mobile,
+                            msg: buildPaidSmsMessage(student.name, bnMonths[modalMonthIdx], amount, student.father),
+                            attempts: 0, at: Date.now()
+                        });
+                    }
+                    showSmsStatus('📶 অফলাইনে বেতন জমা হয়েছে (Pending) — নেট ফিরলেই ক্লাউড Sync ও SMS হবে।', true);
+                    renderPendingFees();
+
+                } else if (student && student.mobile) {
 
                     showSmsStatus('বেতন সংরক্ষণ হয়েছে। SMS পাঠানো হচ্ছে...', true);
 
@@ -2476,6 +2676,11 @@ ${feeLine}${dateLine}ধন্যবাদ
                 return;
             }
 
+            if (navigator.onLine === false) {
+                showSmsStatus('📶 তাগাদা SMS পাঠাতে ইন্টারনেট লাগবে — নেট চালু করে আবার পাঠান।', false);
+                return;
+            }
+
             const paidSoFar = (ledgerFeesByRoll[modalRoll] || [])
                 .filter(f =>
                     f.month === bnMonths[modalMonthIdx] &&
@@ -2537,6 +2742,8 @@ ${feeLine}${dateLine}ধন্যবাদ
                 const updated = list.filter(f => f.id !== id);
 
                 await saveFees(modalRoll, modalClassName, updated);
+
+                pendingSmsRemoveForFee(id);
 
                 ledgerFeesByRoll[modalRoll] = updated;
 
@@ -4473,7 +4680,6 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             document.querySelectorAll('.rb-pane').forEach(p => p.classList.toggle('active', p.id === 'rb-pane-' + name));
             if (name === 'list') loadAdminSavedResults();
             if (name === 'promote') { loadPromotionList(); loadPromotionBatches(); }
-            if (name === 'history') loadHistoryList();
         }
 
         /* ---------- entry form ---------- */
@@ -4953,7 +5159,8 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             } catch (e) { box.textContent = 'লোড হয়নি: ' + e.message; }
         }
         function rbRenderHistoryList(){
-            const box = rbEl('historyList'), q = (rbEl('historySearch').value || '').trim().toLowerCase();
+            const box = rbEl('historyList'); if (!box) return;
+            const q = ((rbEl('historySearch') || {}).value || '').trim().toLowerCase();
             const list = Object.values(rbHistCache).filter(s => s && s.profile).filter(s => !q || String(s.profile.name).toLowerCase().includes(q) || String(s.profile.uid).toLowerCase().includes(q));
             box.innerHTML = list.length ? `<div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>নাম</th><th>বর্তমান অবস্থা</th><th>শ্রেণি-ইতিহাস</th><th>কাজ</th></tr></thead><tbody>${list.map(s => {
                 const enr = Object.values(s.enrollments || {}), cur = s.current || {};
@@ -5008,7 +5215,11 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
         }
 
         /* ---------- wiring ---------- */
-        document.querySelectorAll('.rb-tab').forEach(b => b.addEventListener('click', () => rbShowTab(b.dataset.rbTab)));
+        document.querySelectorAll('.rb-tab').forEach(b => b.addEventListener('click', () => {
+            /* শিক্ষার্থীর ইতিহাস এখন আলাদা পেইজে (student-history.html) */
+            if (b.dataset.rbTab === 'history') { window.location.href = 'student-history.html'; return; }
+            rbShowTab(b.dataset.rbTab);
+        }));
         rbEl('resultClass')?.addEventListener('change', async () => { resetResultEditor(); await buildResultMarkInputs(); await loadResultStudents(); await loadAdminSavedResults(); });
         rbEl('downloadResultPdfBtn')?.addEventListener('click', downloadResultPdf);
         ['resultYear', 'resultExam'].forEach(id => rbEl(id)?.addEventListener('change', () => { resetResultEditor(); loadResultStudents(); loadAdminSavedResults(); }));

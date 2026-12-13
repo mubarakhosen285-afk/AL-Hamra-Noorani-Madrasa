@@ -15,12 +15,13 @@
      "alhamra-runtime-") থেকে সম্পূর্ণ আলাদা, তাই একে অপরের ক্যাশ মোছে না।
    - Scope শুধু এই ফোল্ডার, পাবলিক সাইটের Service Worker-এর সাথে সংঘর্ষ নেই।
    ===================================================================== */
-const VERSION = 'v1.8.1'; // v1.8.1: ফলাফল সেভে মার্ক ফাঁকা + ফলাফল টেবিল sticky হেডার; v1.8.0: মূল JS আলাদা ফাইলে (admin-main.js/admin-firebase.js) — পাতায় কোড ভেসে ওঠা অসম্ভব; v1.7.3: পুরনো ক্যাশ জোর করে মোছা (skipWaiting + navigation no-store) — আগের পাতা ক্যাশে আটকে থাকা ঠিক করা; v1.7.1: অ্যাডমিন পেজে কোড ভেসে ওঠা ঠিক করা (PDF প্রিন্ট script স্ট্রিং); v1.7.0: মোবাইল/কম্পিউটার হাজিরা সিঙ্ক ও লাইভ লক, অফলাইন ভর্তি Pending+অটো সিঙ্ক, সবার ফলাফল A4 মেরিট PDF; v1.6.0: ডিজাইন — পাবলিক প্যানেলের সাথে মিলিয়ে অ্যাডমিন ডিজাইন (design-only); v1.5.0: হাজিরা মোবাইল ডিজাইন, সবাই উপস্থিত চেকবক্স, মুছুন, A4 মাসিক PDF
+const VERSION = 'v1.9.0'; // v1.8.1: ফলাফল সেভে মার্ক ফাঁকা + ফলাফল টেবিল sticky হেডার; v1.8.0: মূল JS আলাদা ফাইলে (admin-main.js/admin-firebase.js) — পাতায় কোড ভেসে ওঠা অসম্ভব; v1.7.3: পুরনো ক্যাশ জোর করে মোছা (skipWaiting + navigation no-store) — আগের পাতা ক্যাশে আটকে থাকা ঠিক করা; v1.7.1: অ্যাডমিন পেজে কোড ভেসে ওঠা ঠিক করা (PDF প্রিন্ট script স্ট্রিং); v1.7.0: মোবাইল/কম্পিউটার হাজিরা সিঙ্ক ও লাইভ লক, অফলাইন ভর্তি Pending+অটো সিঙ্ক, সবার ফলাফল A4 মেরিট PDF; v1.6.0: ডিজাইন — পাবলিক প্যানেলের সাথে মিলিয়ে অ্যাডমিন ডিজাইন (design-only); v1.5.0: হাজিরা মোবাইল ডিজাইন, সবাই উপস্থিত চেকবক্স, মুছুন, A4 মাসিক PDF
 const STATIC_CACHE = 'alhamra-admin-static-' + VERSION;
 const RUNTIME_CACHE = 'alhamra-admin-runtime-' + VERSION;
 
 const STATIC_FILES = [
   'index.html',
+  'student-history.html',
   'admin-main.js',
   'admin-firebase.js',
   'offline.html',
@@ -86,10 +87,12 @@ self.addEventListener('message', function (event) {
 /* Background Sync: নেট ফিরলে খোলা প্যানেলকে জানানো হয়, প্যানেলই Sync করে।
    (Service Worker নিজে Firebase লেখে না — Firebase কোড পেজেই থাকে।) */
 self.addEventListener('sync', function (event) {
-  if (event.tag === 'attendance-sync') {
+  if (event.tag === 'attendance-sync' || event.tag === 'alhamra-sync') {
     event.waitUntil(
       self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-        list.forEach(function (c) { c.postMessage({ type: 'ATTENDANCE_SYNC_NOW' }); });
+        list.forEach(function (c) {
+          c.postMessage({ type: event.tag === 'alhamra-sync' ? 'ALHAMRA_SYNC_NOW' : 'ATTENDANCE_SYNC_NOW' });
+        });
       })
     );
   }

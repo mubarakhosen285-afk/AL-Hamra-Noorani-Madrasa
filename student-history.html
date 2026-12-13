@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>শিক্ষার্থীর ইতিহাস — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="design-upgrade.css">
+<script src="pwa-admin.js" defer></script>
+<style>
+  /* design-upgrade.css-এর মোবাইল body padding-top (172/178px) এই পেইজে লাগবে না — হেডার একদম উপর থেকে শুরু হবে */
+  body{background:#fbf7ee;color:#1f2b24;font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6;margin:0;padding-top:0!important}
+  .hist-head{margin-top:0}
+  #admin-logout-button{display:none!important}
+  .hist-head{background:linear-gradient(135deg,#0f3d2e,#1b6848);color:#fff;padding:14px 16px;border-bottom:3px solid #c9a227;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hist-head img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#fff}
+  .hist-head h1{font-family:'Noto Serif Bengali',serif;font-size:1.15rem;margin:0;line-height:1.3}
+  .hist-head p{margin:2px 0 0;font-size:.8rem;color:#e7e9dc}
+  .hist-back{margin-left:auto;flex:none;background:#c9a227;color:#0f3d2e;border:0;text-decoration:none;font-weight:700;font-size:.88rem;padding:9px 14px;border-radius:999px}
+  .hist-wrap{max-width:980px;margin:0 auto;padding:16px 12px 40px;display:flex;flex-direction:column;gap:16px}
+  body.auth-locked .hist-wrap{display:none!important}
+  body:not(.auth-locked) .locked-note{display:none!important}
+  .locked-note{max-width:520px;margin:44px auto;background:#fff;border:1px solid #e5dfca;border-radius:16px;padding:22px;text-align:center}
+  .hist-card{background:#fff;border:1px solid #e5dfca;border-radius:16px;padding:18px}
+  .hist-card h2{font-family:'Noto Serif Bengali',serif;color:#0f3d2e;margin:0 0 6px;font-size:1.2rem}
+  .hist-sub{color:#5f6b62;font-size:.9rem;margin:0 0 12px}
+  .hist-search{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfd8cf;border-radius:12px;font:inherit;font-size:1rem;margin-bottom:12px}
+  .hist-msg{font-weight:600;margin-top:10px}
+  .hist-table-wrap{overflow-x:auto}
+  .hist-table{border-collapse:collapse;width:100%;font-size:.92rem}
+  .hist-table th,.hist-table td{border:1px solid #e5dfca;padding:9px 10px;text-align:left;vertical-align:top}
+  .hist-table th{background:#f3efe0;color:#0f3d2e}
+  .hist-name{font-weight:700;color:#0f3d2e}
+  .hist-badge{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 9px;background:#e7efe8;color:#14532d;border:1px solid #bcd8c6}
+  .hist-badge.draft{background:#fdf3e3;color:#92580a;border-color:#ecd9ae}
+  [hidden]{display:none!important}
+  .hist-btn{display:inline-block;text-decoration:none;font:inherit;font-weight:600;border:1px solid #cfd8cf;background:#fff;color:#14532d;border-radius:10px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+  .hist-btn.primary{background:#1b6848;color:#fff;border-color:#14532d}
+  .hist-btn.alert{background:#b42318;color:#fff;border-color:#b42318}
+  .hist-btn:disabled{opacity:.55;cursor:not-allowed}
+  .hist-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .hist-hint{color:#5f6b62;font-size:.88rem}
+  .hist-card-item{border:1px solid #e5dfca;border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fffdf7}
+  .hist-card-item h4{margin:0 0 6px;color:#0f3d2e;font-size:1rem}
+  .hist-mini{font-size:.85rem}
+  .hist-audit{padding-left:20px}
+  .hist-error{color:#b42318;font-weight:700}
+  .hist-modal-overlay{position:fixed;inset:0;background:rgba(15,40,28,.55);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:22px 12px;z-index:9999}
+  .hist-modal-overlay.show{display:flex}
+  .hist-modal-box{background:#fff;border-radius:16px;max-width:860px;width:100%;padding:20px;box-sizing:border-box}
+  .hist-modal-box h3{font-family:'Noto Serif Bengali',serif;color:#0f3d2e;margin-top:0}
+  @media (max-width:640px){
+    .hist-table thead{display:none}
+    .hist-table,.hist-table tbody,.hist-table tr,.hist-table td{display:block;width:100%;box-sizing:border-box}
+    .hist-table tr{border:1px solid #e5dfca;border-radius:12px;margin-bottom:10px;padding:6px 4px}
+    .hist-table td{border:0;padding:5px 10px}
+    .hist-table td::before{content:attr(data-label) ": ";font-weight:700;color:#5f6b62}
+    .hist-mini thead{display:none}
+    .hist-mini,.hist-mini tbody,.hist-mini tr,.hist-mini td{display:block;width:100%;box-sizing:border-box}
+    .hist-mini tr{border:1px solid #e5dfca;border-radius:10px;margin-bottom:8px}
+    .hist-mini td{border:0;padding:5px 10px}
+    .hist-mini td::before{content:attr(data-label) ": ";font-weight:700;color:#5f6b62}
+  }
+</style>
+</head>
+<body class="auth-locked">
+
+<header class="hist-head">
+  <img src="madrasa.jpeg" alt="মাদ্রাসার লোগো">
+  <div>
+    <h1>🗂️ শিক্ষার্থীর ইতিহাস</h1>
+    <p>আল হামরা নূরানী মাদ্রাসা, ধানুয়াখালী — শ্রেণি-ইতিহাস</p>
+  </div>
+  <a class="hist-back" href="index.html">← অ্যাডমিন প্যানেলে ফিরুন</a>
+</header>
+
+<div class="locked-note">
+  <h2>লগইন প্রয়োজন</h2>
+  <p>এই পেইজের তথ্য দেখতে অ্যাডমিন হিসেবে লগইন থাকতে হবে।</p>
+  <p><a class="hist-btn primary" href="index.html" style="text-decoration:none;display:inline-block">অ্যাডমিন প্যানেলে যান</a></p>
+  <p class="hist-hint">ইতিহাস দেখতে ইন্টারনেট সংযোগ লাগবে।</p>
+</div>
+
+<main class="hist-wrap">
+
+<div id="listView">
+  <section class="hist-card">
+    <h2>শিক্ষার্থীর শ্রেণি-ইতিহাস</h2>
+    <p class="hist-sub">উন্নীত বা সমাপনী শিক্ষার্থীর পুরোনো শ্রেণির রোল, ফলাফল ও ফি হিসাব এখানে দেখা যাবে। কিছুই মুছে যায় না।</p>
+    <input id="historySearch" class="hist-search" type="search" placeholder="শিক্ষার্থীর নাম দিয়ে খুঁজুন">
+    <div id="historyList"><p class="hist-hint">লোড হচ্ছে...</p></div>
+  </section>
+
+  <section class="hist-card">
+    <h2>তথ্য নিরীক্ষা ও নিরাপদ মাইগ্রেশন</h2>
+    <p class="hist-sub">পুরোনো শিক্ষার্থীদের স্থায়ী ID আছে কিনা এবং কেউ একসঙ্গে দুই শ্রেণিতে আছে কিনা পরীক্ষা করুন। নাম বা রোল মিলিয়ে অনুমান করা হয় না।</p>
+    <button type="button" class="hist-btn" id="historyAuditBtn">নিরীক্ষা চালান</button>
+    <div id="historyAudit" style="margin-top:12px"></div>
+    <div id="historyMsg" class="hist-msg"></div>
+  </section>
+</div>
+
+  <!-- বিবরণ পেইজ (?uid=...) — বিস্তারিত দেখুন ক্লিক করলে এখানে আসে -->
+  <section class="hist-card" id="detailCard" hidden>
+    <p style="margin:0 0 10px"><a class="hist-btn" href="student-history.html">← ইতিহাস তালিকায় ফিরুন</a></p>
+    <h2 id="detailTitle">শিক্ষার্থীর বিবরণ</h2>
+    <div id="detailBody"><p class="hist-hint">লোড হচ্ছে...</p></div>
+    <div style="margin-top:16px;border-top:1px solid #e5dfca;padding-top:14px">
+      <button type="button" class="hist-btn alert" id="detailDeleteBtn" hidden>🗑️ এই শিক্ষার্থীর পুরো ইতিহাস মুছুন</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="hist-modal-overlay" id="histModal"><div class="hist-modal-box" id="histModalBody"></div></div>
+
+<script>
+  /* admin-firebase.js (module) এই Promise-টি resolve করে — admin-main.js-এর মতোই */
+  window.firebaseReady = new Promise(function (resolve) { window.__resolveFirebaseReady = resolve; });
+</script>
+<script type="module" src="admin-firebase.js"></script>
+<script>
+(function () {
+  'use strict';
+  var RB_HIST = 'studentPromotionHistory/v2';
+  var RB_CLASS_LABEL = { c0: 'শিশু শ্রেণি', c1: 'প্রথম শ্রেণি', c2: 'দ্বিতীয় শ্রেণি', c3: 'তৃতীয় শ্রেণি' };
+  var CLASS_CODES = { 'শিশু শ্রেণি': 'c0', 'প্রথম শ্রেণি': 'c1', 'দ্বিতীয় শ্রেণি': 'c2', 'তৃতীয় শ্রেণি': 'c3' };
+
+  function $(id) { return document.getElementById(id); }
+  function bn(n) { return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function taka(n) { return bn(Number(n || 0).toLocaleString('en-US')); }
+  function parseRaw(raw) {
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw === 'object') return raw;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function feeSummary(raw) {
+    var list = parseRaw(raw);
+    if (!Array.isArray(list)) return { count: 0, totalPaid: 0 };
+    return { count: list.length, totalPaid: list.reduce(function (a, x) { return a + (Number(x && x.amount) || 0); }, 0) };
+  }
+  function dateText(ts) {
+    try { return bn(new Date(ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })); }
+    catch (e) { return ''; }
+  }
+  function statusLabel(s) { return s === 'pass' ? 'উত্তীর্ণ' : s === 'fail' ? 'অনুত্তীর্ণ' : 'অনুপস্থিত'; }
+  function autoStatus(rec) {
+    var marks = Array.isArray(rec.marks) ? rec.marks : [];
+    var isAbs = function (m) { return !m || m.absent === true || m.mark === null || m.mark === undefined || m.mark === ''; };
+    if (rec.status === 'অনুপস্থিত' || (marks.length && marks.every(isAbs))) return 'absent';
+    if (rec.average === undefined || rec.average === null) {
+      if (rec.grade) return rec.grade === 'F' ? 'fail' : 'pass';
+      var sum = marks.reduce(function (a, m) { return a + (isAbs(m) ? 0 : Number(m.mark) || 0); }, 0);
+      return (marks.length ? sum / marks.length : 0) >= 33 ? 'pass' : 'fail';
+    }
+    return Number(rec.average) >= 33 ? 'pass' : 'fail';
+  }
+  function finalStatus(rec) {
+    rec = rec || {};
+    return (rec.statusMode === 'pass' || rec.statusMode === 'fail') ? rec.statusMode : autoStatus(rec);
+  }
+  function newId(prefix) {
+    var a = new Uint8Array(10);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return prefix + Date.now().toString(36) + Array.from(a, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+  function msg(text, ok) {
+    var e = $('historyMsg');
+    if (e) { e.textContent = text; e.style.color = ok === false ? '#b42318' : '#14733c'; }
+  }
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise(function (resolve, reject) {
+      setTimeout(function () { reject(new Error('সময় শেষ — ইন্টারনেট সংযোগ পরীক্ষা করুন')); }, ms || 12000);
+    })]);
+  }
+  function db() { return window.firebaseDb || null; }
+  function fns() { return window.firebaseFns || null; }
+  function getPath(path) {
+    var d = db(), f = fns();
+    if (!d || !f) return Promise.reject(new Error('Firebase সংযোগ পাওয়া যায়নি। আবার লগইন করে চেষ্টা করুন।'));
+    return withTimeout(f.get(f.ref(d, path))).then(function (snap) { return snap.exists() ? snap.val() : null; });
+  }
+  function updatePaths(paths) {
+    var d = db(), f = fns();
+    if (!d || !f) return Promise.reject(new Error('Firebase সংযোগ পাওয়া যায়নি।'));
+    return withTimeout(f.update(f.ref(d), paths));
+  }
+
+  var histCache = {};
+
+  function renderList() {
+    var box = $('historyList');
+    if (!box) return;
+    var q = (($('historySearch') || {}).value || '').trim().toLowerCase();
+    var list = Object.values(histCache).filter(function (s) { return s && s.profile; })
+      .filter(function (s) { return !q || String(s.profile.name).toLowerCase().indexOf(q) !== -1 || String(s.profile.uid).toLowerCase().indexOf(q) !== -1; });
+    box.innerHTML = list.length ? '<div class="hist-table-wrap"><table class="hist-table"><thead><tr><th>নাম</th><th>বর্তমান অবস্থা</th><th>শ্রেণি-ইতিহাস</th><th>কাজ</th></tr></thead><tbody>' + list.map(function (s) {
+      var enr = Object.values(s.enrollments || {}), cur = s.current || {};
+      var curTxt = cur.status === 'graduated' ? 'সমাপনী (Graduated)' : cur.classCode ? esc(RB_CLASS_LABEL[cur.classCode]) + ', রোল ' + esc(bn(cur.roll)) : '—';
+      return '<tr><td data-label="নাম" class="hist-name">' + esc(s.profile.name) + '</td><td data-label="অবস্থা">' + curTxt + '</td><td data-label="ইতিহাস">' + bn(enr.length) + ' টি শ্রেণি-রেকর্ড</td><td data-label="কাজ"><span class="hist-actions"><a class="hist-btn primary" href="student-history.html?uid=' + encodeURIComponent(s.profile.uid) + '">বিস্তারিত দেখুন</a><button type="button" class="hist-btn alert" data-del-uid="' + esc(s.profile.uid) + '">মুছুন</button></span></td></tr>';
+    }).join('') + '</tbody></table></div>'
+      : '<p class="hist-hint">এখনো কোনো শিক্ষার্থীর শ্রেণি-ইতিহাস তৈরি হয়নি। প্রথম উন্নীতকরণের পর এখানে দেখা যাবে।</p>';
+    box.querySelectorAll('[data-del-uid]').forEach(function (b) {
+      b.addEventListener('click', function () { deleteHistory(b.getAttribute('data-del-uid')); });
+    });
+  }
+
+  function infoModal(title, html) {
+    var ov = $('histModal'), box = $('histModalBody');
+    box.innerHTML = '<h3>' + esc(title) + '</h3><div>' + html + '</div>' +
+      '<div style="margin-top:14px;text-align:right"><button type="button" class="hist-btn primary" id="histModalOk">বন্ধ করুন</button></div>';
+    ov.classList.add('show');
+    function close() { ov.classList.remove('show'); box.innerHTML = ''; }
+    $('histModalOk').onclick = close;
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+  }
+
+  /* বিবরণ HTML তৈরি (আলাদা পেইজে দেখানো হয়) */
+  function buildDetailHtml(s, drafts, pubs) {
+    drafts = drafts || {}; pubs = pubs || {};
+    var uid = s.profile.uid;
+    var results = Object.values(Object.assign({}, drafts, pubs)).filter(function (x) { return x && x.studentUid === uid; });
+    var enr = Object.values(s.enrollments || {}).sort(function (a, b) { return (a.leftAt || a.startedAt || 0) - (b.leftAt || b.startedAt || 0); });
+    var statusTxt = { current: 'বর্তমান', promoted: 'উন্নীত হয়েছে', graduated: 'সমাপনী', reverted: 'Undo হয়েছে' };
+    var html = enr.map(function (e) {
+      var snap = parseRaw(e.studentSnapshotRaw) || {}, fees = parseRaw(e.feeSnapshotRaw);
+      var rs = results.concat(Object.values(drafts).concat(Object.values(pubs)).filter(function (x) {
+        return x && !x.studentUid && x.classCode === e.classCode && String(x.roll) === String(e.roll) && x.studentName === e.studentName;
+      })).filter(function (x, i, arr) {
+        return x.classCode === e.classCode && String(x.roll) === String(e.roll) &&
+          arr.findIndex(function (y) { return y.exam === x.exam && y.year === x.year && y.classCode === x.classCode && String(y.roll) === String(x.roll); }) === i;
+      });
+      return '<div class="hist-card-item"><h4>' + esc(e.className) + ' — রোল ' + esc(bn(e.roll)) +
+        ' <span class="hist-badge' + (e.status === 'current' ? '' : ' draft') + '">' + esc(statusTxt[e.status] || e.status) + '</span></h4>' +
+        '<p>ভর্তির তারিখ: ' + esc(bn(snap.admissionDate || e.admissionDate || '—')) + ' • মাসিক ফি: ' + taka(snap.monthlyFee) + ' টাকা' +
+        (e.leftAt ? ' • ছেড়েছে: ' + esc(dateText(e.leftAt)) : '') + (e.toRoll ? ' • পরের শ্রেণিতে রোল: ' + esc(bn(e.toRoll)) : '') + '</p>' +
+        (e.annualResult ? '<p>বার্ষিক ফলাফল (' + bn(e.annualResult.year) + '): ' + bn(e.annualResult.total) + '/' + bn(e.annualResult.fullMarks) + ', গ্রেড ' + esc(e.annualResult.grade) + ', স্ট্যাটাস ' + esc(statusLabel(finalStatus(e.annualResult))) + '</p>' : '') +
+        (rs.length ? '<p>সংরক্ষিত পরীক্ষার ফলাফল: ' + rs.map(function (x) { return esc(x.exam) + ' ' + bn(x.year) + ' (' + bn(x.total) + '/' + bn(x.fullMarks) + ')'; }).join('، ') + '</p>' : '') +
+        (Array.isArray(fees) ? '<p>ফি হিসাব: ' + bn(fees.length) + ' টি এন্ট্রি, মোট পরিশোধ ' + taka(e.feeSummary && e.feeSummary.totalPaid) + ' টাকা</p>' +
+          (fees.length ? '<div class="hist-table-wrap"><table class="hist-table hist-mini"><thead><tr><th>মাস</th><th>বছর</th><th>টাকা</th><th>তারিখ</th></tr></thead><tbody>' +
+            fees.map(function (f) { return '<tr><td data-label="মাস">' + esc(f.month) + '</td><td data-label="বছর">' + esc(bn(f.year)) + '</td><td data-label="টাকা">' + taka(f.amount) + '</td><td data-label="তারিখ">' + esc(bn(f.date)) + '</td></tr>'; }).join('') +
+            '</tbody></table></div>' : '') : '<p>ফি রেকর্ড নেই।</p>') + '</div>';
+    }).join('');
+    return html || '<p>কোনো রেকর্ড নেই।</p>';
+  }
+
+  /* বিবরণ পেইজ লোড (?uid=...) */
+  function loadDetail(uid) {
+    var body = $('detailBody'), title = $('detailTitle'), delBtn = $('detailDeleteBtn');
+    if (!body) return;
+    if (navigator.onLine === false) {
+      body.innerHTML = '<p class="hist-error">📶 ইন্টারনেট নেই — বিবরণ দেখতে নেট লাগবে।</p>';
+      return;
+    }
+    getPath(RB_HIST + '/students/' + uid).then(function (s) {
+      if (!s || !s.profile) {
+        if (title) title.textContent = 'পাওয়া যায়নি';
+        body.innerHTML = '<p class="hist-error">এই শিক্ষার্থীর ইতিহাস পাওয়া যায়নি (হয়তো মুছে ফেলা হয়েছে)।</p>';
+        return null;
+      }
+      histCache[uid] = s;
+      if (title) title.textContent = s.profile.name + ' — শ্রেণি ইতিহাস';
+      document.title = s.profile.name + ' — শিক্ষার্থীর ইতিহাস';
+      return Promise.all([getPath('examResultDrafts'), getPath('publicResults')]).then(function (r) {
+        body.innerHTML = buildDetailHtml(s, r[0] || {}, r[1] || {});
+        if (delBtn) {
+          delBtn.hidden = false;
+          delBtn.onclick = function () {
+            deleteHistory(uid, function () { window.location.href = 'student-history.html'; });
+          };
+        }
+      });
+    }).catch(function (e) {
+      body.innerHTML = '<p class="hist-error">বিবরণ লোড হয়নি: ' + esc(e.message) + '</p>';
+    });
+  }
+
+  /* ইতিহাস মোছা (কনফার্মসহ) — Firebase থেকে ওই শিক্ষার্থীর পুরো ইতিহাস রেকর্ড মোছে */
+  function deleteHistory(uid, afterDelete) {
+    var s = histCache[uid];
+    var name = (s && s.profile && s.profile.name) || 'এই শিক্ষার্থী';
+    confirmBox('ইতিহাস মুছুন',
+      '<b>' + esc(name) + '</b>-এর সব শ্রেণি-ইতিহাস (সব শ্রেণির রেকর্ড, রোল, ফলাফল ও ফি হিসাব) স্থায়ীভাবে মুছে ফেলা হবে। এটি আর ফিরে আনা যাবে না।',
+      'হ্যাঁ, মুছুন', true).then(function (ok) {
+        if (!ok) return null;
+        var paths = {};
+        paths[RB_HIST + '/students/' + uid] = null;
+        return updatePaths(paths).then(function () {
+          delete histCache[uid];
+          if (afterDelete) { afterDelete(); return; }
+          renderList();
+          msg(name + '-এর ইতিহাস মুছে ফেলা হয়েছে।');
+        });
+      }).catch(function (e) { msg('মুছতে ব্যর্থ: ' + e.message, false); });
+  }
+
+  function loadList() {
+    var box = $('historyList');
+    if (!box) return Promise.resolve();
+    if (navigator.onLine === false) {
+      box.innerHTML = '<p class="hist-error">📶 ইন্টারনেট নেই — ইতিহাস দেখতে নেট লাগবে। নেট চালু করে পেইজটি আবার খুলুন।</p>';
+      return Promise.resolve();
+    }
+    box.innerHTML = '<p class="hist-hint">লোড হচ্ছে...</p>';
+    return getPath(RB_HIST + '/students').then(function (data) {
+      histCache = data || {};
+      renderList();
+    }).catch(function (e) {
+      box.innerHTML = '<p class="hist-error">লোড হয়নি: ' + esc(e.message) + '</p>';
+    });
+  }
+
+  /* ---------- নিরীক্ষা ও নিরাপদ মাইগ্রেশন (মূল পেইজের একই নিয়ম) ---------- */
+  function listCurrentStudents() {
+    return getPath('madrasaData').then(function (all) {
+      all = all || {};
+      var out = [];
+      Object.keys(all).forEach(function (key) {
+        if (key.indexOf('student:') !== 0) return;
+        var s = parseRaw(all[key]);
+        if (s && s.name) out.push({ key: key, code: key.split(':')[1], student: s });
+      });
+      return out;
+    });
+  }
+  function findDuplicateCurrent(all) {
+    var by = {};
+    all.forEach(function (x) { if (x.student.studentUid) (by[x.student.studentUid] = by[x.student.studentUid] || []).push(x); });
+    return Object.entries(by).filter(function (e) { return e[1].length > 1; });
+  }
+  function readStudent(code, roll) {
+    return getPath('madrasaData/student:' + code + ':' + roll);
+  }
+  function findLegacyPairs() {
+    return getPath('studentPromotionHistory').then(function (hist) {
+      hist = hist || {};
+      var pairs = [], chain = Promise.resolve();
+      Object.keys(hist).forEach(function (year) {
+        if (!/^\d{4}$/.test(year)) return;
+        Object.entries(hist[year] || {}).forEach(function (pair) {
+          var hk = pair[0], h = pair[1];
+          if (!h || !h.roll || !h.fromClass || !h.toClass) return;
+          var fromCode = CLASS_CODES[h.fromClass], toCode = CLASS_CODES[h.toClass];
+          if (!fromCode || !toCode) return;
+          chain = chain.then(function () {
+            return Promise.all([readStudent(fromCode, h.roll), readStudent(toCode, h.roll)]).then(function (r) {
+              var oldS = parseRaw(r[0]), newS = parseRaw(r[1]);
+              if (!oldS || !newS) return;
+              if (newS.previousClass !== h.fromClass || String(newS.promotedFromYear) !== String(year)) return;
+              if (String(oldS.name).trim() !== String(newS.name).trim()) return;
+              pairs.push({ year: year, historyKey: hk, fromCode: fromCode, toCode: toCode, roll: String(h.roll), name: oldS.name });
+            });
+          });
+        });
+      });
+      return chain.then(function () { return pairs; });
+    });
+  }
+  function archiveLegacyOld(pair) {
+    var fromCode = pair.fromCode, toCode = pair.toCode, roll = pair.roll, year = pair.year;
+    return Promise.all([readStudent(fromCode, roll), readStudent(toCode, roll)]).then(function (r) {
+      var oldS = parseRaw(r[0]), newS = parseRaw(r[1]);
+      if (!oldS || !newS) throw new Error('জোড়াটি আর পাওয়া যায়নি।');
+      if (newS.previousClass !== RB_CLASS_LABEL[fromCode] || String(oldS.name).trim() !== String(newS.name).trim())
+        throw new Error('পুরোনো ও নতুন রেকর্ড মিলছে না — হাতে যাচাই করুন।');
+      var uid = oldS.studentUid || newS.studentUid || newId('stu_');
+      var oldEnrId = oldS.enrollmentId || newId('enr_'), newEnrId = newS.enrollmentId || newId('enr_');
+      var feeSrcKey = 'fee:' + fromCode + ':' + roll;
+      return getPath('madrasaData/' + feeSrcKey).then(function (feeRaw) {
+        var now = Date.now(), paths = {};
+        return getPath(RB_HIST + '/students/' + uid + '/profile').then(function (profile) {
+          paths[RB_HIST + '/students/' + uid + '/profile'] = { uid: uid, name: oldS.name, createdAt: (profile && profile.createdAt) || now, updatedAt: now };
+          paths[RB_HIST + '/students/' + uid + '/enrollments/' + oldEnrId] = {
+            enrollmentId: oldEnrId, classCode: fromCode, className: RB_CLASS_LABEL[fromCode], roll: String(roll), studentName: oldS.name,
+            admissionDate: oldS.admissionDate || '', studentSnapshotRaw: JSON.stringify(Object.assign({}, oldS, { studentUid: uid, enrollmentId: oldEnrId })),
+            feeKey: feeSrcKey, feeSnapshotRaw: (feeRaw === null || feeRaw === undefined) ? null : (typeof feeRaw === 'string' ? feeRaw : JSON.stringify(feeRaw)),
+            feeSummary: feeSummary(feeRaw), status: 'promoted', leftAt: now, year: Number(year),
+            toClassCode: toCode, toRoll: String(roll), nextEnrollmentId: newEnrId, legacyMigration: true
+          };
+          paths[RB_HIST + '/students/' + uid + '/enrollments/' + newEnrId] = { enrollmentId: newEnrId, classCode: toCode, className: RB_CLASS_LABEL[toCode], roll: String(roll), studentName: newS.name, status: 'current', startedAt: newS.promotedAt || now, fromEnrollmentId: oldEnrId, legacyMigration: true };
+          paths[RB_HIST + '/students/' + uid + '/current'] = { status: 'current', classCode: toCode, roll: String(roll), enrollmentId: newEnrId, updatedAt: now };
+          paths[RB_HIST + '/legacyCleanups/' + uid] = { uid: uid, name: oldS.name, year: Number(year), fromCode: fromCode, toCode: toCode, roll: String(roll), at: now };
+          paths['madrasaData/student:' + toCode + ':' + roll] = JSON.stringify(Object.assign({}, newS, { studentUid: uid, enrollmentId: newEnrId, status: 'current' }));
+          paths['madrasaData/student:' + fromCode + ':' + roll] = null;
+          if (feeRaw !== null && feeRaw !== undefined) paths['madrasaData/' + feeSrcKey] = null;
+          return updatePaths(paths).then(function () { return uid; });
+        });
+      });
+    });
+  }
+  function assignMissingUids(all) {
+    var paths = {}, n = 0;
+    all.forEach(function (x) {
+      if (x.student.studentUid) return;
+      var s = Object.assign({}, x.student, { studentUid: newId('stu_'), enrollmentId: x.student.enrollmentId || newId('enr_'), status: x.student.status || 'current' });
+      paths['madrasaData/' + x.key] = JSON.stringify(s);
+      n++;
+    });
+    if (!n) return Promise.resolve(0);
+    return updatePaths(paths).then(function () { return n; });
+  }
+  function confirmBox(title, html, okText, danger) {
+    return new Promise(function (resolve) {
+      var ov = $('histModal'), box = $('histModalBody');
+      box.innerHTML = '<h3>' + esc(title) + '</h3><div>' + html + '</div>' +
+        '<div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">' +
+        '<button type="button" class="hist-btn" id="histModalNo">বাতিল</button>' +
+        '<button type="button" class="hist-btn ' + (danger ? 'alert' : 'primary') + '" id="histModalYes">' + esc(okText || 'নিশ্চিত করুন') + '</button></div>';
+      ov.classList.add('show');
+      function done(v) { ov.classList.remove('show'); box.innerHTML = ''; resolve(v); }
+      $('histModalNo').onclick = function () { done(false); };
+      $('histModalYes').onclick = function () { done(true); };
+      ov.onclick = function (e) { if (e.target === ov) done(false); };
+    });
+  }
+  function runAudit() {
+    var box = $('historyAudit');
+    box.innerHTML = '<p class="hist-hint">পরীক্ষা চলছে...</p>';
+    if (navigator.onLine === false) {
+      box.innerHTML = '<p class="hist-error">📶 ইন্টারনেট নেই — নিরীক্ষার জন্য নেট লাগবে।</p>';
+      return;
+    }
+    Promise.all([listCurrentStudents(), findLegacyPairs()]).then(function (r) {
+      var all = r[0], pairs = r[1];
+      var noUid = all.filter(function (x) { return !x.student.studentUid; });
+      var dups = findDuplicateCurrent(all);
+      box.innerHTML = '<ul class="hist-audit">' +
+        '<li>মোট বর্তমান শিক্ষার্থী: <b>' + bn(all.length) + '</b></li>' +
+        '<li>স্থায়ী ID নেই: <b class="' + (noUid.length ? 'hist-error' : '') + '">' + bn(noUid.length) + '</b> ' + (noUid.length ? '<button type="button" class="hist-btn primary" id="histAssignUidBtn">ID যুক্ত করুন (নিরাপদ)</button>' : '✅') + '</li>' +
+        '<li>একসঙ্গে একাধিক শ্রেণিতে Current (একই ID): <b class="' + (dups.length ? 'hist-error' : '') + '">' + bn(dups.length) + '</b> ' + (dups.length ? '— ' + dups.map(function (d) { return esc(d[1][0].student.name); }).join('، ') : '✅') + '</li>' +
+        '<li>পুরোনো "পরের শ্রেণিতে যুক্ত" পদ্ধতিতে তৈরি জোড়া: <b class="' + (pairs.length ? 'hist-error' : '') + '">' + bn(pairs.length) + '</b></li></ul>' +
+        (pairs.length ? '<p class="hist-hint">নিচের শিক্ষার্থীরা ভুলবশত দুই শ্রেণিতেই আছে (আপনার পুরোনো উন্নীতকরণের রেকর্ড থেকে নিশ্চিত)। "পুরোনো শ্রেণি আর্কাইভ করুন" চাপলে পুরোনো শ্রেণির রেকর্ড ও ফি ইতিহাসে সংরক্ষিত হয়ে শুধু নতুন শ্রেণিতে Current থাকবে।</p>' +
+          '<div class="hist-table-wrap"><table class="hist-table"><thead><tr><th>নাম</th><th>পুরোনো শ্রেণি</th><th>নতুন শ্রেণি</th><th>রোল</th><th>কাজ</th></tr></thead><tbody>' +
+          pairs.map(function (p, i) { return '<tr><td data-label="নাম" class="hist-name">' + esc(p.name) + '</td><td data-label="পুরোনো">' + esc(RB_CLASS_LABEL[p.fromCode]) + '</td><td data-label="নতুন">' + esc(RB_CLASS_LABEL[p.toCode]) + '</td><td data-label="রোল">' + esc(bn(p.roll)) + '</td><td data-label="কাজ"><button type="button" class="hist-btn alert" data-legacy="' + i + '">পুরোনো শ্রেণি আর্কাইভ করুন</button></td></tr>'; }).join('') +
+          '</tbody></table></div>' : '');
+      var ab = $('histAssignUidBtn');
+      if (ab) ab.addEventListener('click', function () {
+        confirmBox('স্থায়ী ID যুক্ত করবেন?', bn(noUid.length) + ' জন শিক্ষার্থীর রেকর্ডে শুধু নতুন ফিল্ড (<code>studentUid</code>) যোগ হবে। বাকি কোনো তথ্য বদলাবে না।', 'হ্যাঁ, যুক্ত করুন', false).then(function (ok) {
+          if (!ok) return;
+          ab.disabled = true;
+          return assignMissingUids(all).then(function (n) {
+            msg(bn(n) + ' জনের ID যুক্ত হয়েছে।');
+            return runAudit();
+          }).catch(function (e) { msg(e.message, false); });
+        });
+      });
+      box.querySelectorAll('[data-legacy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var p = pairs[Number(b.getAttribute('data-legacy'))];
+          confirmBox('পুরোনো শ্রেণি আর্কাইভ?', '<b>' + esc(p.name) + '</b>: ' + esc(RB_CLASS_LABEL[p.fromCode]) + '-এর রোল ' + esc(bn(p.roll)) + ' রেকর্ড ও ফি ইতিহাসে সংরক্ষিত হবে এবং ওই শ্রেণির বর্তমান তালিকা থেকে সরবে। ' + esc(RB_CLASS_LABEL[p.toCode]) + '-এর রেকর্ড অপরিবর্তিত থাকবে।', 'হ্যাঁ, আর্কাইভ করুন', true).then(function (ok) {
+            if (!ok) return;
+            b.disabled = true;
+            return archiveLegacyOld(p).then(function () {
+              msg(p.name + ': আর্কাইভ সম্পন্ন।');
+              loadList();
+              return runAudit();
+            }).catch(function (e) { msg(e.message, false); });
+          });
+        });
+      });
+    }).catch(function (e) {
+      box.innerHTML = '<p class="hist-error">পরীক্ষা ব্যর্থ: ' + esc(e.message) + '</p>';
+    });
+  }
+
+  if ($('historySearch')) $('historySearch').addEventListener('input', renderList);
+  if ($('historyAuditBtn')) $('historyAuditBtn').addEventListener('click', runAudit);
+
+
+  /* ?uid= থাকলে বিবরণ পেইজ, না থাকলে তালিকা পেইজ */
+  var detailUid = null;
+  try { detailUid = new URLSearchParams(window.location.search).get('uid'); } catch (e) {}
+  if (detailUid) {
+    var lv = $('listView'), dc = $('detailCard');
+    if (lv) lv.hidden = true;
+    if (dc) dc.hidden = false;
+  }
+  window.addEventListener('online', function () {
+    if (detailUid) loadDetail(detailUid); else loadList();
+  });
+
+  /* Firebase module (admin-firebase.js) ready হলে ডেটা লোড — লগইন না থাকলে
+     body.auth-locked থাকবে, তালিকা/বিবরণ দেখাবে না। */
+  if (window.firebaseReady && window.firebaseReady.then) {
+    window.firebaseReady.then(function (d) {
+      if (!d) return;
+      if (detailUid) loadDetail(detailUid); else loadList();
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
