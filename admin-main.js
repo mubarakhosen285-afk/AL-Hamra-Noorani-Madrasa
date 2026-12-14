@@ -196,6 +196,16 @@
             }
             return firebaseDbQuickPromise.then(v => v || window.firebaseDb || null);
         }
+        function mirrorToLocal(key, value) {
+            /* Firebase থেকে লোড হওয়া শিক্ষার্থী/বেতন তথ্য এই ডিভাইসেও রাখা —
+               যাতে পরে নেট না থাকলেও বেতন খাতার লিস্ট আসে। */
+            if (!hasRealStorage) return;
+            if (!(String(key).indexOf('student:') === 0 || String(key).indexOf('fee:') === 0 || String(key).indexOf('settle:') === 0)) return;
+            try {
+                const r = window.storage.set(key, value, SHARED);
+                if (r && typeof r.catch === 'function') r.catch(function(){});
+            } catch (e) {}
+        }
         async function flushPendingSms() {
             const list = pendingSmsLoad();
             if (!list.length) return;
@@ -325,6 +335,7 @@
 
                     Object.keys(firebaseDataCache).forEach(key => {
                         memStore[key] = firebaseDataCache[key];
+                        mirrorToLocal(key, firebaseDataCache[key]);
                     });
 
                     return firebaseDataCache;
@@ -357,13 +368,15 @@
                 } catch (e) {}
             }
 
-            const db = await waitForFirebase();
+            /* অফলাইনে Firebase-এর জন্য অপেক্ষা নয় — লোকাল ডেটাই যথেষ্ট */
+            const db = navigator.onLine === false ? null : await quickDb();
 
             if (db && window.firebaseFns) {
                 try {
                     const data = await loadFirebaseDataCache(db);
                     if (Object.prototype.hasOwnProperty.call(data, key)) {
                         memStore[key] = data[key];
+                        mirrorToLocal(key, data[key]);
                         return data[key];
                     }
                 } catch (e) {
@@ -480,7 +493,8 @@
                 }
             });
 
-            const db = await waitForFirebase();
+            /* অফলাইনে Firebase-এর জন্য অপেক্ষা নয় — লোকাল কী দিয়েই লিস্ট হবে */
+            const db = navigator.onLine === false ? null : await quickDb();
 
             if (db && window.firebaseFns) {
                 try {
@@ -4850,7 +4864,128 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 <tr><td>মেধাস্থান</td><td class="rb-ms-num">${resultEsc(resultBn(d.position || ''))}</td></tr>
                 <tr><td>ফলাফল</td><td class="rb-ms-num">${rbBadge(fin)}</td></tr></tfoot></table>`);
         }
+
+        /* ---------- তালিকায় মার্কে ক্লিক করে সরাসরি এডিট ----------
+           মার্ক সেলে ক্লিক (অথবা সম্পাদনা) করলে ওই সারির সব বিষয়ের নম্বর
+           ইনপুট হয়ে যায় আর সম্পাদনা বাটন "সংরক্ষণ" হয়ে যায়।
+           সংরক্ষণ করলে মোট/গ্রেড/মেধাস্থান নতুন করে হিসাব হয়ে তালিকা রিফ্রেশ হয়। */
+        let rbInlineEditId = null;
+        let rbInlineOriginal = null;
+        function rbFindSavedRow(id){
+            const box = rbEl('adminSavedResults'); if (!box) return null;
+            return [...box.querySelectorAll('tr[data-row-id]')].find(tr => tr.dataset.rowId === id) || null;
+        }
+        function rbBnToNum(v){
+            const en = String(v ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim();
+            return en === '' ? null : Number(en);
+        }
+        function rbStartInlineEdit(id, focusSubject){
+            if (rbInlineEditId && rbInlineEditId !== id) rbCancelInlineEdit();
+            const d = rbMarksheetData[id]; if (!d || !d.record) return;
+            const rec = d.record, row = rbFindSavedRow(id); if (!row) return;
+            if (rbInlineEditId === id) {
+                const inp = [...row.querySelectorAll('.rb-mark-input')].find(x => !focusSubject || x.dataset.subject === focusSubject) || row.querySelector('.rb-mark-input');
+                if (inp) { inp.focus(); inp.select(); }
+                return;
+            }
+            rbInlineEditId = id;
+            rbInlineOriginal = JSON.parse(JSON.stringify(rec));
+            row.classList.add('rb-editing');
+            row.querySelectorAll('td.rb-subj-td[data-editable-mark]').forEach(td => {
+                const sub = td.dataset.subject;
+                const m = (rec.marks || []).find(k => k.subject === sub);
+                td.dataset.originalHtml = td.innerHTML;
+                const val = (!m || m.absent || m.mark === null || m.mark === undefined) ? '' : String(m.mark);
+                const inp = document.createElement('input');
+                inp.type = 'text'; inp.inputMode = 'decimal'; inp.className = 'rb-mark-input';
+                inp.dataset.subject = sub; inp.value = val;
+                inp.placeholder = (m && m.absent) ? 'অনুপস্থিত' : '';
+                inp.setAttribute('aria-label', sub + ' নম্বর');
+                inp.addEventListener('keydown', ev => {
+                    if (ev.key === 'Enter') { ev.preventDefault(); rbSaveInlineEdit(id); }
+                    else if (ev.key === 'Escape') { ev.preventDefault(); rbCancelInlineEdit(); }
+                });
+                inp.addEventListener('click', ev => ev.stopPropagation());
+                td.innerHTML = '';
+                td.appendChild(inp);
+            });
+            const editBtn = row.querySelector('[data-edit-result]');
+            if (editBtn) {
+                editBtn.textContent = 'সংরক্ষণ';
+                editBtn.classList.add('rb-save-btn');
+                if (!row.querySelector('[data-cancel-result]')) {
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.type = 'button';
+                    cancelBtn.className = 'btn btn-sm btn-ghost';
+                    cancelBtn.textContent = 'বাতিল';
+                    cancelBtn.dataset.cancelResult = id;
+                    cancelBtn.addEventListener('click', () => rbCancelInlineEdit());
+                    editBtn.after(cancelBtn);
+                }
+            }
+            const target = [...row.querySelectorAll('.rb-mark-input')].find(x => x.dataset.subject === focusSubject) || row.querySelector('.rb-mark-input');
+            if (target) { target.focus(); target.select(); }
+        }
+        function rbCancelInlineEdit(){
+            if (!rbInlineEditId) return;
+            const row = rbFindSavedRow(rbInlineEditId);
+            if (row) {
+                row.classList.remove('rb-editing');
+                row.querySelectorAll('td.rb-subj-td[data-editable-mark]').forEach(td => {
+                    if (td.dataset.originalHtml !== undefined) td.innerHTML = td.dataset.originalHtml;
+                });
+                const editBtn = row.querySelector('[data-edit-result]');
+                if (editBtn) { editBtn.textContent = 'সম্পাদনা'; editBtn.classList.remove('rb-save-btn'); }
+                const cancelBtn = row.querySelector('[data-cancel-result]');
+                if (cancelBtn) cancelBtn.remove();
+            }
+            rbInlineEditId = null; rbInlineOriginal = null;
+        }
+        async function rbSaveInlineEdit(id){
+            const rec0 = rbInlineOriginal, row = rbFindSavedRow(id);
+            if (!rec0 || !row || rbInlineEditId !== id) return;
+            const inputBySubject = {};
+            row.querySelectorAll('.rb-mark-input').forEach(inp => { inputBySubject[inp.dataset.subject] = inp.value; });
+            const marks = (rec0.marks || []).map(m0 => {
+                const raw = inputBySubject[m0.subject];
+                if (raw === undefined) return {...m0};
+                const num = rbBnToNum(raw);
+                if (num === null) return {subject: m0.subject, mark: null, absent: true};
+                return {subject: m0.subject, mark: num, absent: false};
+            });
+            if (!marks.length || marks.some(x => !x.absent && (!Number.isFinite(x.mark) || x.mark < 0 || x.mark > 100))) {
+                rbMsg('প্রতিটি বিষয়ের নম্বর ০ থেকে ১০০-এর মধ্যে দিন অথবা ঘর খালি রাখুন (অনুপস্থিত)।', false, 'publishResultMsg');
+                return;
+            }
+            const editBtn = row.querySelector('[data-edit-result]');
+            if (editBtn) { editBtn.disabled = true; editBtn.textContent = 'সংরক্ষণ হচ্ছে...'; }
+            try {
+                const total = marks.reduce((a, b) => a + (b.absent ? 0 : b.mark), 0),
+                    full = marks.length * 100, average = total / marks.length,
+                    allAbsent = marks.every(x => x.absent);
+                const rec = {...rec0, marks, total, fullMarks: full, average: Number(average.toFixed(2)),
+                    grade: allAbsent ? 'অনুপস্থিত' : resultGrade(average), status: allAbsent ? 'অনুপস্থিত' : 'উপস্থিত',
+                    updatedAt: Date.now()};
+                rec.autoStatus = rbAutoStatus(rec);
+                rec.finalStatus = rbFinalStatus(rec);
+                const pub = await resultGet('publicResults/' + id);
+                await resultSet('examResultDrafts/' + id, rec);
+                if (pub) {
+                    const group = `${rec.year}_${encodeURIComponent(rec.exam)}_${rec.classCode}`;
+                    await rbRepublishGroup(group);
+                }
+                rbInlineEditId = null; rbInlineOriginal = null;
+                rbMsg(`রোল ${rec.roll}-এর নম্বর আপডেট হয়েছে।`, true, 'publishResultMsg');
+                await loadAdminSavedResults();
+            } catch (e) {
+                console.error(e);
+                rbMsg('সংরক্ষণ হয়নি: ' + e.message, false, 'publishResultMsg');
+                const b2 = rbFindSavedRow(id)?.querySelector('[data-edit-result]');
+                if (b2) { b2.disabled = false; b2.textContent = 'সংরক্ষণ'; }
+            }
+        }
         async function loadAdminSavedResults(){
+            if (typeof rbSyncClassBar === 'function') rbSyncClassBar();
             const box = rbEl('adminSavedResults'); if (!box) return;
             const group = resultGroupKey();
             if (!group) { box.textContent = 'বছর, শ্রেণি ও পরীক্ষা নির্বাচন করুন।'; return; }
@@ -4866,8 +5001,8 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 students.forEach(x => { rbMarksheetData[x.id] = {record: x.record, position: pos.get(String(x.record.roll))}; });
                 box.innerHTML = students.length ? `<div class="rb-table-wrap rb-sticky-wrap"><table class="rb-table rb-marks-table"><thead><tr><th class="rb-c-roll">রোল</th><th class="rb-c-name">নাম</th>${subjects.map(sub => `<th class="rb-subj rb-subj-th">${resultEsc(sub)}</th>`).join('')}<th>মোট</th><th>গ্রেড</th><th>মেধাস্থান</th><th>ফলাফল</th><th>স্ট্যাটাস নিয়ন্ত্রণ</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${students.map(x => {
                     const r = x.record, fin = rbFinalStatus(r), manual = r.statusMode === 'pass' || r.statusMode === 'fail';
-                    return `<tr><td data-label="রোল" class="rb-c-roll">${resultEsc(resultBn(r.roll))}</td><td data-label="নাম" class="rb-name rb-c-name">${resultEsc(r.studentName)}</td>
-                        ${subjects.map(sub => { const m = (r.marks || []).find(k => k.subject === sub); return `<td class="rb-subj rb-subj-td" data-label="${resultEsc(sub)}">${!m ? '—' : m.absent ? '<span class="rb-subj-abs">অনুপস্থিত</span>' : resultEsc(resultBn(m.mark))}</td>`; }).join('')}
+                    return `<tr data-row-id="${resultEsc(x.id)}"><td data-label="রোল" class="rb-c-roll">${resultEsc(resultBn(r.roll))}</td><td data-label="নাম" class="rb-name rb-c-name">${resultEsc(r.studentName)}</td>
+                        ${subjects.map(sub => { const m = (r.marks || []).find(k => k.subject === sub); return `<td class="rb-subj rb-subj-td" data-label="${resultEsc(sub)}" data-editable-mark="${resultEsc(x.id)}" data-subject="${resultEsc(sub)}" title="নম্বর বদলাতে ক্লিক করুন">${!m ? '—' : m.absent ? '<span class="rb-subj-abs">অনুপস্থিত</span>' : resultEsc(resultBn(m.mark))}</td>`; }).join('')}
                         <td class="rb-ms-cell" data-label="মার্কশিট"><button type="button" class="btn btn-sm btn-ghost rb-ms-btn" data-marksheet="${resultEsc(x.id)}">📄 মার্কশিট দেখুন</button></td>
                         <td data-label="মোট">${r.status === 'অনুপস্থিত' ? '—' : `${resultBn(r.total)}/${resultBn(r.fullMarks)}`}</td><td data-label="গ্রেড">${resultEsc(r.grade)}</td>
                         <td data-label="মেধাস্থান">${resultBn(pos.get(String(r.roll)))}</td>
@@ -4877,7 +5012,18 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                         <td data-label="কাজ" class="rb-actions"><button type="button" class="btn btn-sm btn-ghost" data-edit-result="${resultEsc(x.id)}">সম্পাদনা</button> <button type="button" class="btn btn-sm btn-alert" data-remove-result="${resultEsc(x.id)}">মুছুন</button></td></tr>`;
                 }).join('')}</tbody></table></div><p class="rb-count">সংরক্ষিত: ${resultBn(students.length)} জন</p>` : 'এখনো কোনো ফলাফল তৈরি হয়নি।';
                 box.querySelectorAll('[data-marksheet]').forEach(b => b.addEventListener('click', () => rbShowMarksheet(b.dataset.marksheet)));
-                box.querySelectorAll('[data-edit-result]').forEach(b => b.addEventListener('click', () => editExamResult(b.dataset.editResult)));
+                box.querySelectorAll('[data-edit-result]').forEach(b => b.addEventListener('click', () => {
+                    const id = b.dataset.editResult;
+                    if (rbInlineEditId === id) { rbSaveInlineEdit(id); return; }
+                    if (rbInlineEditId) rbCancelInlineEdit();
+                    rbStartInlineEdit(id);
+                }));
+                box.querySelectorAll('[data-editable-mark]').forEach(td => td.addEventListener('click', e => {
+                    if (e.target && e.target.classList && e.target.classList.contains('rb-mark-input')) return;
+                    const id = td.dataset.editableMark;
+                    if (rbInlineEditId) rbCancelInlineEdit();
+                    rbStartInlineEdit(id, td.dataset.subject);
+                }));
                 box.querySelectorAll('[data-remove-result]').forEach(b => b.addEventListener('click', () => deleteExamResult(b.dataset.removeResult)));
                 box.querySelectorAll('[data-status-id]').forEach(s => s.addEventListener('change', async () => {
                     s.disabled = true;
@@ -5221,6 +5367,19 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             rbShowTab(b.dataset.rbTab);
         }));
         rbEl('resultClass')?.addEventListener('change', async () => { resetResultEditor(); await buildResultMarkInputs(); await loadResultStudents(); await loadAdminSavedResults(); });
+        /* তালিকা পেইজের ছোট ক্লাস বাটন — ক্লিক করলেই ওই ক্লাসের ফলাফল ওপেন */
+        function rbSyncClassBar(){
+            const cur = rbEl('resultClass')?.value || '';
+            document.querySelectorAll('#rbClassBar [data-rb-class]').forEach(b => b.classList.toggle('active', b.dataset.rbClass === cur));
+        }
+        document.querySelectorAll('#rbClassBar [data-rb-class]').forEach(b => b.addEventListener('click', () => {
+            const sel = rbEl('resultClass'); if (!sel) return;
+            if (sel.value === b.dataset.rbClass) { rbSyncClassBar(); loadAdminSavedResults(); return; }
+            sel.value = b.dataset.rbClass;
+            sel.dispatchEvent(new Event('change', {bubbles: true}));
+        }));
+        rbEl('resultClass')?.addEventListener('change', rbSyncClassBar);
+        rbSyncClassBar();
         rbEl('downloadResultPdfBtn')?.addEventListener('click', downloadResultPdf);
         ['resultYear', 'resultExam'].forEach(id => rbEl(id)?.addEventListener('change', () => { resetResultEditor(); loadResultStudents(); loadAdminSavedResults(); }));
         rbEl('saveResultBtn')?.addEventListener('click', function(){ this.disabled = true; this.textContent = 'সংরক্ষণ হচ্ছে...'; saveExamResultToFirebase(); });

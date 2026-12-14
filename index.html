@@ -2632,7 +2632,7 @@ table.due-table td.name-cell {
         .att-warn{background:#fdf0d5;border:1px solid #e0bd54;border-radius:10px;padding:12px;margin:10px 0;color:#6d5a10;line-height:1.7}
         .att-class-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
         .att-class-card{font-family:'Hind Siliguri',sans-serif;background:#fff;border:2px solid #d8dccf;border-radius:12px;padding:12px 6px;cursor:pointer;font-size:.95rem;font-weight:600;color:#1f2b24;display:flex;flex-direction:column;align-items:center;gap:4px}
-        .att-class-card.on{border-color:#c9a227;background:#fdf8e7}
+        .att-class-card.on{border:2px solid #c9a227;background:#1b5e42;color:#fff;box-shadow:0 2px 8px rgba(27,94,66,.35)}
         .att-take-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
         .att-counts{font-size:.95rem}
         .att-c-green{color:#1b5e42}
@@ -2879,6 +2879,10 @@ table.due-table td.name-cell {
 <style id="result-builder-v2">
 /* ===== Result Builder V2 — responsive, green-gold theme ===== */
 #panel-results .rb-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 12px;margin-bottom:6px}
+#panel-results .rb-class-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+#panel-results .rb-class-bar button{border:1px solid var(--line);background:var(--paper);color:var(--green-deep);font-family:'Hind Siliguri',sans-serif;font-weight:600;font-size:.85rem;line-height:1.3;padding:6px 14px;border-radius:999px;cursor:pointer}
+#panel-results .rb-class-bar button:hover{border-color:var(--green)}
+#panel-results .rb-class-bar button.active{background:var(--green);border-color:var(--green-deep);color:#fff}
 #panel-results .rb-tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--green-deep);font-family:'Hind Siliguri',sans-serif;font-weight:600;font-size:.92rem;padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
 #panel-results .rb-tab.active{background:var(--green);border-color:var(--green-deep);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
 #panel-results .rb-pane{display:none}
@@ -2927,6 +2931,11 @@ table.due-table td.name-cell {
   #panel-results .rb-marks-table .rb-badge{padding:2px 7px;font-size:.72rem}
 }
 #panel-results .rb-subj-abs{color:var(--red);font-size:.78rem;font-weight:600}
+#panel-results .rb-marks-table td.rb-subj-td[data-editable-mark]{cursor:pointer}
+#panel-results .rb-marks-table td.rb-subj-td[data-editable-mark]:hover{background:#fdf6dd}
+#panel-results .rb-mark-input{width:64px;max-width:100%;min-height:36px;text-align:center;font-size:1rem;font-weight:600;padding:4px 2px;border:2px solid var(--gold);border-radius:8px;background:#fffdf4;color:var(--ink)}
+#panel-results .rb-table tr.rb-editing{background:#fffaf0}
+#panel-results .btn.rb-save-btn{background:var(--green);border-color:var(--green-deep);color:#fff}
 #panel-results .rb-table td.rb-ms-cell{display:none}
 .rb-ms-head{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;color:var(--ink-soft);font-size:.88rem}
 .rb-ms-head strong{color:var(--green-deep);font-size:1.05rem}
@@ -2970,6 +2979,7 @@ table.due-table td.name-cell {
   #panel-results .rb-table td::before{content:attr(data-label);font-weight:600;color:var(--ink-soft);font-size:.82rem;text-align:left;flex:0 0 auto}
   #panel-results .rb-table td.rb-name{font-size:1rem}
   #panel-results .rb-table td.rb-subj{display:none}
+  #panel-results .rb-table tr.rb-editing td.rb-subj{display:flex}
   #panel-results .rb-table td.rb-ms-cell{display:flex}
   #panel-results .rb-select,#panel-results .rb-roll{max-width:170px}
   #panel-results .rb-actions{white-space:normal;flex-wrap:wrap;justify-content:flex-end}
@@ -3136,6 +3146,12 @@ table.due-table td.name-cell {
                 <div class="card rb-card">
                     <h2>নির্বাচিত পরীক্ষার ফলাফল</h2>
                     <p class="sub">সব শিক্ষার্থীর ফলাফল তৈরি হলে তালিকা যাচাই করে প্রকাশ করুন। প্রতিটি শিক্ষার্থীর পাশে স্ট্যাটাস নিয়ন্ত্রণ আছে — পরিবর্তন করলে পাবলিক ফলাফল ও মার্কশিটেও সাথে সাথে আপডেট হবে।</p>
+                    <div class="rb-class-bar" id="rbClassBar">
+                        <button type="button" data-rb-class="শিশু শ্রেণি">শিশু শ্রেণি</button>
+                        <button type="button" data-rb-class="প্রথম শ্রেণি">প্রথম শ্রেণি</button>
+                        <button type="button" data-rb-class="দ্বিতীয় শ্রেণি">দ্বিতীয় শ্রেণি</button>
+                        <button type="button" data-rb-class="তৃতীয় শ্রেণি">তৃতীয় শ্রেণি</button>
+                    </div>
                     <div id="adminSavedResults">শ্রেণি ও পরীক্ষা নির্বাচন করুন।</div>
                     <button class="btn btn-primary rb-wide-btn" id="publishResultsBtn" type="button" data-net-hint="📶 ফলাফল প্রকাশের জন্য ইন্টারনেট লাগবে — নেট চালু করে আবার চাপুন">সব ফলাফল পাবলিক করুন</button>
                     <button class="btn btn-gold rb-wide-btn" id="downloadResultPdfBtn" type="button" data-net-hint="📶 PDF তৈরি করতে ইন্টারনেট লাগবে — নেট চালু করে আবার চাপুন">📄 সবার ফলাফল PDF ডাউনলোড (A4)</button>

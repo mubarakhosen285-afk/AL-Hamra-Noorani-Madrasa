@@ -333,9 +333,21 @@
         });
     }
 
+    function markSelectedClassCard() {
+        /* কোন শ্রেণি সিলেক্ট হয়েছে তা কার্ডে স্পষ্ট দেখানো */
+        var cards = $('attClassCards');
+        if (!cards) return;
+        cards.querySelectorAll('[data-class]').forEach(function (b) {
+            var sel = b.getAttribute('data-class') === attClass;
+            b.classList.toggle('on', sel);
+            b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+        });
+    }
+
     function renderTakeArea() {
         var area = $('attTakeArea');
         if (!area) return;
+        markSelectedClassCard();
         if (!attClass) {
             area.innerHTML = '<div class="att-note">👆 প্রথমে উপরে শ্রেণি নির্বাচন করুন।</div>';
             return;

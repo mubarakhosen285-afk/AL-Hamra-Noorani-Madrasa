@@ -31,11 +31,15 @@
     '.pwaBar button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}',
     '.pwaBar .pwaGo{background:#c9a227;color:#0f3d2e}',
     '.pwaBar .pwaNo{background:transparent;color:#e7efe8;padding:9px 8px}',
-    /* ছোট ভাসমান বার্তা — পেইজের উপর জায়গা নেয় না, নিচের নেভের ঠিক উপরে */
-    '.pwaStatus{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));',
-    'z-index:2147483001;text-align:center;padding:6px 14px;border-radius:999px;max-width:92vw;',
+    /* ছোট ভাসমান বার্তা — পেইজের একদম উপরে, ডান পাশে ✕ বাটনসহ */
+    '.pwaStatus{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));',
+    'z-index:2147483001;text-align:center;padding:7px 8px 7px 14px;border-radius:999px;max-width:94vw;',
     'font-family:"Hind Siliguri",system-ui,sans-serif;font-size:.8rem;font-weight:600;display:none;',
-    'box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    'box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap}',
+    '.pwaStatus .pwaTxt{display:inline-block;vertical-align:middle;max-width:78vw;overflow:hidden;text-overflow:ellipsis}',
+    '.pwaStatus .pwaClose{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;',
+    'width:26px;height:26px;margin-left:8px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;',
+    'font-size:.85rem;line-height:1;cursor:pointer;flex:0 0 auto}',
     '.pwaStatus.off{background:rgba(122,58,38,.95);color:#fff}',
     '.pwaStatus.on{background:rgba(20,95,60,.95);color:#fff}',
     /* ইন্টারনেট-দরকারি জায়গার নিজস্ব ছোট নোট (শুধু অফলাইনে দেখায়) */
@@ -66,18 +70,29 @@
   }
 
   /* ---------- অফলাইন / অনলাইন ---------- */
-  var statusEl = null, statusTimer = null;
+  var statusEl = null, statusTimer = null, statusTxt = null;
+  function hideStatus() {
+    clearTimeout(statusTimer);
+    if (statusEl) statusEl.style.display = 'none';
+  }
   function showStatus(kind, text, autoHideMs) {
     if (!statusEl) {
       statusEl = document.createElement('div');
       statusEl.className = 'pwaStatus'; statusEl.setAttribute('role', 'status');
+      statusTxt = document.createElement('span'); statusTxt.className = 'pwaTxt';
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button'; closeBtn.className = 'pwaClose'; closeBtn.textContent = '✕';
+      closeBtn.setAttribute('aria-label', 'বন্ধ করুন');
+      closeBtn.addEventListener('click', function (e) { e.stopPropagation(); hideStatus(); });
+      statusEl.appendChild(statusTxt);
+      statusEl.appendChild(closeBtn);
       document.body.appendChild(statusEl);
     }
     clearTimeout(statusTimer);
     statusEl.className = 'pwaStatus ' + kind;
-    statusEl.textContent = text;
+    statusTxt.textContent = text;
     statusEl.style.display = 'block';
-    if (autoHideMs) statusTimer = setTimeout(function () { statusEl.style.display = 'none'; }, autoHideMs);
+    if (autoHideMs) statusTimer = setTimeout(hideStatus, autoHideMs);
   }
   function setNetClass(off) {
     try { document.documentElement.classList.toggle('net-offline', !!off); } catch (e) {}
