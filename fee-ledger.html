@@ -1,0 +1,4254 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/svg+xml" href="madrasa.jpeg">
+    <title>বেতন খাতা — আল হামরা নূরানী মাদ্রাসা</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .ay-bay{
+            background: rgba(255, 255, 255, 0.103);
+            border: 1px solid white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            transition: 0.5s;
+            transform: scale(1);
+        }
+        .ay-bay:hover{
+            background: #559e4b81;
+            transform: scale(1.05);
+        }
+        .ay-bay a{
+            text-decoration: none;
+            color: #f123c5;
+            font-size: 20px;
+        }
+        .new-update{
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            width: auto;
+            padding: 10px;
+           margin-left: auto;
+
+            
+        }
+       
+
+        :root {
+            --green-deep: #0F3D2E;
+            --green: #1B5E42;
+            --green-soft: #E7EFE8;
+            --gold: #C9A227;
+            --gold-soft: #F4E9C8;
+            --cream: #FBF7EE;
+            --paper: #FFFFFF;
+            --ink: #22281F;
+            --ink-soft: #5B6459;
+            --line: #DDD6C4;
+            --red: #A6402F;
+            --shadow: 0 6px 20px rgba(15, 61, 46, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding-top: 170px;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--gold-soft);
+        }
+
+        /* ================= HEADER ================= */
+
+        .topbar {
+            background: linear-gradient(180deg, var(--green-deep), var(--green));
+            color: #fff;
+            padding: 22px 24px 40px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            overflow: hidden;
+            height: 170px;
+            z-index: 1000;
+        }
+
+        .topbar::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 14px;
+            background-image: radial-gradient(
+                circle at 10px 0,
+                transparent 10px,
+                var(--cream) 10.5px
+            );
+            background-size: 20px 14px;
+            background-repeat: repeat-x;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 2080px;
+            margin: 0 auto;
+        }
+
+        .brand img {
+            height: 60px;
+            width: 60px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: var(--green);
+        }
+
+        .brand h1 {
+            font-family: 'Noto Serif Bengali', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin: 0;
+            letter-spacing: .2px;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            font-size: .85rem;
+            color: var(--gold-soft);
+            letter-spacing: .5px;
+        }
+
+        .tabs {
+            max-width: 1780px;
+            margin: 22px auto 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tab-corner {
+            margin-left: auto;
+            font-size: .82rem;
+            padding: 7px 14px;
+            opacity: .9;
+        }
+
+        .tab-btn {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: .92rem;
+            font-weight: 500;
+            transition: all .15s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .tab-btn.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--green-deep);
+            font-weight: 600;
+        }
+
+        main {
+            max-width: 1780px;
+            margin: 0 auto;
+            padding: 28px 20px 80px;
+            margin-top: -25px;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn .25s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card.narrow {
+            max-width: 820px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .card {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 26px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-family: 'Noto Serif Bengali', serif;
+            font-size: 1.2rem;
+            color: var(--green-deep);
+            margin: 0 0 4px;
+        }
+
+        .card .sub {
+            color: var(--ink-soft);
+            font-size: .88rem;
+            margin: 0 0 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+        }
+
+        @media (max-width:640px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: .83rem;
+            font-weight: 600;
+            color: var(--green-deep);
+            margin-bottom: 6px;
+        }
+
+        .req {
+            color: var(--red);
+        }
+
+        input,
+        select {
+            width: 100%;
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            font-size: .95rem;
+            padding: 10px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            outline: none;
+            transition: border-color .15s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--green);
+        }
+
+        .field {
+            margin-bottom: 2px;
+        }
+
+        .photo-field input[type="file"] {
+            padding: 8px 10px;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: .82rem;
+        }
+
+        .btn {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 22px;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .1s ease, opacity .15s;
+        }
+
+        .btn:active {
+            transform: scale(.97);
+        }
+
+        .btn-primary {
+            background: var(--green-deep);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--green);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: var(--green-deep);
+        }
+
+        .btn-gold:hover {
+            opacity: .9;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--green-deep);
+            border: 1.5px solid var(--line);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--green);
+        }
+
+        .btn-danger {
+            background: #fff;
+            color: var(--red);
+            border: 1.5px solid #E9C9C2;
+        }
+
+        .btn-danger:hover {
+            background: #FCEEEA;
+        }
+
+        .btn-alert {
+            background: #fff;
+            color: #B5451D;
+            border: 1.5px solid #F0C4A8;
+        }
+
+        .btn-alert:hover {
+            background: #FDEEE3;
+        }
+
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: .82rem;
+            border-radius: 7px;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .msg {
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: .88rem;
+            display: none;
+        }
+
+        .msg.show {
+            display: block;
+        }
+
+        .msg.ok {
+            background: var(--green-soft);
+            color: var(--green-deep);
+            border: 1px solid #bcd6c4;
+        }
+
+        .msg.err {
+            background: #FCEEEA;
+            color: var(--red);
+            border: 1px solid #E9C9C2;
+        }
+
+        /* ================= SEARCH ================= */
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-row input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        /* ================= STUDENT TABLE ================= */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.5rem;
+            table-layout: fixed;
+        }
+
+        thead th {
+            text-align: center;
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            font-weight: 600;
+            color: var(--green-deep);
+            border-bottom: 2px solid var(--green-soft);
+            padding: 10px 6px;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            text-align: center;
+            vertical-align: middle;
+            padding: 11px 6px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink);
+            word-break: break-word;
+        }
+
+        table col.col-roll { width: 8%; }
+        table col.col-name { width: 10%; }
+        table col.col-class { width: 11%; }
+        table col.col-father { width: 15%; }
+        table col.col-addr { width: 18%; }
+        table col.col-guard { width: 13%; }
+        table col.col-mobile { width: 11%; }
+        table col.col-action { width: 9%; }
+
+        tbody tr:hover {
+            background: var(--green-soft);
+        }
+
+        .roll-chip {
+            display: inline-block;
+            background: var(--gold-soft);
+            color: var(--green-deep);
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--ink-soft);
+        }
+
+        .empty-state svg {
+            width: 52px;
+            height: 52px;
+            margin-bottom: 10px;
+            opacity: .5;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        /* ================= CLASS SELECTOR ================= */
+
+        .class-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width:640px) {
+            .class-selector {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .class-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: var(--paper);
+            border: 1.5px solid var(--line);
+            border-radius: 14px;
+            padding: 18px 10px 14px;
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+
+        .class-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .class-card.active {
+            background: linear-gradient(180deg, var(--green-deep), var(--green));
+            border-color: var(--green-deep);
+            box-shadow: var(--shadow);
+        }
+
+        .class-card .cls-icon {
+            width: 34px;
+            height: 34px;
+            color: var(--green-deep);
+        }
+
+        .class-card.active .cls-icon {
+            color: var(--gold-soft);
+        }
+
+        .cls-icon-wrap {
+            position: relative;
+            display: flex;
+        }
+
+        .cls-badge {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background: var(--gold);
+            color: var(--green-deep);
+            font-size: .65rem;
+            font-weight: 800;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            border: 2px solid var(--paper);
+        }
+
+        .class-card.active .cls-badge {
+            border-color: var(--green-deep);
+        }
+
+        .class-card .cls-label {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            font-weight: 600;
+            font-size: .92rem;
+            color: var(--ink);
+            text-align: center;
+        }
+
+        .class-card.active .cls-label {
+            color: #fff;
+        }
+
+        .class-card .cls-count {
+            font-size: .75rem;
+            color: var(--ink-soft);
+        }
+
+        .class-card.active .cls-count {
+            color: var(--gold-soft);
+        }
+
+        /* ================= LEDGER ================= */
+
+        .ledger-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .year-switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--green-soft);
+            border: 1px solid #cfe0d3;
+            border-radius: 10px;
+            padding: 6px 8px;
+        }
+
+        .year-switch button {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 7px;
+            background: #fff;
+            color: var(--green-deep);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .year-switch button:hover {
+            background: var(--gold-soft);
+        }
+
+        .year-switch .year-label {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--green-deep);
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .ledger-search {
+            max-width: 280px;
+            min-width: 180px;
+            flex: 1;
+        }
+
+        .settle-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gold-soft);
+            border: 1px solid #e6d59a;
+            border-radius: 10px;
+            padding: 8px 8px 8px 16px;
+        }
+
+        .settle-amt {
+            font-size: .85rem;
+            color: var(--green-deep);
+            white-space: nowrap;
+        }
+
+        .settle-amt b {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            font-size: 1.05rem;
+        }
+
+        .ledger-wrap {
+            overflow: auto;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            max-height: 72vh;
+        }
+
+        table.ledger {
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 1rem;
+            min-width: 100%;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        table.ledger thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--green-deep);
+            color: #fff;
+            text-align: center;
+            padding: 8px 3px;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--green-deep);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        table.ledger thead th.col-total {
+            background: var(--gold);
+            color: var(--green-deep);
+        }
+
+        table.ledger tbody td {
+            padding: 6px 4px;
+            text-align: center;
+            border-bottom: 1px solid var(--line);
+            border-right: 1px solid var(--line);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        table.ledger tbody tr:nth-child(even) {
+            background: #FBFAF5;
+        }
+
+        table.ledger tbody tr:hover {
+            background: var(--green-soft);
+        }
+
+        th.col-roll,
+        td.col-roll {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            background: inherit;
+            text-align: center;
+            width: 48px;
+        }
+
+        th.col-name,
+        td.col-name {
+            position: sticky;
+            left: 48px;
+            z-index: 1;
+            background: inherit;
+            text-align: right;
+            width: 110px;
+            padding-right: 8px;
+        }
+
+        th.col-father,
+        td.col-father {
+            position: sticky;
+            left: 158px;
+            z-index: 1;
+            background: inherit;
+            text-align: right;
+            width: 110px;
+            padding-right: 8px;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+        }
+
+        thead th.col-roll,
+        thead th.col-name,
+        thead th.col-father {
+            background: var(--green-deep);
+            z-index: 3;
+        }
+
+        tbody td.col-roll,
+        tbody td.col-name,
+        tbody td.col-father {
+            background: var(--paper);
+        }
+
+        tbody tr:nth-child(even) td.col-roll,
+        tbody tr:nth-child(even) td.col-name,
+        tbody tr:nth-child(even) td.col-father {
+            background: #FBFAF5;
+        }
+
+        tbody tr:hover td.col-roll,
+        tbody tr:hover td.col-name,
+        tbody tr:hover td.col-father {
+            background: var(--green-soft);
+        }
+
+        td.month-cell {
+            cursor: pointer;
+            transition: background .1s;
+        }
+
+        td.month-cell:hover {
+            background: var(--gold-soft) !important;
+        }
+
+        .paid-amt {
+            display: inline-block;
+            background: var(--green-soft);
+            color: var(--green-deep);
+            border: 1px solid #bcd6c4;
+            border-radius: 7px;
+            padding: 2px 6px;
+            font-weight: 700;
+            font-size: .96rem;
+        }
+
+        .unpaid-dash {
+            color: #C9C2AC;
+            font-size: 1rem;
+        }
+
+        td.col-total {
+            font-weight: 700;
+            color: var(--green-deep);
+            background: var(--gold-soft) !important;
+            width: 76px;
+        }
+
+        tfoot td {
+            padding: 10px 6px;
+            text-align: center;
+            font-weight: 700;
+            border-top: 2px solid var(--green-deep);
+            background: var(--green-soft);
+            color: var(--green-deep);
+            white-space: nowrap;
+        }
+
+        tfoot td.col-name {
+            text-align: right;
+            background: var(--green-soft);
+        }
+
+        tfoot td.col-grand {
+            background: var(--gold);
+            color: var(--green-deep);
+        }
+
+        /* ================= MODAL ================= */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 20, 15, 0.45);
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 16px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            max-width: 420px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .modal-box h3 {
+            font-family: 'Noto Serif Bengali', serif;
+            color: var(--green-deep);
+            margin: 0 0 2px;
+            font-size: 1.1rem;
+        }
+
+        .modal-box .modal-sub {
+            color: var(--ink-soft);
+            font-size: .85rem;
+            margin: 0 0 16px;
+        }
+
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--ink-soft);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .existing-payments {
+            margin-bottom: 16px;
+        }
+
+        .existing-payments .pay-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--green-soft);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            font-size: .87rem;
+        }
+
+        .modal-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .modal-msg {
+            margin-top: 10px;
+        }
+
+        .sms-status {
+            margin-top: 8px;
+            font-size: .8rem;
+            color: var(--ink-soft);
+            line-height: 1.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: var(--ink-soft);
+            font-size: .9rem;
+        }
+
+        .storage-banner {
+            display: none;
+            max-width: 1180px;
+            margin: 0 auto 16px;
+            background: #FDF3E3;
+            border: 1px solid #E9CE93;
+            color: #7A5A12;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: .85rem;
+            line-height: 1.5;
+        }
+
+        .storage-banner.show {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--ink-soft);
+            font-size: 15px;
+            padding: 30px 20px 10px;
+        }
+
+        .modal-form .field {
+            margin-bottom: 0;
+        }
+
+        .modal-form .field:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .modal-form .field:last-child {
+            grid-column: 1 / -1;
+        }
+
+        @media (min-width: 481px) {
+            .modal-form .field:first-child {
+                grid-column: 1 / 2;
+            }
+            .modal-form .field:last-child {
+                grid-column: 2 / 3;
+            }
+        }
+
+        .btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding-top: 205px;
+            }
+            .topbar {
+                height: 205px;
+                padding: 16px 12px 34px;
+            }
+            .brand {
+                gap: 10px;
+            }
+            .brand img {
+                width: 48px;
+                height: 48px;
+            }
+            .brand h1 {
+                font-size: 1.05rem;
+            }
+            .brand p {
+                font-size: .72rem;
+            }
+            .tabs {
+                margin-top: 14px;
+                gap: 5px;
+            }
+            .tab-btn {
+                padding: 7px 10px;
+                font-size: .78rem;
+            }
+            .tab-corner {
+                margin-left: 0;
+            }
+            main {
+                padding: 20px 10px 60px;
+            }
+            .card {
+                padding: 17px;
+            }
+            .ledger-toolbar {
+                align-items: stretch;
+            }
+            .settle-box {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .ledger-search {
+                max-width: none;
+                width: 100%;
+            }
+        }
+
+/* =========================================================
+   RESPONSIVE MOBILE POLISH
+   Desktop layout/functionality remains unchanged.
+   ========================================================= */
+
+html {
+    overflow-x: hidden;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+button,
+input,
+select,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 700px) {
+
+    body {
+        padding-top: 154px;
+        font-size: 14px;
+    }
+
+    .topbar {
+        height: 154px;
+        padding: 10px 10px 26px;
+        overflow: hidden;
+    }
+
+    .brand {
+        width: 100%;
+        max-width: none;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .brand img {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 9px;
+    }
+
+    .brand > div:not(.new-update) {
+        min-width: 0;
+    }
+
+    .brand h1 {
+        font-size: .91rem;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .brand p {
+        font-size: .63rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* The three utility links become a compact horizontal strip. */
+    .new-update {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        top: 60px;
+        width: auto;
+        margin: 0;
+        padding: 0 0 3px;
+        gap: 6px;
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+        justify-content: flex-start;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .new-update::-webkit-scrollbar {
+        display: none;
+    }
+
+    .new-update > div {
+        flex: 0 0 auto;
+    }
+
+    .ay-bay {
+        margin: 0;
+        padding: 4px 8px;
+        border-radius: 8px;
+        white-space: nowrap;
+        line-height: 1.1;
+    }
+
+    .ay-bay a {
+        font-size: .68rem;
+    }
+
+    .tabs {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 19px;
+        margin: 0;
+        gap: 5px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tab-btn {
+        flex: 1 0 auto;
+        min-height: 34px;
+        padding: 6px 11px;
+        border-radius: 9px;
+        font-size: .73rem;
+        white-space: nowrap;
+    }
+
+    .tab-corner {
+        margin-left: 0;
+    }
+
+    main {
+        width: 100%;
+        max-width: none;
+        margin-top: 0;
+        padding: 12px 8px 45px;
+    }
+
+    .card {
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+
+    .card h2 {
+        font-size: 1.02rem;
+    }
+
+    .card .sub {
+        font-size: .76rem;
+        line-height: 1.45;
+        margin-bottom: 13px;
+    }
+
+    .grid {
+        gap: 10px;
+    }
+
+    label {
+        font-size: .76rem;
+        margin-bottom: 4px;
+    }
+
+    input,
+    select {
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: .88rem;
+        border-radius: 8px;
+    }
+
+    .row-actions {
+        gap: 7px;
+        margin-top: 13px;
+    }
+
+    .row-actions .btn {
+        flex: 1 1 100%;
+    }
+
+    .btn {
+        min-height: 38px;
+        padding: 8px 12px;
+        font-size: .82rem;
+    }
+
+    .btn-sm {
+        min-height: 32px;
+        padding: 6px 9px;
+        font-size: .72rem;
+    }
+
+    .class-selector {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .class-card {
+        min-height: 102px;
+        padding: 12px 7px 9px;
+        border-radius: 11px;
+        gap: 5px;
+    }
+
+    .class-card .cls-icon {
+        width: 29px;
+        height: 29px;
+    }
+
+    .class-card .cls-label {
+        font-size: .78rem;
+    }
+
+    .class-card .cls-count {
+        font-size: .65rem;
+    }
+
+    .cls-badge {
+        width: 16px;
+        height: 16px;
+        font-size: .58rem;
+        top: -5px;
+        right: -8px;
+    }
+
+    .search-row {
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    .search-row input {
+        min-width: 0;
+    }
+
+    /* ================= STUDENT LIST: MOBILE CARDS ================= */
+
+    .table-wrap {
+        overflow: visible;
+        border: 0;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) {
+        display: block;
+        width: 100%;
+        table-layout: auto;
+        font-size: .79rem;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) thead {
+        display: none;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody {
+        display: grid;
+        gap: 8px;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        box-shadow: 0 3px 12px rgba(15, 61, 46, .06);
+        overflow: hidden;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 7px;
+        min-width: 0;
+        padding: 7px 8px;
+        border-bottom: 1px solid #eee9dc;
+        text-align: right;
+        word-break: break-word;
+        line-height: 1.35;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        color: var(--ink-soft);
+        font-size: .67rem;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(1),
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(2) {
+        background: var(--green-soft);
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(1) {
+        justify-content: center;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(1)::before {
+        display: none;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(2) {
+        font-weight: 700;
+        color: var(--green-deep);
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(2)::before {
+        display: none;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(1),
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(2) {
+        border-bottom: 0;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(5),
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(6),
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(7),
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(8) {
+        grid-column: 1 / -1;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody td:nth-child(8) {
+        justify-content: flex-end;
+        padding: 8px;
+        border-bottom: 0;
+    }
+
+    .table-actions {
+        width: 100%;
+        gap: 6px;
+        justify-content: flex-end;
+    }
+
+    .table-actions .btn {
+        flex: 1 1 0;
+    }
+
+    .roll-chip {
+        padding: 2px 8px;
+        font-size: .72rem;
+    }
+
+    /* ================= FEE LEDGER: EASY TOUCH + SWIPE ================= */
+
+    .ledger-toolbar {
+        gap: 7px;
+        margin-bottom: 9px;
+    }
+
+    .year-switch {
+        width: 100%;
+        justify-content: space-between;
+        padding: 5px;
+    }
+
+    .year-switch button {
+        width: 34px;
+        height: 34px;
+    }
+
+    .year-switch .year-label {
+        font-size: .9rem;
+        min-width: 55px;
+    }
+
+    .ledger-search {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+
+    .settle-box {
+        width: 100%;
+        min-height: 40px;
+        padding: 6px 6px 6px 10px;
+        gap: 6px;
+    }
+
+    .settle-amt {
+        font-size: .72rem;
+    }
+
+    .settle-amt b {
+        font-size: .9rem;
+    }
+
+    .ledger-wrap {
+        max-height: 65vh;
+        overflow-x: auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        border-radius: 9px;
+        scrollbar-width: thin;
+    }
+
+    table.ledger {
+        width: max-content;
+        min-width: 900px;
+        table-layout: fixed;
+        font-size: .76rem;
+    }
+
+    table.ledger thead th {
+        padding: 7px 4px;
+        font-size: .7rem;
+    }
+
+    table.ledger tbody td {
+        padding: 7px 4px;
+        min-height: 40px;
+        font-size: .72rem;
+    }
+
+    table.ledger .month-cell {
+        width: 58px;
+        min-width: 58px;
+    }
+
+    table.ledger .paid-amt {
+        padding: 3px 5px;
+        font-size: .69rem;
+        border-radius: 6px;
+    }
+
+    table.ledger .unpaid-dash {
+        font-size: .78rem;
+    }
+
+    /* Keep roll + student name visible while swiping through months. */
+    table.ledger th.col-roll,
+    table.ledger td.col-roll {
+        position: sticky;
+        left: 0;
+        width: 42px;
+        min-width: 42px;
+    }
+
+    table.ledger th.col-name,
+    table.ledger td.col-name {
+        position: sticky;
+        left: 42px;
+        width: 92px;
+        min-width: 92px;
+        padding-right: 5px;
+        font-size: .72rem;
+    }
+
+    table.ledger th.col-father,
+    table.ledger td.col-father {
+        position: static;
+        width: 82px;
+        min-width: 82px;
+        box-shadow: none;
+    }
+
+    table.ledger th.col-total,
+    table.ledger td.col-total {
+        width: 62px;
+        min-width: 62px;
+    }
+
+    table.ledger thead th.col-roll,
+    table.ledger thead th.col-name {
+        z-index: 5;
+    }
+
+    table.ledger tbody td.col-roll,
+    table.ledger tbody td.col-name {
+        background: var(--paper);
+    }
+
+    table.ledger tbody tr:nth-child(even) td.col-roll,
+    table.ledger tbody tr:nth-child(even) td.col-name {
+        background: #FBFAF5;
+    }
+
+    table.ledger tbody tr:hover td.col-roll,
+    table.ledger tbody tr:hover td.col-name {
+        background: var(--green-soft);
+    }
+
+    /* ================= PAYMENT MODAL ================= */
+
+    .modal-overlay {
+        align-items: flex-end;
+        padding: 7px;
+    }
+
+    .modal-box {
+        width: 100%;
+        max-width: 520px;
+        max-height: 91vh;
+        padding: 15px;
+        border-radius: 15px 15px 10px 10px;
+        overflow-y: auto;
+    }
+
+    .modal-box h3 {
+        font-size: .98rem;
+        padding-right: 25px;
+    }
+
+    .modal-box .modal-sub {
+        font-size: .72rem;
+        margin-bottom: 11px;
+    }
+
+    .modal-form {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .modal-form .field:first-child,
+    .modal-form .field:last-child {
+        grid-column: auto;
+    }
+
+    .modal-form input {
+        min-height: 44px;
+        font-size: .95rem;
+    }
+
+    .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin-top: 11px;
+    }
+
+    .modal-actions .btn-primary {
+        grid-column: 1 / -1;
+    }
+
+    .modal-actions .btn-alert {
+        grid-column: 1 / -1;
+    }
+
+    .modal-actions .btn-ghost {
+        grid-column: 1 / -1;
+    }
+
+    .existing-payments .pay-row {
+        padding: 7px 9px;
+        font-size: .76rem;
+    }
+
+    .sms-status {
+        font-size: .7rem;
+    }
+
+    .msg {
+        font-size: .76rem;
+        padding: 8px 10px;
+    }
+
+    footer {
+        font-size: 11px;
+        padding: 20px 10px 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand h1 {
+        font-size: .82rem;
+    }
+
+    .brand p {
+        font-size: .58rem;
+    }
+
+    .new-update {
+        top: 18px;
+    }
+
+    .ay-bay a {
+        font-size: .62rem;
+    }
+
+    .tab-btn {
+        padding-left: 8px;
+        padding-right: 8px;
+        font-size: .68rem;
+    }
+
+    body {
+        padding-top: 150px;
+    }
+
+    .topbar {
+        height: 150px;
+    }
+
+    .tabs {
+        bottom: 18px;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    .class-selector {
+        gap: 6px;
+    }
+
+    .class-card {
+        min-height: 94px;
+    }
+
+    .table-wrap table:not(.ledger):not(.due-table) tbody tr {
+        grid-template-columns: 92px 1fr;
+    }
+}
+
+/* =========================================================
+   STUDENT LIST — POLISHED MOBILE CARD DESIGN
+   Only the student-list presentation is enhanced.
+========================================================= */
+
+@media (max-width: 640px) {
+
+    #panel-students .card {
+        padding: 12px;
+    }
+
+    #panel-students h2 {
+        font-size: 1.05rem;
+        margin-bottom: 3px;
+    }
+
+    #panel-students .sub {
+        font-size: .72rem;
+        line-height: 1.45;
+        margin-bottom: 10px;
+    }
+
+    #panel-students .search-row {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        padding: 5px 0 8px;
+        background: var(--paper);
+    }
+
+    #panel-students .search-row input {
+        height: 40px;
+        border-radius: 10px;
+        font-size: .78rem;
+        padding: 0 12px;
+        box-shadow: 0 2px 8px rgba(15,61,46,.06);
+    }
+
+    #panel-students .table-wrap {
+        margin-top: 2px;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody {
+        gap: 10px;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: var(--paper);
+        border: 1px solid #e5e0d4;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(15,61,46,.07);
+    }
+
+    /* Name + roll = compact identity header */
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-roll,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-name {
+        min-height: 48px;
+        padding: 8px 10px;
+        background: linear-gradient(180deg, #f1f8f3, #eaf4ed);
+        border-bottom: 1px solid #dfe9e1;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-roll {
+        justify-content: flex-start;
+        border-radius: 13px 0 0 0;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-name {
+        justify-content: flex-start;
+        text-align: left;
+        border-radius: 0 13px 0 0;
+        overflow: hidden;
+    }
+
+    #panel-students .student-name {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--green-deep);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    #panel-students .student-roll::before,
+    #panel-students .student-name::before {
+        display: none !important;
+    }
+
+    #panel-students .student-roll .roll-chip {
+        font-size: .68rem;
+        padding: 4px 8px;
+        border: 1px solid rgba(177,136,54,.22);
+    }
+
+    /* Information rows */
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-class,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-father,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-address,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-guardian,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-mobile {
+        min-height: 35px;
+        padding: 6px 9px;
+        background: #fff;
+        border-bottom: 1px solid #eeeae1;
+        font-size: .72rem;
+        line-height: 1.35;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody td::before {
+        font-size: .62rem;
+        font-weight: 600;
+        color: #7a827d;
+        margin-right: 6px;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-class {
+        color: var(--green-deep);
+        font-weight: 700;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-mobile {
+        color: var(--green-deep);
+        font-weight: 600;
+        letter-spacing: .1px;
+    }
+
+    /* Address, guardian and phone get full width */
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-address,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-guardian,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-mobile,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-actions-cell {
+        grid-column: 1 / -1;
+    }
+
+    /* Action footer */
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-actions-cell {
+        min-height: 44px;
+        padding: 7px 9px 9px;
+        background: #faf9f5;
+        border-bottom: 0;
+        border-radius: 0 0 13px 13px;
+        justify-content: stretch;
+    }
+
+    #panel-students .student-actions-cell::before {
+        display: none;
+    }
+
+    #panel-students .table-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        gap: 7px;
+    }
+
+    #panel-students .table-actions .btn {
+        min-height: 34px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        font-size: .70rem;
+        line-height: 1;
+    }
+
+    /* Make long Bangla text safe */
+    #panel-students .table-wrap table:not(.ledger) tbody td {
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    #panel-students .empty-state {
+        padding: 28px 12px;
+        border: 1px dashed #d9d4c8;
+        border-radius: 12px;
+        background: #fbfaf7;
+        font-size: .78rem;
+    }
+}
+
+@media (max-width: 380px) {
+    #panel-students .table-wrap table:not(.ledger) tbody tr {
+        border-radius: 12px;
+    }
+
+    #panel-students .student-name {
+        font-size: .75rem;
+    }
+
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-class,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-father,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-address,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-guardian,
+    #panel-students .table-wrap table:not(.ledger) tbody td.student-mobile {
+        font-size: .68rem;
+    }
+
+    #panel-students .table-actions .btn {
+        font-size: .66rem;
+        min-height: 32px;
+    }
+}
+
+
+/* =========================================================
+   NOTICE MANAGER — নোটিস ও তাগাদা বাটনের ভেতরের নতুন সিস্টেম
+   Existing design remains unchanged.
+========================================================= */
+
+.notice-manager {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.notice-manager-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.notice-manager-title h3 {
+    margin: 0;
+    color: var(--green-deep);
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 1.05rem;
+}
+
+.notice-manager-title span {
+    font-size: .78rem;
+    color: var(--ink-soft);
+}
+
+.notice-manager .notice-input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.notice-manager textarea {
+    width: 100%;
+    min-height: 105px;
+    resize: vertical;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: .9rem;
+    line-height: 1.65;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+}
+
+.notice-manager textarea:focus {
+    border-color: var(--green);
+}
+
+.notice-manager .notice-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.notice-manager .saved-notices {
+    margin-top: 18px;
+    display: grid;
+    gap: 9px;
+}
+
+.notice-manager .saved-notice {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fbfaf5;
+}
+
+.notice-manager .saved-notice-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.notice-manager .saved-notice-type {
+    display: inline-block;
+    margin-bottom: 3px;
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    background: var(--green-soft);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
+.notice-manager .saved-notice-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+    font-size: .86rem;
+    color: var(--ink);
+}
+
+.notice-manager .saved-notice-date {
+    margin-top: 3px;
+    font-size: .68rem;
+    color: var(--ink-soft);
+}
+
+.notice-manager .saved-notice .btn {
+    flex: 0 0 auto;
+}
+
+.notice-manager .notice-empty {
+    text-align: center;
+    padding: 14px;
+    color: var(--ink-soft);
+    font-size: .78rem;
+    border: 1px dashed var(--line);
+    border-radius: 9px;
+}
+
+@media (max-width: 700px) {
+    .notice-manager {
+        padding: 12px;
+        border-radius: 11px;
+        margin-bottom: 12px;
+    }
+
+    .notice-manager .notice-input-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .notice-manager textarea {
+        min-height: 90px;
+        font-size: .82rem;
+    }
+
+    .notice-manager .notice-actions .btn {
+        flex: 1 1 100%;
+        min-height: 38px;
+    }
+
+    .notice-manager .saved-notice {
+        padding: 9px;
+    }
+
+    .notice-manager .saved-notice-text {
+        font-size: .76rem;
+    }
+}
+
+/* =========================================================
+   SMS কেন্দ্র — নোটিশ ও বকেয়া তাগাদা (নতুন)
+========================================================= */
+
+#panel-sms textarea {
+    width: 100%;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: .95rem;
+    line-height: 1.7;
+    padding: 12px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    resize: vertical;
+    min-height: 130px;
+    transition: border-color .15s;
+}
+
+#panel-sms textarea:focus {
+    border-color: var(--green);
+}
+
+#panel-sms input[type="checkbox"],
+.due-table input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    accent-color: var(--green);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.hint-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 7px;
+    font-size: .78rem;
+    color: var(--ink-soft);
+}
+
+.hint-row b {
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    color: var(--green-deep);
+}
+
+.check-line {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    font-size: .85rem;
+    color: var(--ink);
+}
+
+.check-line label {
+    margin: 0;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.sms-preview {
+    margin-top: 14px;
+    background: var(--green-soft);
+    border: 1px solid #cfe0d3;
+    border-left: 4px solid var(--green);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: .86rem;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    color: var(--green-deep);
+    min-height: 46px;
+}
+
+.sms-preview .ph {
+    color: var(--ink-soft);
+}
+
+.progress-wrap {
+    display: none;
+    margin-top: 16px;
+}
+
+.progress-wrap.show {
+    display: block;
+}
+
+.progress-track {
+    height: 9px;
+    background: var(--green-soft);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    transition: width .25s ease;
+}
+
+.progress-text {
+    margin-top: 7px;
+    font-size: .8rem;
+    color: var(--ink-soft);
+}
+
+.send-log {
+    display: none;
+    margin-top: 12px;
+    max-height: 230px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.send-log.show {
+    display: block;
+}
+
+.log-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 13px;
+    font-size: .8rem;
+    border-bottom: 1px solid #f0ece1;
+}
+
+.log-row:last-child {
+    border-bottom: 0;
+}
+
+.log-row .who {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.log-row .res-ok {
+    color: var(--green-deep);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.log-row .res-fail {
+    color: var(--red);
+    font-weight: 600;
+    text-align: right;
+}
+
+.due-summary {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 16px 0 12px;
+}
+
+.stat-box {
+    flex: 1 1 150px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+.stat-box .lbl {
+    font-size: .73rem;
+    color: var(--ink-soft);
+}
+
+.stat-box .val {
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--green-deep);
+}
+
+.stat-box.gold {
+    background: var(--gold-soft);
+    border-color: #e6d59a;
+}
+
+.due-wrap {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: auto;
+    max-height: 62vh;
+}
+
+table.due-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+    table-layout: auto;
+}
+
+table.due-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--green-deep);
+    color: #fff;
+    padding: 9px 7px;
+    font-size: .76rem;
+    white-space: nowrap;
+    border-bottom: 0;
+}
+
+table.due-table tbody td {
+    padding: 9px 7px;
+    text-align: center;
+    font-size: .82rem;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+table.due-table tbody tr:nth-child(even) {
+    background: #FBFAF5;
+}
+
+table.due-table tbody tr:hover {
+    background: var(--green-soft);
+}
+
+table.due-table .due-amt {
+    color: var(--red);
+    font-weight: 700;
+}
+
+table.due-table .paid-cell {
+    color: var(--green-deep);
+}
+
+.sms-note {
+    margin-top: 14px;
+    font-size: .78rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    background: #FDF3E3;
+    border: 1px solid #E9CE93;
+    border-radius: 10px;
+    padding: 10px 13px;
+}
+
+@media (max-width: 700px) {
+
+    #panel-sms textarea {
+        min-height: 120px;
+        font-size: .9rem;
+        padding: 10px 12px;
+    }
+
+    .hint-row {
+        font-size: .72rem;
+    }
+
+    .sms-preview {
+        font-size: .8rem;
+        padding: 11px 12px;
+    }
+
+    .due-summary {
+        gap: 7px;
+        margin: 12px 0 9px;
+    }
+
+    .stat-box {
+        flex: 1 1 calc(50% - 7px);
+        padding: 8px 10px;
+    }
+
+    .stat-box .lbl {
+        font-size: .65rem;
+    }
+
+    .stat-box .val {
+        font-size: 1rem;
+    }
+
+    .due-wrap {
+        max-height: 56vh;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table.due-table {
+        width: max-content;
+        min-width: 100%;
+    }
+
+    table.due-table thead th {
+        padding: 7px 6px;
+        font-size: .68rem;
+    }
+
+    table.due-table tbody td {
+        padding: 8px 6px;
+        font-size: .73rem;
+    }
+
+    .log-row {
+        font-size: .73rem;
+        padding: 7px 10px;
+    }
+
+    .sms-note {
+        font-size: .71rem;
+    }
+}
+
+/* =========================================================
+   বকেয়া মাসের চিপ + সব ডিভাইসের জন্য বাড়তি রেসপনসিভ
+========================================================= */
+
+.due-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    max-width: 330px;
+    margin: 0 auto;
+}
+
+.month-chip {
+    background: #FCEEEA;
+    color: var(--red);
+    border: 1px solid #E9C9C2;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: .7rem;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+table.due-table td.months-cell {
+    white-space: normal;
+    padding: 7px 8px;
+}
+
+table.due-table td.name-cell {
+    text-align: right;
+    font-weight: 600;
+    color: var(--green-deep);
+    padding-right: 10px;
+}
+
+#duePreview {
+    position: relative;
+}
+
+/* ---------- ট্যাবলেট / ছোট ল্যাপটপ (৭০১–১১৫০px) ---------- */
+
+@media (min-width: 701px) and (max-width: 1150px) {
+
+    body {
+        padding-top: 206px;
+    }
+
+    .topbar {
+        height: 206px;
+        padding: 16px 16px 34px;
+    }
+
+    .brand {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .brand h1 {
+        font-size: 1.18rem;
+    }
+
+    .new-update {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 2px 0 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .new-update::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ay-bay {
+        padding: 4px 9px;
+        white-space: nowrap;
+    }
+
+    .ay-bay a {
+        font-size: 15px;
+    }
+
+    .tabs {
+        margin-top: 12px;
+    }
+
+    main {
+        padding: 22px 14px 60px;
+    }
+
+    .class-selector {
+        gap: 10px;
+    }
+
+    table.due-table {
+        font-size: .82rem;
+    }
+
+    .due-months {
+        max-width: 250px;
+    }
+
+}
+
+/* ---------- বড় ডেস্কটপে হেডার যেন না ভাঙে ---------- */
+
+@media (min-width: 1151px) {
+
+    .brand {
+        flex-wrap: nowrap;
+    }
+
+    .new-update {
+        flex: 0 0 auto;
+    }
+
+}
+
+/* ---------- মোবাইল: বকেয়া টেবিল + নতুন অংশ ---------- */
+
+@media (max-width: 700px) {
+
+    .due-months {
+        max-width: 190px;
+        justify-content: flex-start;
+    }
+
+    .month-chip {
+        font-size: .65rem;
+        padding: 2px 7px;
+    }
+
+    table.due-table td.name-cell {
+        font-size: .74rem;
+    }
+
+    #duePreview {
+        font-size: .76rem;
+    }
+
+    .check-line {
+        font-size: .78rem;
+        align-items: flex-start;
+    }
+
+    .check-line label {
+        line-height: 1.4;
+    }
+
+    #panel-sms .row-actions .btn {
+        flex: 1 1 100%;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .due-months {
+        max-width: 150px;
+    }
+
+    .stat-box .val {
+        font-size: .92rem;
+    }
+
+}
+
+/* =========================================================
+   নোটিশের নম্বর বাছাই তালিকা
+========================================================= */
+
+.recipient-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.recipient-tools input {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.recipient-box {
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+    background: #fff;
+    -webkit-overflow-scrolling: touch;
+}
+
+.recipient-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px solid #f0ece1;
+    font-size: .84rem;
+    font-weight: 400;
+    color: var(--ink);
+    cursor: pointer;
+    margin: 0;
+}
+
+.recipient-row:last-child {
+    border-bottom: 0;
+}
+
+.recipient-row:hover {
+    background: var(--green-soft);
+}
+
+.rcp-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.rcp-name {
+    font-weight: 600;
+    color: var(--green-deep);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rcp-meta {
+    font-size: .7rem;
+    color: var(--ink-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rcp-mobile {
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    font-size: .8rem;
+    color: var(--green-deep);
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.rcp-empty {
+    padding: 18px 12px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: .82rem;
+}
+
+@media (max-width: 700px) {
+
+    .recipient-box {
+        max-height: 230px;
+    }
+
+    .recipient-row {
+        padding: 8px 10px;
+        gap: 8px;
+        font-size: .76rem;
+    }
+
+    .rcp-name {
+        font-size: .76rem;
+    }
+
+    .rcp-meta {
+        font-size: .64rem;
+    }
+
+    .rcp-mobile {
+        font-size: .7rem;
+    }
+
+    .recipient-tools .btn {
+        flex: 1 1 calc(50% - 4px);
+    }
+
+}
+
+    </style>
+
+    <style>
+      body.auth-locked > :not(#login-screen) { display: none !important; }
+      #login-screen { position:fixed; inset:0; z-index:999999; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(135deg,#0F3D2E,#1B5E42); font-family:'Hind Siliguri',sans-serif; }
+      body:not(.auth-locked) #login-screen { display:none !important; }
+      .login-card { width:min(100%,420px); background:#fff; border-radius:18px; padding:28px; box-shadow:0 18px 55px rgba(0,0,0,.28); }
+      .login-card h2 { margin:0 0 6px; color:#0F3D2E; font-family:'Noto Serif Bengali',serif; }
+      .login-card p { margin:0 0 22px; color:#5B6459; }
+      .login-card label { display:block; margin:14px 0 6px; color:#0F3D2E; font-weight:600; }
+      .login-card input { width:100%; box-sizing:border-box; padding:12px; border:1px solid #cfcfcf; border-radius:9px; font:16px 'Hind Siliguri',sans-serif; }
+      .login-card button { width:100%; margin-top:20px; padding:12px; border:0; border-radius:9px; background:#0F3D2E; color:white; font:600 16px 'Hind Siliguri',sans-serif; cursor:pointer; }
+      .login-card button:disabled { opacity:.65; cursor:wait; }
+      #login-error { display:none; margin-top:14px; padding:10px; border-radius:8px; color:#8b1d1d; background:#fff0f0; font-size:14px; }
+      #admin-logout-button { position:fixed; top:12px; right:16px; z-index:20000; padding:9px 14px; border:1px solid #e5d9a8; border-radius:9px; background:#C9A227; color:#0F3D2E; font:600 14px 'Hind Siliguri',sans-serif; cursor:pointer; box-shadow:0 3px 12px #0002; }
+      @media(max-width:600px){ .login-card{padding:22px;} }
+      /* লগআউট এখন ৩-দাগ মেনুর ভেতরে — আগের ভাসমান বাটনের স্টাইল বাতিল */
+      .admin-quick-menu #admin-logout-button{ position:static !important; inset:auto !important; width:100%; margin-top:4px; padding:11px 12px !important; border:1px solid #efc9c4 !important; border-radius:9px; background:#fdecea !important; color:#a12626 !important; font:600 .88rem 'Hind Siliguri',sans-serif !important; text-align:left; box-shadow:none !important; opacity:1 !important; cursor:pointer; }
+      .admin-quick-menu #admin-logout-button:hover{ background:#f8d9d5 !important; }
+
+      /* রিলোডে লগইন ফর্ম ঝিলিক দেয় না: লগইন অবস্থা জানা না পর্যন্ত শুধু "লোড হচ্ছে" দেখায় */
+      #login-screen .auth-splash{ display:none; text-align:center; color:#fff; font-family:'Hind Siliguri',sans-serif; }
+      #login-screen .auth-splash img{ width:84px; height:84px; border-radius:50%; object-fit:cover; border:3px solid #c9a227; background:#fff; }
+      #login-screen .auth-splash p{ margin:14px 0 0; font-size:1.05rem; opacity:.92; }
+      #login-screen .auth-spin{ width:34px; height:34px; margin:16px auto 0; border:4px solid rgba(255,255,255,.25); border-top-color:#c9a227; border-radius:50%; animation:authspin .9s linear infinite; }
+      @keyframes authspin{ to{ transform:rotate(360deg); } }
+      body.auth-checking #login-screen .login-card{ display:none; }
+      body.auth-checking #login-screen .auth-splash{ display:block; }
+    </style>
+
+    <style id="attendance-styles">
+        /* ================= হাজিরা খাতা (নতুন) ================= */
+        .att-statusbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+        .att-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:600}
+        .att-pill-green{background:#e7f3e8;color:#1b5e42}
+        .att-pill-orange{background:#fdf0d5;color:#8a6d1a}
+        .att-pill-blue{background:#e3eefb;color:#1d4e89}
+        .att-pill-red{background:#fdecea;color:#a12626}
+        .att-pill-grey{background:#eef0ea;color:#5c665e}
+        .att-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+        .att-subtab{font-family:'Hind Siliguri',sans-serif;background:#eef0ea;border:1px solid #d8dccf;color:#1f2b24;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.9rem;font-weight:600}
+        .att-subtab.active{background:#0f3d2e;color:#fff;border-color:#0f3d2e}
+        .att-note{background:#f6f3e8;border:1px solid #e5dfca;border-radius:10px;padding:10px 12px;margin:10px 0;color:#5c665e;line-height:1.7}
+        .att-warn{background:#fdf0d5;border:1px solid #e0bd54;border-radius:10px;padding:12px;margin:10px 0;color:#6d5a10;line-height:1.7}
+        .att-class-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+        .att-class-card{font-family:'Hind Siliguri',sans-serif;background:#fff;border:2px solid #d8dccf;border-radius:12px;padding:12px 6px;cursor:pointer;font-size:.95rem;font-weight:600;color:#1f2b24;display:flex;flex-direction:column;align-items:center;gap:4px}
+        .att-class-card.on{border:2px solid #c9a227;background:#1b5e42;color:#fff;box-shadow:0 2px 8px rgba(27,94,66,.35)}
+        .att-take-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
+        .att-counts{font-size:.95rem}
+        .att-c-green{color:#1b5e42}
+        .att-c-red{color:#a12626}
+        .att-c-yellow{color:#8a6d1a}
+        .att-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+        .att-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e5dfca;border-radius:12px;padding:8px 10px}
+        .att-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #c9a227;flex:none}
+        .att-photo-fallback{display:flex;align-items:center;justify-content:center;background:#1b5e42;color:#fff;font-weight:700;font-size:1.1rem}
+        .att-student{flex:1;min-width:0}
+        .att-roll{font-size:.78rem;color:#5c665e}
+        .att-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .att-status-btns{display:flex;gap:6px;flex-wrap:wrap}
+        .att-st-btn{font-family:'Hind Siliguri',sans-serif;border:1px solid #d8dccf;background:#f6f6f2;border-radius:999px;padding:7px 10px;cursor:pointer;font-size:.82rem;font-weight:600}
+        .att-st-present.on{background:#1b5e42;color:#fff;border-color:#1b5e42}
+        .att-st-absent.on{background:#a12626;color:#fff;border-color:#a12626}
+        .att-st-leave.on{background:#c9a227;color:#0f3d2e;border-color:#c9a227}
+        .att-st-btn:disabled{opacity:.45;cursor:not-allowed}
+        .att-summary{background:#e7efe8;border-radius:10px;padding:10px 12px;margin:10px 0}
+        .att-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+        .att-pending-card{background:#fff;border:1px solid #e5dfca;border-radius:12px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+        .att-conflict{background:#fdecea;border:1px solid #e0a49a;border-radius:10px;padding:10px;margin:6px 0}
+        .att-hol-classes{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:12px 0 4px;padding:10px 12px;border:1px solid #e5dfca;border-radius:12px;background:#f6f3e8}
+        .att-hol-classes legend{font-weight:600;color:#0f3d2e;padding:0 6px}
+        .att-hol-classes label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #d8dccf;border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
+        .att-hol-classes input{width:18px;height:18px;accent-color:#1b5e42}
+        .att-holiday-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #e5dfca;border-radius:10px;padding:10px 12px;margin:8px 0}
+        .att-report-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}
+        .att-report-table th,.att-report-table td{border:1px solid #d8dccf;padding:7px 8px;text-align:left}
+        .att-report-table th{background:#0f3d2e;color:#fff}
+        .att-report-table tr:nth-child(even){background:#f6f3e8}
+        /* ================= মোবাইল Bottom Navigation (নতুন) ================= */
+        .att-bnav{display:none}
+        .att-more-sheet{display:none}
+        @media (max-width:768px){
+            /* এই ৩টি ট্যাব মোবাইলে নিচের Bottom Nav-এ আছে — উপরে লুকানো (বাটন থাকে, কারণ নিচের বাটন এগুলোই click করে) */
+            .tabs .tab-btn[data-tab="attendance"],.tabs .tab-btn[data-tab="sms"],.tabs .tab-btn[data-tab="online-payments"]{display:none !important}
+            body{padding-bottom:calc(64px + env(safe-area-inset-bottom)) !important}
+            #admin-logout-button{bottom:calc(68px + env(safe-area-inset-bottom)) !important;top:auto !important}
+            .att-bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:21000;background:#fff;border-top:2px solid #c9a227;box-shadow:0 -4px 16px rgba(15,61,46,.14);padding:4px 4px calc(4px + env(safe-area-inset-bottom));font-family:'Hind Siliguri',sans-serif}
+            .att-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;color:#657067;background:none;border:0;font-size:.62rem;font-weight:600;line-height:1.2;border-radius:10px;cursor:pointer;position:relative}
+            .att-bnav button.on{color:#0f3d2e;background:#e7efe8}
+            .att-bnav-badge{position:absolute;top:0;right:calc(50% - 22px);background:#a12626;color:#fff;border-radius:999px;font-size:.6rem;min-width:15px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+            .att-more-sheet{display:block;position:fixed;inset:0;z-index:20999;pointer-events:none}
+            .att-more-sheet .att-more-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
+            .att-more-sheet .att-more-panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .2s;box-shadow:0 -8px 30px rgba(0,0,0,.2);max-height:70vh;overflow:auto}
+            .att-more-sheet.open{pointer-events:auto}
+            .att-more-sheet.open .att-more-backdrop{opacity:1}
+            .att-more-sheet.open .att-more-panel{transform:translateY(0)}
+            .att-more-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#0f3d2e;margin-bottom:8px}
+            .att-more-x{border:0;background:#eef0ea;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:.9rem}
+            .att-more-panel button,.att-more-panel a{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eee;font-family:'Hind Siliguri',sans-serif;font-size:1rem;color:#1f2b24;padding:12px 4px;cursor:pointer;text-decoration:none}
+            .att-class-cards{grid-template-columns:repeat(2,1fr)}
+        }
+        @media (min-width:769px){
+            .att-bnav,.att-more-sheet{display:none !important}
+        }
+        @media print{
+            body *{visibility:hidden}
+            #attReportPrint,#attReportPrint *{visibility:visible}
+            #attReportPrint{position:absolute;left:0;top:0;width:100%;background:#fff}
+        }
+    </style>
+
+
+<style>
+    /* ================= VISITOR DETAILS MENU ================= */
+    .visitor-counter-card{display:flex;align-items:center;justify-content:flex-end;width:auto;max-width:none;margin:0;padding:0;background:transparent;border:0;box-shadow:none;position:absolute;top:10px;right:118px;z-index:1200}
+    .visitor-counter-info{display:none}
+    .visitor-counter-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .visitor-more-btn{position:relative;width:58px;height:54px;flex:0 0 58px;border:1px solid rgba(201,162,39,.55);border-radius:14px;background:linear-gradient(145deg,#0f3d2e,#1b6848);box-shadow:0 5px 14px rgba(15,61,46,.18);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:9px 8px 5px;gap:4px;cursor:pointer;transition:.18s ease}
+    .visitor-more-btn:hover{background:linear-gradient(145deg,#c9a227,#e0bd54);border-color:#c9a227;transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,61,46,.22)}
+    .visitor-more-btn .visitor-menu-line{width:22px;height:2px;border-radius:2px;background:#fff;display:block;transition:.18s ease}
+    .visitor-more-btn:hover .visitor-menu-line{background:#0f3d2e}
+    #siteVisitCount{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f8e9b5;font-size:.76rem;font-weight:800;line-height:1.1;text-align:center}
+    .visitor-more-btn:hover #siteVisitCount{color:#0f3d2e}
+    .visitor-modal{display:none;position:fixed;inset:0;z-index:3000;align-items:center;justify-content:center;padding:14px}
+    .visitor-modal.show{display:flex}
+    .visitor-modal-backdrop{position:absolute;inset:0;background:rgba(8,22,15,.65);backdrop-filter:blur(3px)}
+    .visitor-modal-box{position:relative;width:min(760px,100%);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid #e7dfca;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28);animation:visitorPop .18s ease}
+    @keyframes visitorPop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+    .visitor-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px;background:linear-gradient(135deg,#0f3d2e,#1b6848);color:#fff}
+    .visitor-modal-head h3{margin:0;font-family:'Noto Serif Bengali',serif;font-size:1.12rem;color:#fff}
+    .visitor-modal-head p{margin:4px 0 0;color:#e7e9dc;font-size:.78rem}
+    .visitor-close-btn{border:0;background:rgba(255,255,255,.15);color:#fff;width:34px;height:34px;border-radius:10px;font-size:1.5rem;line-height:1;cursor:pointer}
+    .visitor-modal-tools{display:flex;gap:9px;padding:13px 16px;border-bottom:1px solid #eee9dc;background:#fcfbf7}
+    .visitor-modal-tools input{min-width:0;flex:1;font-family:'Hind Siliguri',sans-serif}
+    .visitor-list{padding:13px 16px 18px;overflow:auto;display:grid;gap:9px}
+    .visitor-item{display:grid;grid-template-columns:42px 1fr;gap:10px;padding:12px;border:1px solid #e8e2d4;border-radius:12px;background:#fff}
+    .visitor-item-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#e7efe8;color:#0f3d2e;font-size:1.1rem}
+    .visitor-item-main{min-width:0}
+    .visitor-item-title{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#0f3d2e;font-weight:700;font-size:.9rem}
+    .visitor-item-meta{margin-top:5px;color:#5b6459;font-size:.78rem;line-height:1.65;overflow-wrap:anywhere}
+    .visitor-item-date{color:#8a8069;font-size:.7rem;margin-top:4px}
+    .visitor-item-actions{display:flex;justify-content:flex-end;margin-top:8px}
+    .visitor-delete-btn{border:1px solid #e7caca;background:#fff5f5;color:#a12626;border-radius:8px;padding:5px 10px;font:600 .75rem 'Hind Siliguri',sans-serif;cursor:pointer}
+    .visitor-delete-btn:hover{background:#a12626;color:#fff}
+    .visitor-empty{padding:28px 12px;text-align:center;color:#6b746d;font-size:.86rem;border:1px dashed #d9d2c2;border-radius:12px;background:#fbfaf6}
+    .admin-quick-menu{display:none;position:absolute;right:0;top:62px;z-index:3100;width:220px;padding:8px;background:#fff;border:1px solid #e7dfca;border-radius:13px;box-shadow:0 14px 35px #0002}
+    .admin-quick-menu.show{display:grid;gap:7px}
+    .admin-quick-menu button{width:100%;border:0;border-radius:9px;padding:11px 12px;text-align:left;background:#f5f8f5;color:#0f3d2e;font:600 .88rem 'Hind Siliguri',sans-serif;cursor:pointer}
+    .admin-quick-menu button:hover{background:#e7efe8}
+    .visitor-counter-card{position:relative}
+    .feedback-admin-list{padding:14px 16px 18px;overflow:auto;display:grid;gap:10px}
+    .feedback-admin-item{padding:13px;border:1px solid #e8e2d4;border-radius:12px;background:#fff}
+    .feedback-admin-message{white-space:pre-wrap;overflow-wrap:anywhere;color:#27352b;font-size:.9rem;line-height:1.75}
+    .feedback-admin-meta{margin-top:8px;color:#657067;font-size:.76rem;line-height:1.7}
+    .feedback-admin-actions{display:flex;justify-content:flex-end;margin-top:9px}
+    .feedback-admin-delete{border:1px solid #e7caca;background:#fff5f5;color:#a12626;border-radius:8px;padding:5px 10px;font:600 .75rem 'Hind Siliguri',sans-serif;cursor:pointer}
+    .feedback-admin-delete:hover{background:#a12626;color:#fff}
+    .feedback-modal{display:none;position:fixed;inset:0;z-index:3100;align-items:center;justify-content:center;padding:14px}
+    .feedback-modal.show{display:flex}
+    .feedback-modal-backdrop{position:absolute;inset:0;background:rgba(8,22,15,.65);backdrop-filter:blur(3px)}
+    .feedback-modal-box{position:relative;width:min(760px,100%);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid #e7dfca;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+    .feedback-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px;background:linear-gradient(135deg,#0f3d2e,#1b6848);color:#fff}
+    .feedback-modal-head h3{margin:0;font-family:'Noto Serif Bengali',serif;font-size:1.12rem;color:#fff}
+    .feedback-modal-head p{margin:4px 0 0;color:#e7e9dc;font-size:.78rem}
+    .feedback-modal-tools{display:flex;gap:9px;padding:13px 16px;border-bottom:1px solid #eee9dc;background:#fcfbf7}
+    .feedback-modal-tools input{min-width:0;flex:1;font-family:'Hind Siliguri',sans-serif}
+    .feedback-admin-list{min-height:100px}
+
+    @media(max-width:600px){.visitor-counter-card{top:8px;right:92px;margin:0;padding:0}.visitor-more-btn{width:48px;height:48px;flex-basis:48px;border-radius:12px;padding-top:7px}.admin-quick-menu{top:54px;right:0}.visitor-modal{padding:7px;align-items:flex-end}.visitor-modal-box{max-height:90vh;border-radius:16px 16px 10px 10px}.visitor-modal-head{padding:14px}.visitor-modal-tools{padding:10px;flex-wrap:wrap}.visitor-modal-tools input{flex-basis:100%}.visitor-list{padding:10px}.visitor-item{padding:10px;grid-template-columns:34px 1fr}.visitor-item-icon{width:34px;height:34px}}
+\n</style>
+<style id="visitor-menu-position-fix">
+/* ৩ লাইনের মেনু: উপরের ডান পাশে স্থির অবস্থান */
+.topbar { overflow: visible !important; }
+#siteVisitCounterCard.visitor-counter-card {
+  position: absolute !important;
+  top: 10px !important;
+  right: 112px !important;
+  left: auto !important;
+  z-index: 25000 !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+#visitorMoreBtn.visitor-more-btn {
+  width: 48px; height: 48px; flex: 0 0 48px;
+  padding: 8px 6px 4px; border-radius: 12px;
+}
+#adminQuickMenu.admin-quick-menu {
+  position: absolute !important; top: 54px !important; right: 0 !important; left: auto !important;
+  z-index: 26000 !important;
+}
+@media (max-width: 600px) {
+  #siteVisitCounterCard.visitor-counter-card {
+    top: 8px !important; right: 12px !important;
+  }
+  #visitorMoreBtn.visitor-more-btn { width: 44px; height: 44px; flex-basis: 44px; }
+  #adminQuickMenu.admin-quick-menu { top: 50px !important; right: 0 !important; width: min(220px, calc(100vw - 24px)); }
+}
+</style>
+
+    <link rel="stylesheet" href="design-upgrade.css">
+    <!-- ===== PWA (অ্যাডমিন অ্যাপ) ===== -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f3d2e">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="হামরা অ্যাডমিন">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <script src="pwa-admin.js" defer></script>
+    <script src="exam-routine-admin.js" defer></script>
+    <script src="attendance-db.js" defer></script>
+    <script src="attendance.js" defer></script>
+    <style id="att-mobile-v2">
+        /* ===== হাজিরা: মোবাইল-ফার্স্ট ডিজাইন (v2) ===== */
+        #panel-attendance .card{padding:14px}
+        #panel-attendance .att-subtabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px -4px;padding:2px 4px 6px;scrollbar-width:none}
+        #panel-attendance .att-subtabs::-webkit-scrollbar{display:none}
+        #panel-attendance .att-subtab{flex:none;white-space:nowrap;padding:9px 14px;font-size:.88rem}
+        #panel-attendance .att-controls input,#panel-attendance .att-controls select{min-height:44px;font-size:1rem}
+        #panel-attendance .att-controls label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:#3b4a40}
+        #panel-attendance #attDate{width:100%}
+        .att-class-cards{grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+        .att-class-card{padding:9px 2px;font-size:.78rem;line-height:1.25;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center}
+        .att-class-ic{font-size:1.15rem}
+        .att-take-head2{margin:8px 0 6px}
+        .att-th-title{font-size:1.02rem;color:#0f3d2e}
+        .att-th-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+        .att-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+        .att-stat{border-radius:12px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;line-height:1.2}
+        .att-stat b{font-size:1.35rem}
+        .att-stat span{font-size:.66rem;font-weight:600}
+        .att-stat-p{background:#e3f3e8;color:#14683f}.att-stat-a{background:#fde7e4;color:#b3201a}
+        .att-stat-l{background:#fdf0d5;color:#8a6d1a}.att-stat-t{background:#eef0ea;color:#3b4a40}
+        .att-allpresent{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #c9a227;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+        .att-allpresent.on{background:#e3f3e8;border-color:#1b5e42}
+        .att-allpresent input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0;left:0;top:0}
+        .att-allpresent-box{flex:none;width:30px;height:30px;border-radius:8px;border:2.5px solid #1b5e42;background:#fff;display:grid;place-items:center;transition:.15s}
+        .att-allpresent input:checked + .att-allpresent-box{background:#1b5e42}
+        .att-allpresent input:checked + .att-allpresent-box::after{content:"✓";color:#fff;font-size:1.2rem;font-weight:800;line-height:1}
+        .att-allpresent-txt{display:flex;flex-direction:column;font-weight:700;font-size:1.05rem;color:#0f3d2e;line-height:1.3}
+        .att-allpresent-txt small{font-weight:400;font-size:.74rem;color:#5c665e}
+        .att-list{gap:6px;margin:8px 0 12px}
+        .att-row{padding:6px 8px;gap:8px;border-radius:12px;border-left:5px solid #d8dccf}
+        .att-row.is-present{border-left-color:#1b5e42;background:#f4fbf6}
+        .att-row.is-absent{border-left-color:#b3201a;background:#fff3f1}
+        .att-row.is-leave{border-left-color:#c9a227;background:#fffaea}
+        .att-photo{width:38px;height:38px;border-width:1.5px}
+        .att-name{font-size:.95rem;white-space:normal;line-height:1.25;display:-webkit-box;line-clamp:2;-webkit-box-orient:vertical}
+        .att-roll{font-size:.7rem}
+        .att-status-btns{flex-wrap:nowrap;gap:5px;flex:none}
+        .att-st-btn{width:44px;height:44px;padding:0;border-radius:12px;font-size:1.05rem;font-weight:800;display:grid;place-items:center;border:2px solid #d8dccf;background:#fff;color:#5c665e;-webkit-tap-highlight-color:transparent}
+        .att-st-present{color:#1b5e42;border-color:#b7d9c4}.att-st-absent{color:#b3201a;border-color:#efc3be}.att-st-leave{color:#8a6d1a;border-color:#ead9a3}
+        .att-st-btn:active{transform:scale(.93)}
+        .att-actionbar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));z-index:50;background:rgba(255,255,255,.97);border:1px solid #e5dfca;border-radius:16px;box-shadow:0 -6px 18px rgba(15,61,46,.14);padding:8px;margin-top:10px}
+        .att-unmarked{text-align:center;color:#b3201a;font-weight:700;font-size:.8rem;margin-bottom:6px}
+        .att-actionbar-btns{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:6px}
+        .att-actionbar .btn{min-height:46px;padding:8px 10px;font-size:.88rem;white-space:nowrap}
+        .att-btn-danger{background:#b3201a;color:#fff;border:0;border-radius:10px;min-height:46px;padding:0 18px;font-weight:700;font-family:'Hind Siliguri',sans-serif;cursor:pointer}
+        .att-btn-danger:disabled{opacity:.6}
+        .att-clean-form{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+        .att-del-btn{color:#b3201a !important;border-color:#e7caca !important}
+        /* মাসিক গ্রিড (স্ক্রিনে) */
+        .att-grid-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid #d8dccf;border-radius:10px;max-height:70vh}
+        table.att-grid{border-collapse:separate;border-spacing:0;font-size:.76rem;min-width:max-content}
+        table.att-grid th,table.att-grid td{border-right:1px solid #e1e4da;border-bottom:1px solid #e1e4da;text-align:center;padding:0;min-width:25px;height:30px}
+        table.att-grid thead th{position:sticky;top:0;background:#0f3d2e;color:#fff;z-index:2}
+        table.att-grid thead th.g-holiday{background:#7b817b}
+        table.att-grid .g-roll{position:sticky;left:0;min-width:34px;background:#f4f6f2;z-index:1;font-weight:700}
+        table.att-grid .g-name{position:sticky;left:34px;min-width:118px;max-width:150px;text-align:left;padding:0 6px;background:#fff;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;box-shadow:2px 0 0 #d8dccf}
+        table.att-grid thead .g-roll,table.att-grid thead .g-name{background:#0f3d2e;color:#fff;z-index:3}
+        table.att-grid td.g-holiday{background:#e4e6e1}
+        table.att-grid td.g-P{color:#0b6b3a;font-weight:700}
+        table.att-grid td.g-A{color:#b3201a;background:#fbd9d5;font-weight:800}
+        table.att-grid td.g-L{color:#8a6d1a;background:#fdf0d5;font-weight:700}
+        table.att-grid .g-tot{min-width:30px;font-weight:700;background:#f4f6f2}
+        table.att-grid .g-tp{color:#0b6b3a}table.att-grid .g-ta{color:#b3201a}table.att-grid .g-tl{color:#8a6d1a}
+        @media (min-width:769px){
+            .att-actionbar{bottom:8px}
+            .att-class-cards{max-width:560px}
+            .att-list{display:grid;grid-template-columns:repeat(2,1fr)}
+        }
+        @media print{ .att-actionbar,.att-bnav{display:none !important} }
+    </style>
+    <style id="modal-center-fix">
+/* ভিজিটর/মতামত পপআপ সবসময় পর্দার মাঝখানে */
+.visitor-modal, .feedback-modal { align-items:center !important; justify-content:center !important; }
+.visitor-modal-box, .feedback-modal-box { margin:auto !important; border-radius:18px !important; max-height:88vh; }
+@media (max-width:600px){
+  .visitor-modal, .feedback-modal { padding:10px !important; align-items:center !important; }
+  .visitor-modal-box, .feedback-modal-box { border-radius:16px !important; max-height:86vh; }
+}
+</style>
+<style id="result-builder-v2">
+/* ===== Result Builder V2 — responsive, green-gold theme ===== */
+#panel-results .rb-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 12px;margin-bottom:6px}
+#panel-results .rb-class-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+#panel-results .rb-class-bar button{border:1px solid var(--line);background:var(--paper);color:var(--green-deep);font-family:'Hind Siliguri',sans-serif;font-weight:600;font-size:.85rem;line-height:1.3;padding:6px 14px;border-radius:999px;cursor:pointer}
+#panel-results .rb-class-bar button:hover{border-color:var(--green)}
+#panel-results .rb-class-bar button.active{background:var(--green);border-color:var(--green-deep);color:#fff}
+#panel-results .rb-tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--green-deep);font-family:'Hind Siliguri',sans-serif;font-weight:600;font-size:.92rem;padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#panel-results .rb-tab.active{background:var(--green);border-color:var(--green-deep);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+#panel-results .rb-pane{display:none}
+#panel-results .rb-pane.active{display:block}
+#panel-results .rb-card{padding:20px}
+#panel-results .rb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+#panel-results .rb-marks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+#panel-results .rb-mark-card{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#panel-results .rb-mark-label{font-weight:600;color:var(--green-deep);font-size:.92rem}
+#panel-results .rb-mark-label small{color:var(--ink-soft);font-weight:500}
+#panel-results .rb-mark-card input.result-mark{width:100%;min-height:46px;font-size:1.1rem;text-align:center}
+#panel-results .rb-absent{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink-soft);min-height:32px}
+#panel-results .rb-absent input{width:20px;height:20px;margin:0}
+#panel-results .rb-wide-btn{margin-top:16px;min-height:48px}
+#panel-results .rb-msg{margin-top:12px;font-size:.92rem;line-height:1.6;word-break:break-word}
+#panel-results .rb-hint{color:var(--ink-soft);font-size:.86rem;line-height:1.6}
+#panel-results .rb-error{color:var(--red);font-weight:600}
+#panel-results .rb-warn{background:#fff6dc;border:1px solid var(--gold);border-radius:8px;padding:8px 10px;color:#6b5200}
+#panel-results .rb-summary{margin:6px 0 10px;font-weight:600;color:var(--green-deep)}
+#panel-results .rb-selectall{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:.9rem}
+#panel-results .rb-selectall input,#panel-results .rb-check{width:22px;height:22px;margin:0;accent-color:var(--green)}
+#panel-results .rb-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+#panel-results .rb-table{width:100%;border-collapse:collapse;font-size:.92rem}
+#panel-results .rb-table th{background:var(--green-soft);color:var(--green-deep);text-align:left;padding:10px;white-space:nowrap;border-bottom:2px solid var(--gold)}
+#panel-results .rb-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+#panel-results .rb-sticky-wrap{max-height:72vh;overflow:auto}
+#panel-results .rb-sticky-wrap .rb-table th{position:sticky;top:0;z-index:6}
+#panel-results .rb-table tr:last-child td{border-bottom:none}
+#panel-results .rb-name{font-weight:600}
+#panel-results .rb-note{display:block;color:var(--red);font-weight:500;font-size:.78rem;margin-top:2px}
+#panel-results .rb-manual{display:block;color:var(--ink-soft);font-size:.72rem}
+#panel-results .rb-disabled{opacity:.55}
+#panel-results .rb-select,#panel-results .rb-roll{width:100%;min-width:110px;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:'Hind Siliguri',sans-serif;font-size:.9rem}
+#panel-results .rb-roll{min-width:90px}
+#panel-results .rb-actions{white-space:nowrap}
+@media (min-width:761px){
+  #panel-results .rb-marks-table{table-layout:auto;font-size:.82rem}
+  #panel-results .rb-marks-table th,#panel-results .rb-marks-table td{text-align:center;vertical-align:middle;padding:8px 3px;min-width:0}
+  #panel-results .rb-marks-table th{white-space:normal;line-height:1.3;font-size:.78rem;word-break:keep-all;overflow-wrap:break-word}
+  #panel-results .rb-marks-table th.rb-c-name,#panel-results .rb-marks-table td.rb-c-name{text-align:left;padding-left:8px;min-width:120px;width:14%}
+  #panel-results .rb-marks-table th.rb-c-roll,#panel-results .rb-marks-table td.rb-c-roll{text-align:center;width:44px}
+  #panel-results .rb-marks-table td.rb-subj-td{white-space:nowrap}
+  #panel-results .rb-marks-table .rb-select{min-width:0;width:92px;max-width:100%;font-size:.76rem;padding:4px 2px;min-height:34px}
+  #panel-results .rb-marks-table td.rb-actions{white-space:normal}
+  #panel-results .rb-marks-table td.rb-actions .btn{display:block;width:100%;margin:2px 0;padding:5px 6px;font-size:.76rem;white-space:nowrap}
+  #panel-results .rb-marks-table .rb-badge{padding:2px 7px;font-size:.72rem}
+}
+#panel-results .rb-subj-abs{color:var(--red);font-size:.78rem;font-weight:600}
+#panel-results .rb-marks-table td.rb-subj-td[data-editable-mark]{cursor:pointer}
+#panel-results .rb-marks-table td.rb-subj-td[data-editable-mark]:hover{background:#fdf6dd}
+#panel-results .rb-mark-input{width:64px;max-width:100%;min-height:36px;text-align:center;font-size:1rem;font-weight:600;padding:4px 2px;border:2px solid var(--gold);border-radius:8px;background:#fffdf4;color:var(--ink)}
+#panel-results .rb-table tr.rb-editing{background:#fffaf0}
+#panel-results .btn.rb-save-btn{background:var(--green);border-color:var(--green-deep);color:#fff}
+#panel-results .rb-table td.rb-ms-cell{display:none}
+.rb-ms-head{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;color:var(--ink-soft);font-size:.88rem}
+.rb-ms-head strong{color:var(--green-deep);font-size:1.05rem}
+.rb-ms-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.rb-ms-table th{background:var(--green-soft);color:var(--green-deep);text-align:left;padding:8px 10px;border-bottom:2px solid var(--gold)}
+.rb-ms-table th:last-child,.rb-ms-num{text-align:right}
+.rb-ms-table td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.rb-ms-table tfoot td{font-weight:700;background:var(--cream)}
+.rb-ms-btn{white-space:nowrap}
+#panel-results .rb-count{color:var(--ink-soft);font-size:.86rem}
+#panel-results .rb-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+#panel-results .rb-st-pass{background:#e4f3e8;color:#14733c}
+#panel-results .rb-st-fail{background:#fbe6e2;color:#a6402f}
+#panel-results .rb-st-absent{background:#eee;color:#555}
+#panel-results .rb-pub{background:var(--green-soft);color:var(--green-deep)}
+#panel-results .rb-draft{background:var(--gold-soft);color:#6b5200}
+#panel-results .rb-grad{background:var(--gold);color:#fff}
+#panel-results .rb-batch{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--cream)}
+#panel-results .rb-batch summary{cursor:pointer;font-weight:600;color:var(--green-deep);line-height:1.5}
+#panel-results .rb-batch .rb-table-wrap{margin-top:10px}
+#panel-results .rb-audit{padding-left:18px;line-height:2}
+#panel-results .rb-audit-box{margin-top:12px}
+.rb-modal{z-index:30000}
+.rb-modal-box{max-width:560px!important}
+.rb-modal-box h3{font-family:'Noto Serif Bengali',serif;color:var(--green-deep);margin:0 0 10px}
+.rb-modal-content{font-size:.94rem;line-height:1.65}
+.rb-modal-list{max-height:34vh;overflow:auto;padding-left:20px;margin:8px 0}
+.rb-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.rb-hist-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--cream)}
+.rb-hist-card h4{margin:0 0 6px;color:var(--green-deep)}
+.rb-hist-card p{margin:4px 0;font-size:.9rem}
+@media (max-width:760px){
+  #panel-results .rb-card{padding:14px;border-radius:12px}
+  #panel-results .rb-marks-grid{grid-template-columns:repeat(2,1fr)}
+  #panel-results .rb-table-wrap{border:none}
+  #panel-results .rb-table thead{display:none}
+  #panel-results .rb-table,#panel-results .rb-table tbody,#panel-results .rb-table tr,#panel-results .rb-table td{display:block;width:100%}
+  #panel-results .rb-table tr{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;margin-bottom:10px;padding:6px 10px;box-shadow:var(--shadow)}
+  #panel-results .rb-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed var(--line);padding:8px 2px;text-align:right}
+  #panel-results .rb-table td:last-child{border-bottom:none}
+  #panel-results .rb-table td::before{content:attr(data-label);font-weight:600;color:var(--ink-soft);font-size:.82rem;text-align:left;flex:0 0 auto}
+  #panel-results .rb-table td.rb-name{font-size:1rem}
+  #panel-results .rb-table td.rb-subj{display:none}
+  #panel-results .rb-table tr.rb-editing td.rb-subj{display:flex}
+  #panel-results .rb-table td.rb-ms-cell{display:flex}
+  #panel-results .rb-select,#panel-results .rb-roll{max-width:170px}
+  #panel-results .rb-actions{white-space:normal;flex-wrap:wrap;justify-content:flex-end}
+  .rb-modal-actions .btn{flex:1 1 100%}
+  .rb-modal-box{padding:18px!important}
+}
+@media (max-width:360px){
+  #panel-results .rb-marks-grid{grid-template-columns:1fr}
+  #panel-results .rb-tab{padding:9px 12px;font-size:.85rem}
+}
+    </style>
+<style id="notice-manager-easy">
+.nm-item{ flex-wrap:wrap; align-items:flex-start; gap:10px; }
+.nm-item .saved-notice-content{ flex:1 1 220px; min-width:0; }
+.nm-actions{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.nm-badge{ display:inline-block; margin-left:6px; padding:2px 10px; border-radius:999px; font-size:.72rem; font-weight:800; }
+.nm-badge.on{ background:#e1f4e8; color:#14573a; border:1px solid #b6dfc6; }
+.nm-badge.off{ background:#f1efe6; color:#6b6757; border:1px solid #ddd8c4; }
+.nm-item.nm-live{ border-left:4px solid #1b6848; }
+.nm-item.nm-draft{ border-left:4px solid #c9c3ad; }
+.nm-edit-area{ width:100%; margin-top:8px; font-family:'Hind Siliguri',sans-serif; }
+.nm-edit-bar{ display:flex; gap:6px; margin-top:6px; }
+</style>
+
+<style id="ledger-page-css">
+/* ================= বেতন খাতা — আলাদা পেজ ================= */
+body.ledger-page{ padding-top:0 !important; padding-bottom:0 !important; }
+body.ledger-page .topbar{ position:relative !important; height:auto !important; overflow:visible !important; padding:14px 18px 16px !important; }
+body.ledger-page .topbar .tabs,
+body.ledger-page .topbar .new-update,
+body.ledger-page .att-bnav,
+body.ledger-page .att-more-sheet{ display:none !important; }
+body.ledger-page .topbar .brand{ max-width:none; }
+body.ledger-page .topbar .brand img{ width:52px; height:52px; border-radius:50%; object-fit:cover; }
+body.ledger-page main{ max-width:none !important; width:100%; margin-top:0 !important; padding:16px 18px 40px !important; }
+body.ledger-page .panel{ display:none !important; }
+body.ledger-page #panel-fees{ display:block !important; }
+body.ledger-page #panel-fees > .card{ padding:18px 20px; }
+body.ledger-page #panel-fees > .card > h2,
+body.ledger-page #feeTopSub,
+body.ledger-page #classSelector{ display:none !important; }
+body.ledger-page #ledgerArea{ display:block !important; }
+
+.ledger-pagehead{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 14px; }
+.ledger-pagehead .lp-title{ display:flex; align-items:center; gap:12px; min-width:0; }
+.ledger-pagehead h1{ margin:0; font:700 1.5rem 'Noto Serif Bengali','Hind Siliguri',serif; color:#0f3d2e; }
+.ledger-pagehead .lp-sub{ margin:2px 0 0; color:#5c665e; font-size:.92rem; }
+.ledger-back{ display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px; background:#0f3d2e; color:#fff !important; text-decoration:none; font:600 .95rem 'Hind Siliguri',sans-serif; border:2px solid #c9a227; white-space:nowrap; }
+.ledger-back:hover{ background:#1b5e42; }
+.ledger-class-switch{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+.ledger-class-switch a{ padding:8px 16px; border-radius:999px; background:#eef0ea; border:1px solid #d8dccf; color:#1f2b24; text-decoration:none; font:600 .9rem 'Hind Siliguri',sans-serif; }
+.ledger-class-switch a.on{ background:#0f3d2e; color:#fff; border-color:#0f3d2e; }
+
+/* লেখার জন্য বড় জায়গা: টেবিল প্রায় পুরো স্ক্রিন জুড়ে, ঘরগুলো বড় */
+body.ledger-page .ledger-wrap{ max-height:calc(100vh - 250px); min-height:320px; }
+body.ledger-page table.ledger{ font-size:1rem; }
+body.ledger-page table.ledger td{ padding-top:14px; padding-bottom:14px; }
+body.ledger-page td.month-cell{ min-width:78px; height:54px; }
+@media (min-width:1100px){ body.ledger-page table.ledger{ width:100%; min-width:1100px; } }
+@media (max-width:768px){
+  body.ledger-page main{ padding:12px 8px 28px !important; }
+  body.ledger-page .topbar{ padding:10px 10px 12px !important; }
+  body.ledger-page .topbar .brand h1{ font-size:1rem; }
+  body.ledger-page .topbar .brand p{ font-size:.7rem; }
+  .ledger-pagehead h1{ font-size:1.2rem; }
+  body.ledger-page .ledger-wrap{ max-height:calc(100vh - 230px); }
+  body.ledger-page #panel-fees > .card{ padding:12px; }
+}
+/* ডেটা আসার আগে "শিক্ষার্থী নেই" বার্তা ঝিলিক দিয়ে না ওঠে */
+body.ledger-page:not(.ledger-ready) #ledgerWrap .empty-state{ display:none; }
+</style>
+</head>
+
+<body class="auth-locked auth-checking ledger-page">
+
+    <section id="login-screen" aria-label="অ্যাডমিন লগইন">
+      <div class="auth-splash" aria-live="polite"><img src="madrasa.jpeg" alt=""><p>লোড হচ্ছে…</p><div class="auth-spin"></div></div>
+      <form class="login-card" id="admin-login-form">
+        <h2>আল হামরা নূরানী মাদ্রাসা</h2>
+        <p>অ্যাডমিন প্যানেলে প্রবেশ করতে লগইন করুন</p>
+        <label for="admin-login-email">ইমেইল</label>
+        <input id="admin-login-email" type="email" autocomplete="username" required placeholder="আপনার ইমেইল" />
+        <label for="admin-login-password">পাসওয়ার্ড</label>
+        <input id="admin-login-password" type="password" autocomplete="current-password" required placeholder="আপনার পাসওয়ার্ড" />
+        <button id="admin-login-submit" type="submit">লগইন করুন</button>
+        <div id="login-error" role="alert"></div>
+      </form>
+    </section>
+    <script>
+      /* ইন্টারনেট/Firebase লোড না হলে ১২ সেকেন্ড পর লগইন ফর্ম দেখানো হবে (সবসময় আটকে থাকবে না) */
+      setTimeout(function(){ document.body.classList.remove('auth-checking'); }, 12000);
+    </script>
+
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="topbar">
+
+        <!-- TOP RIGHT VISITOR / FEEDBACK MENU -->
+        <div class="visit visitor-counter-card" id="siteVisitCounterCard">
+            <div class="visitor-counter-info">
+                <span class="visitor-counter-label">মোট ওয়েবসাইট ভিজিটর</span>
+            </div>
+            <button type="button" class="visitor-more-btn" id="visitorMoreBtn"
+                aria-label="মোট ওয়েবসাইট ভিজিটর ও বিস্তারিত তালিকা দেখুন" title="মোট ভিজিটর ও বিস্তারিত তালিকা">
+                <span class="visitor-menu-line"></span><span class="visitor-menu-line"></span><span class="visitor-menu-line"></span>
+                <strong id="siteVisitCount" aria-live="polite">লোড হচ্ছে...</strong>
+            </button>
+            <div class="admin-quick-menu" id="adminQuickMenu" aria-label="অতিরিক্ত মেনু">
+                <button type="button" id="openSiteContentBtn">🌐 সাইট কনটেন্ট সম্পাদনা</button>
+                <button type="button" id="openVisitorRecordsBtn">👥 ভিজিটরদের তথ্য দেখুন</button>
+                <button  type="button" id="openFeedbackRecordsBtn">💬 মতামতগুলো দেখুন</button>
+                  <a class="ai" href="ai-history.html">Ai history</a>
+                <button type="button" id="admin-logout-button" class="menu-logout-btn">🚪 লগআউট</button>
+            </div>
+        </div>
+
+
+        <div class="brand">
+
+            <img src="madrasa.jpeg" alt="logo">
+
+            <div>
+                <h1>আল হামরা নূরানী মাদ্রাসা, ধানুয়াখালী</h1>
+                <p>ছাত্র-ছাত্রী ভর্তি নিবন্ধন ও মাসিক বেতন খাতা</p>
+            </div>
+
+            <!-- new all update starts here -->
+            <div class="new-update">
+                <div>
+                    <h1 class="ay-bay"><a href="https://mubarakhosen285-afk.github.io/Al-hamra-Nurani-madrasa-calculate/"> আয়-ব্যয় হিসাব তৈরি</a></h1>
+                </div>
+                <div>
+                    <h1 class="ay-bay"><a href="#" onclick="document.querySelector('.tab-btn[data-tab=\'results\']').click(); return false;">ফলাফল তৈরি</a></h1>
+                </div>
+                <div>
+                    <h1 class="ay-bay"><a href="#" onclick="document.querySelector('.tab-btn[data-tab=\'routine\']').click(); return false;">পরীক্ষার রুটিন</a></h1>
+                </div>
+              
+            </div>
+        </div>
+
+        <div class="tabs">
+
+            <button class="tab-btn active" data-tab="fees">
+                বেতন খাতা
+            </button>
+
+            <button class="tab-btn" data-tab="students">
+                শিক্ষার্থী তালিকা
+            </button>
+
+            <button class="tab-btn" data-tab="sms">
+                SMS
+            </button>
+
+            <button class="tab-btn" data-tab="online-payments">
+                অনলাইন পেমেন্ট খাতা
+            </button>
+
+            <button class="tab-btn" data-tab="attendance">
+                📝 হাজিরা খাতা
+            </button>
+
+            <button class="tab-btn tab-corner" data-tab="admission">
+                + ভর্তি ফরম
+            </button>
+
+            <button class="tab-btn" data-tab="routine" type="button" style="display:none" tabindex="-1" aria-hidden="true">পরীক্ষার রুটিন</button>
+
+        </div>
+
+    </div>
+
+    <div class="storage-banner" id="storageBanner">
+        ⚠️ সতর্কতা: আপনার ব্রাউজারে স্থায়ী স্টোরেজ সক্রিয় নেই।
+        তথ্য লোকাল স্টোরেজে সংরক্ষিত হচ্ছে।
+    </div>
+    <!-- "ফলাফল তৈরি" হেডার-লিংক এই লুকানো ট্যাব-বাটন চাপে; সতর্কবার্তার ভেতর থেকে সরানো হয়েছে -->
+    <button class="tab-btn" data-tab="results" hidden style="display:none" tabindex="-1" aria-hidden="true">পরীক্ষার ফলাফল</button>
+
+    <main>
+        <div class="ledger-pagehead">
+            <div class="lp-title">
+                <div>
+                    <h1 id="ledgerPageTitle">বেতন খাতা</h1>
+                    <p class="lp-sub">যেকোনো মাসের ঘরে ক্লিক করে বেতন যোগ করুন।</p>
+                </div>
+            </div>
+            <a class="ledger-back" href="index.html">← সব শ্রেণিতে ফিরুন</a>
+        </div>
+        <nav class="ledger-class-switch" id="ledgerClassSwitch" aria-label="শ্রেণি পরিবর্তন"></nav>
+
+        <!-- ================= EXAM RESULTS (Result Builder V2) ================= -->
+        <section class="panel" id="panel-results">
+            <div class="rb-tabs" role="tablist">
+                <button type="button" class="rb-tab active" data-rb-tab="entry">📝 ফলাফল তৈরি</button>
+                <button type="button" class="rb-tab" data-rb-tab="list">📋 তালিকা ও প্রকাশ</button>
+                <button type="button" class="rb-tab" data-rb-tab="promote">🎓 শ্রেণি উন্নীতকরণ</button>
+                <button type="button" class="rb-tab" data-rb-tab="history">🗂️ শিক্ষার্থীর ইতিহাস</button>
+            </div>
+
+            <div class="rb-pane active" id="rb-pane-entry">
+            <div class="card rb-card">
+                <h2>পরীক্ষা নির্বাচন</h2>
+                <p class="sub">বছর, পরীক্ষা ও শ্রেণি নির্বাচন করুন। নম্বরের ভিত্তিতে মেধাস্থান স্বয়ংক্রিয়ভাবে নির্ধারিত হবে; সমান নম্বর হলে রোল নম্বর অনুযায়ী আলাদা স্থান হবে।</p>
+                <div class="rb-grid">
+                    <div class="field"><label for="resultYear">পরীক্ষার বছর</label><input id="resultYear" type="number" inputmode="numeric" min="2000" max="2100"></div>
+                    <div class="field"><label for="resultExam">পরীক্ষার নাম</label><select id="resultExam"><option>১ম সাময়িক পরীক্ষা</option><option>২য় সাময়িক পরীক্ষা</option><option>অর্ধ-বার্ষিক পরীক্ষা</option><option>বার্ষিক পরীক্ষা</option><option>মডেল পরীক্ষা</option></select></div>
+                    <div class="field"><label for="resultClass">শ্রেণি</label><select id="resultClass"><option value="">শ্রেণি বাছাই করুন</option><option>শিশু শ্রেণি</option><option>প্রথম শ্রেণি</option><option>দ্বিতীয় শ্রেণি</option><option>তৃতীয় শ্রেণি</option></select></div>
+                </div>
+            </div>
+
+                <div class="card rb-card">
+                    <h2>নম্বর ইনপুট</h2>
+                    <div class="rb-grid">
+                        <div class="field"><label for="resultStudent">শিক্ষার্থী (রোল অনুযায়ী)</label><select id="resultStudent"><option value="">আগে শ্রেণি বাছাই করুন</option></select></div>
+                        <div class="field"><label for="resultStatusMode">পাস/ফেইল স্ট্যাটাস</label>
+                            <select id="resultStatusMode"><option value="auto">অটোমেটিক (নম্বর অনুযায়ী)</option><option value="pass">উত্তীর্ণ (ম্যানুয়াল)</option><option value="fail">অনুত্তীর্ণ (ম্যানুয়াল)</option></select></div>
+                    </div>
+                    <div id="resultMarksFields" class="rb-marks-grid"></div>
+                    <button class="btn btn-primary rb-wide-btn" id="saveResultBtn" type="button">ফলাফল সংরক্ষণ করুন</button>
+                    <div id="resultAdminMsg" class="rb-msg"></div>
+                </div>
+            </div>
+
+            <div class="rb-pane" id="rb-pane-list">
+                <div class="card rb-card">
+                    <h2>নির্বাচিত পরীক্ষার ফলাফল</h2>
+                    <p class="sub">সব শিক্ষার্থীর ফলাফল তৈরি হলে তালিকা যাচাই করে প্রকাশ করুন। প্রতিটি শিক্ষার্থীর পাশে স্ট্যাটাস নিয়ন্ত্রণ আছে — পরিবর্তন করলে পাবলিক ফলাফল ও মার্কশিটেও সাথে সাথে আপডেট হবে।</p>
+                    <div class="rb-class-bar" id="rbClassBar">
+                        <button type="button" data-rb-class="শিশু শ্রেণি">শিশু শ্রেণি</button>
+                        <button type="button" data-rb-class="প্রথম শ্রেণি">প্রথম শ্রেণি</button>
+                        <button type="button" data-rb-class="দ্বিতীয় শ্রেণি">দ্বিতীয় শ্রেণি</button>
+                        <button type="button" data-rb-class="তৃতীয় শ্রেণি">তৃতীয় শ্রেণি</button>
+                    </div>
+                    <div id="adminSavedResults">শ্রেণি ও পরীক্ষা নির্বাচন করুন।</div>
+                    <button class="btn btn-primary rb-wide-btn" id="publishResultsBtn" type="button" data-net-hint="📶 ফলাফল প্রকাশের জন্য ইন্টারনেট লাগবে — নেট চালু করে আবার চাপুন">সব ফলাফল পাবলিক করুন</button>
+                    <button class="btn btn-gold rb-wide-btn" id="downloadResultPdfBtn" type="button" data-net-hint="📶 PDF তৈরি করতে ইন্টারনেট লাগবে — নেট চালু করে আবার চাপুন">📄 সবার ফলাফল PDF ডাউনলোড (A4)</button>
+                    <div id="publishResultMsg" class="rb-msg"></div>
+                </div>
+            </div>
+
+            <div class="rb-pane" id="rb-pane-promote">
+                <div class="card rb-card">
+                    <h2>শ্রেণি উন্নীতকরণ (Promote Students)</h2>
+                    <p class="sub">শুধু প্রকাশিত বার্ষিক ফলাফলের শিক্ষার্থীরা এখানে আসবে। আপনি যাদের টিক দেবেন কেবল তারাই পরের শ্রেণিতে যাবে; বাকিরা আগের শ্রেণিতেই থাকবে। পুরোনো শ্রেণির রোল, ফলাফল ও ফি হিসাব ইতিহাসে সংরক্ষিত থাকবে।</p>
+                    <div class="rb-grid">
+                        <div class="field"><label for="promotionYear">বার্ষিক পরীক্ষার বছর</label><input id="promotionYear" type="number" inputmode="numeric" min="2000" max="2100"></div>
+                        <div class="field"><label for="promotionClass">যে শ্রেণির ফলাফল</label><select id="promotionClass"><option value="">শ্রেণি বাছাই করুন</option><option>শিশু শ্রেণি</option><option>প্রথম শ্রেণি</option><option>দ্বিতীয় শ্রেণি</option><option>তৃতীয় শ্রেণি</option></select></div>
+                    </div>
+                    <div id="promotionList"></div>
+                    <div id="promotionActions" style="display:none"><button class="btn btn-primary rb-wide-btn" id="promoteStudentsBtn" type="button">নির্বাচিত শিক্ষার্থীদের পরবর্তী শ্রেণিতে পাঠান</button></div>
+                    <div id="promotionMsg" class="rb-msg"></div>
+                </div>
+                <div class="card rb-card">
+                    <h2>সাম্প্রতিক উন্নীতকরণ ও Undo</h2>
+                    <p class="sub">ভুল হলে এখান থেকে নিরাপদে আগের শ্রেণিতে ফিরিয়ে আনতে পারবেন।</p>
+                    <div id="promotionBatches"></div>
+                </div>
+            </div>
+
+            <div class="modal-overlay rb-modal" id="rbModal"><div class="modal-box rb-modal-box" id="rbModalBody"></div></div>
+        </section>
+
+        <!-- ================= EXAM ROUTINE (নতুন) ================= -->
+        <section class="panel" id="panel-routine">
+            <div class="card">
+                <h2>📅 পরীক্ষার রুটিন তৈরি</h2>
+                <p class="sub">তারিখ ও শ্রেণি অনুযায়ী বিষয় লিখে রুটিন সংরক্ষণ করুন। সংরক্ষণ করলেই পাবলিক পেজে দেখা যাবে না — নিচের তালিকা থেকে "পাবলিক করুন" চাপলে তবেই প্রকাশিত হবে।</p>
+                <div id="routineEditBanner" class="routine-edit-banner" style="display:none">✏️ আপনি একটি সংরক্ষিত রুটিন সম্পাদনা করছেন। শেষে "পরিবর্তন সংরক্ষণ করুন" চাপুন।</div>
+
+                <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+                    <div class="field"><label for="routineYear">পরীক্ষার বছর</label><input id="routineYear" type="number" min="2000" max="2100" inputmode="numeric"></div>
+                    <div class="field"><label for="routineExam">পরীক্ষার নাম</label>
+                        <select id="routineExam">
+                            <option>বার্ষিক পরীক্ষা</option>
+                            <option>১ম সাময়িক পরীক্ষা</option>
+                            <option>২য় সাময়িক পরীক্ষা</option>
+                            <option>অর্ধ-বার্ষিক পরীক্ষা</option>
+                            <option>মডেল পরীক্ষা</option>
+                        </select>
+                    </div>
+                    <div class="field"><label for="routineDefaultTime">⏰ পরীক্ষার সময় (পাবলিক পেজে শিরোনামের নিচে দেখাবে)</label><input id="routineDefaultTime" type="text" maxlength="80" placeholder="যেমন: সকাল ১০:০০ থেকে দুপুর ১২:৩০ পর্যন্ত"></div>
+                </div>
+                <div class="field" style="margin-top:12px"><label for="routineTitle">রুটিনের শিরোনাম (ঐচ্ছিক)</label><input id="routineTitle" type="text" maxlength="120" placeholder="ফাঁকা রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে"></div>
+
+                <h3 class="routine-sub">পরীক্ষার দিনসমূহ</h3>
+                <div id="routineRows" class="routine-rows"></div>
+                <button class="btn btn-ghost" id="routineAddRow" type="button">+ নতুন দিন যোগ করুন</button>
+
+                <div class="field" style="margin-top:16px"><label for="routineNote">বিশেষ নির্দেশনা (ঐচ্ছিক)</label><textarea id="routineNote" rows="3" maxlength="600" placeholder="যেমন: পরীক্ষার্থীরা ৩০ মিনিট আগে উপস্থিত হবে।"></textarea></div>
+
+                <div class="row-actions" style="margin-top:16px">
+                    <button class="btn btn-primary" id="routineSaveBtn" type="button">রুটিন সংরক্ষণ করুন</button>
+                    <button class="btn btn-ghost" id="routineResetBtn" type="button">ফাঁকা করুন</button>
+                </div>
+                <div id="routineMsg" class="routine-msg" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="card" style="margin-top:18px">
+                <h2>সংরক্ষিত রুটিন ও পাবলিক নিয়ন্ত্রণ</h2>
+                <p class="sub">একসময়ে একটি রুটিনই পাবলিক পেজে দেখা যাবে। নতুন রুটিন পাবলিক করলে আগেরটির জায়গা নেবে।</p>
+                <div id="routinePublicStatus" class="routine-status off"></div>
+                <div id="routineList" class="routine-list">লোড হচ্ছে...</div>
+            </div>
+
+            <datalist id="rt-list-c0"></datalist><datalist id="rt-list-c1"></datalist>
+            <datalist id="rt-list-c2"></datalist><datalist id="rt-list-c3"></datalist>
+        </section>
+
+        <!-- ================= ADMISSION ================= -->
+
+        <section class="panel" id="panel-admission">
+
+            <div class="card narrow">
+
+                <h2 id="admFormTitle">
+                    নতুন ভর্তি ফরম
+                </h2>
+
+                <p class="sub">
+                    সকল ঘর সঠিকভাবে পূরণ করুন।
+                    রোল নম্বর অনুযায়ী তথ্য বেতন খাতায় স্বয়ংক্রিয়ভাবে যুক্ত হবে।
+                </p>
+
+                <form id="admissionForm">
+
+                    <input type="hidden" id="editingRoll" value="">
+                    <input type="hidden" id="editingClass" value="">
+
+                    <div class="grid">
+
+                        <div class="field">
+                            <label>
+                                ছাত্র/ছাত্রীর নাম
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_name" required placeholder="যেমনঃ মোঃ ইয়াসিন আরাফাত">
+                        </div>
+
+                        <div class="field photo-field">
+                            <label>
+                                ছাত্র/ছাত্রীর ছবি
+                            </label>
+                            <input type="file" id="f_photo" accept="image/*">
+                            <div id="photoPreviewWrap" style="display:none;margin-top:8px;">
+                                <img id="photoPreview" alt="ছাত্রের ছবি" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);display:block;">
+                                <button type="button" class="btn btn-ghost btn-sm" id="removePhotoBtn" style="margin-top:7px;">ছবি বাদ দিন</button>
+                            </div>
+                            <div style="font-size:.75rem;color:var(--ink-soft);margin-top:5px;">JPG/PNG ছবি দিন। সংরক্ষণের আগে ছবি ছোট করে নেওয়া হবে।</div>
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                পিতার নাম
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_father" required placeholder="পিতার পূর্ণ নাম">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                রোল নম্বর
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_roll" required placeholder="যেমনঃ ১০১" inputmode="numeric">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                শ্রেণি
+                                <span class="req">*</span>
+                            </label>
+                            <select id="f_class" required>
+                                <option value="">
+                                    -- শ্রেণি বাছাই করুন --
+                                </option>
+                                <option value="শিশু শ্রেণি">
+                                    শিশু শ্রেণি
+                                </option>
+                                <option value="প্রথম শ্রেণি">
+                                    প্রথম শ্রেণি
+                                </option>
+                                <option value="দ্বিতীয় শ্রেণি">
+                                    দ্বিতীয় শ্রেণি
+                                </option>
+                                <option value="তৃতীয় শ্রেণি">
+                                    তৃতীয় শ্রেণি
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                মাসিক বেতন (টাকা)
+                            </label>
+                            <input type="number" id="f_fee" min="0" placeholder="যেমনঃ ৫০০" inputmode="numeric">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                গ্রাম
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_village" required placeholder="গ্রামের নাম">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                উপজেলা
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_upazila" required placeholder="উপজেলার নাম">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                জেলা
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_district" required placeholder="জেলার নাম">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                অভিভাবকের নাম
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_guardian" required placeholder="অভিভাবকের নাম">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                মোবাইল নম্বর
+                                <span class="req">*</span>
+                            </label>
+                            <input type="text" id="f_mobile" required placeholder="যেমনঃ ০১৭xxxxxxxx" inputmode="tel">
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                ভর্তির তারিখ
+                            </label>
+                            <input type="date" id="f_date">
+                        </div>
+
+                    </div>
+
+                    <div class="check-line" style="margin-top:18px;">
+                        <input type="checkbox" id="f_admission_sms" checked>
+                        <label for="f_admission_sms">
+                            ভর্তি নিশ্চিতকরণ SMS অভিভাবকের নম্বরে পাঠানো হবে
+                        </label>
+                    </div>
+
+                    <div class="row-actions">
+
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            ভর্তি ফরম সংরক্ষণ করুন
+                        </button>
+
+                        <button type="button" class="btn btn-ghost" id="clearFormBtn">
+                            ফাঁকা করুন
+                        </button>
+
+                    </div>
+
+                    <div class="msg" id="admMsg"></div>
+
+                    <div class="sms-status" id="admSmsStatus"></div>
+
+                </form>
+
+                <div id="pendingAdmBox" class="pending-adm-box" hidden></div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= STUDENT LIST ================= -->
+
+        <section class="panel" id="panel-students">
+
+            <div class="card">
+
+                <h2>
+                    শিক্ষার্থী তালিকা
+                </h2>
+
+                <p class="sub" id="studentsTopSub">
+                    প্রথমে একটি শ্রেণি বাছাই করুন —
+                    সেই শ্রেণির শিক্ষার্থী তালিকা দেখা যাবে।
+                </p>
+
+                <div class="class-selector" id="studentClassSelector"></div>
+
+                <div id="studentsListArea" style="display:none;">
+
+                    <div class="search-row">
+                        <input type="text" id="studentSearch" placeholder="রোল / নাম / মোবাইল দিয়ে খুঁজুন...">
+                    </div>
+
+                    <div id="studentsTableWrap" class="table-wrap">
+                        <div class="loading">
+                            তথ্য লোড হচ্ছে...
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= SMS CENTRE (নোটিশ + তাগাদা) ================= -->
+
+        <section class="panel" id="panel-sms">
+
+
+            <!-- ---------- পাবলিক নোটিস ম্যানেজার ---------- -->
+
+            <div class="card acc-card">
+
+                <div class="notice-manager">
+
+                    <div class="notice-manager-title acc-head" role="button" tabindex="0" aria-expanded="false">
+                        <h3>📢 পাবলিক নোটিস ম্যানেজার</h3>
+                        <span>এখান থেকে পাবলিক পেইজের স্ক্রলিং নোটিস ও নোটিস বক্স নিয়ন্ত্রণ করুন</span>
+                        <span class="acc-arrow" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="acc-body"><div class="acc-inner">
+
+                    <div class="notice-input-grid">
+
+                        <div class="field">
+                            <label>
+                                স্ক্রলিং নোটিস
+                            </label>
+
+                            <textarea
+                                id="scrollingNoticeInput"
+                                placeholder="স্ক্রলিং নোটিস লিখুন..."></textarea>
+
+                            <div class="notice-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    id="saveScrollingNoticeBtn">
+                                    স্ক্রলিং নোটিস যোগ করুন
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                নোটিস বক্স
+                            </label>
+
+                            <textarea
+                                id="noticeBoxInput"
+                                placeholder="নোটিস বক্সের নোটিস লিখুন..."></textarea>
+
+                            <div class="notice-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-gold btn-sm"
+                                    id="saveNoticeBoxBtn">
+                                    নোটিস বক্সে যোগ করুন
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="msg" id="publicNoticeMsg"></div>
+
+                    <div class="saved-notices" id="scrollingNoticeList"></div>
+
+                    <div class="saved-notices" id="noticeBoxList"></div>
+
+                    </div></div>
+
+                </div>
+
+            </div>
+
+            <!-- ---------- নোটিশ SMS ---------- -->
+
+            <div class="card acc-card">
+
+                <h2 class="acc-head" role="button" tabindex="0" aria-expanded="false">
+                    নোটিশ SMS
+                    <span class="acc-arrow" aria-hidden="true"></span>
+                </h2>
+
+                <div class="acc-body"><div class="acc-inner">
+
+                <p class="sub">
+                    নিজের লেখা যেকোনো বার্তা একসাথে সব অভিভাবকের নম্বরে পাঠান —
+                    ছুটি, পরীক্ষা, সভা বা যেকোনো ঘোষণা।
+                </p>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label>
+                            কাদের পাঠাবেন
+                        </label>
+                        <select id="notice_class"></select>
+                    </div>
+
+                    <div class="field">
+                        <label>
+                            দ্রুত নমুনা বার্তা
+                        </label>
+                        <select id="notice_template">
+                            <option value="">-- নিজে লিখব --</option>
+                            <option value="holiday">ছুটির ঘোষণা</option>
+                            <option value="exam">পরীক্ষার তারিখ</option>
+                            <option value="meeting">অভিভাবক সভা</option>
+                            <option value="fee">বেতন পরিশোধের অনুরোধ</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="field" style="margin-top:16px;">
+
+                    <label>
+                        কোন কোন নম্বরে যাবে (টিক দিয়ে বাছাই করুন)
+                    </label>
+
+                    <div class="recipient-tools">
+
+                        <input type="text" id="notice_search" placeholder="নাম / রোল / নম্বর দিয়ে খুঁজুন...">
+
+                        <button type="button" class="btn btn-ghost btn-sm" id="noticeSelectAll">
+                            সব নির্বাচন
+                        </button>
+
+                        <button type="button" class="btn btn-ghost btn-sm" id="noticeSelectNone">
+                            সব বাতিল
+                        </button>
+
+                    </div>
+
+                    <div class="recipient-box" id="noticeRecipientList"></div>
+
+                </div>
+
+                <div class="field" style="margin-top:14px;">
+
+                    <label>
+                        অতিরিক্ত নম্বর (তালিকার বাইরে — কমা দিয়ে লিখুন)
+                    </label>
+
+                    <input type="text" id="notice_extra" placeholder="যেমনঃ ০১৭xxxxxxxx, ০১৮xxxxxxxx">
+
+                </div>
+
+                <div class="field" style="margin-top:16px;">
+
+                    <label>
+                        বার্তা
+                        <span class="req">*</span>
+                    </label>
+
+                    <textarea id="notice_text" placeholder="এখানে নোটিশ লিখুন..."></textarea>
+
+                    <div class="hint-row">
+                        <span id="noticeCount"></span>
+                        <span id="noticeRecipients"></span>
+                    </div>
+
+                </div>
+
+                <div class="check-line">
+                    <input type="checkbox" id="notice_header" checked>
+                    <label for="notice_header">
+                        বার্তার শুরুতে মাদ্রাসার নাম যুক্ত থাকবে
+                    </label>
+                </div>
+
+                <div class="sms-preview" id="noticePreview"></div>
+
+                <div class="row-actions">
+
+                    <button type="button" class="btn btn-primary" id="noticeSendBtn" data-net-hint="📶 SMS পাঠাতে ইন্টারনেট লাগবে — নেট চালু করে আবার পাঠান">
+                        নোটিশ পাঠান
+                    </button>
+
+                    <button type="button" class="btn btn-ghost" id="noticeClearBtn">
+                        ফাঁকা করুন
+                    </button>
+
+                    <button type="button" class="btn btn-ghost btn-sm" id="noticeRefreshBtn">
+                        নম্বর তালিকা রিফ্রেশ
+                    </button>
+
+                </div>
+
+                <div class="progress-wrap" id="noticeProgressWrap">
+                    <div class="progress-track">
+                        <span class="progress-fill" id="noticeProgressFill"></span>
+                    </div>
+                    <div class="progress-text" id="noticeProgressText"></div>
+                </div>
+
+                <div class="msg" id="noticeMsg"></div>
+
+                <div class="send-log" id="noticeLog"></div>
+
+                <div class="sms-note">
+                    একই মোবাইল নম্বর একাধিক শিক্ষার্থীর জন্য থাকলে সেই নম্বরে একবারই SMS যাবে।
+                    নম্বর ছাড়া বা ভুল নম্বরের শিক্ষার্থী তালিকা থেকে বাদ পড়বে।
+                </div>
+
+            </div></div>
+
+            </div>
+
+            <!-- ---------- বেতন তাগাদা ---------- -->
+
+            <div class="card acc-card">
+
+                <h2 class="acc-head" role="button" tabindex="0" aria-expanded="false">
+                    চলতি মাসের বেতন তাগাদা
+                    <span class="acc-arrow" aria-hidden="true"></span>
+                </h2>
+
+                <div class="acc-body"><div class="acc-inner">
+
+                <p class="sub">
+                    মাস বাছাই করে বকেয়া তালিকা বের করুন, তারপর একসাথে সবাইকে
+                    তাগাদা SMS পাঠান। প্রত্যেকের বার্তায় তার নিজের বকেয়া টাকার অঙ্ক বসে যাবে।
+                </p>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label>কোন শ্রেণি</label>
+                        <select id="due_class"></select>
+                    </div>
+
+                    <div class="field">
+                        <label>কোন মাসগুলো ধরা হবে</label>
+                        <select id="due_scope">
+                            <option value="all">সব বকেয়া মাস (আগের বছরসহ)</option>
+                            <option value="year">শুধু নির্বাচিত বছরের বকেয়া</option>
+                            <option value="single">শুধু নির্বাচিত মাস</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>মাস (এই মাস পর্যন্ত)</label>
+                        <select id="due_month"></select>
+                    </div>
+
+                    <div class="field">
+                        <label>বছর</label>
+                        <select id="due_year"></select>
+                    </div>
+
+                </div>
+
+                <div class="row-actions">
+                    <button type="button" class="btn btn-gold" id="dueLoadBtn">
+                        বকেয়া তালিকা দেখুন
+                    </button>
+                </div>
+
+                <div class="due-summary" id="dueSummary" style="display:none;">
+
+                    <div class="stat-box">
+                        <div class="lbl">বকেয়া শিক্ষার্থী</div>
+                        <div class="val" id="dueCount">০</div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="lbl">নির্বাচিত</div>
+                        <div class="val" id="dueSelected">০</div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="lbl">মোট বকেয়া মাস</div>
+                        <div class="val" id="dueMonthsTotal">০</div>
+                    </div>
+
+                    <div class="stat-box gold">
+                        <div class="lbl">মোট বকেয়া</div>
+                        <div class="val" id="dueTotal">৳০</div>
+                    </div>
+
+                </div>
+
+                <div class="due-wrap" id="dueWrap" style="display:none;"></div>
+
+                <div class="sms-preview" id="duePreview" style="display:none;"></div>
+
+                <div class="row-actions" id="dueActions" style="display:none;">
+
+                    <button type="button" class="btn btn-alert" id="dueSendBtn" data-net-hint="📶 তাগাদা SMS পাঠাতে ইন্টারনেট লাগবে — নেট চালু করে আবার পাঠান">
+                        ⚠️ নির্বাচিতদের তাগাদা SMS পাঠান
+                    </button>
+
+                </div>
+
+                <div class="progress-wrap" id="dueProgressWrap">
+                    <div class="progress-track">
+                        <span class="progress-fill" id="dueProgressFill"></span>
+                    </div>
+                    <div class="progress-text" id="dueProgressText"></div>
+                </div>
+
+                <div class="msg" id="dueMsg"></div>
+
+                <div class="send-log" id="dueLog"></div>
+
+            </div></div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= FEE REGISTER ================= -->
+
+        <section class="panel active" id="panel-fees">
+
+            <div class="card">
+
+                <h2>
+                    বেতন খাতা
+                </h2>
+
+                <p class="sub" id="feeTopSub">
+                    একটি শ্রেণি বাছাই করুন — সেই শ্রেণির বেতন খাতা আলাদা পেজে খুলবে।
+                </p>
+
+                <div class="class-selector" id="classSelector"></div>
+
+                <div id="ledgerArea" style="display:none;">
+
+                    <div class="ledger-toolbar">
+
+                        <div class="year-switch">
+                            <button type="button" id="yearPrev">‹</button>
+                            <span class="year-label" id="yearLabel"></span>
+                            <button type="button" id="yearNext">›</button>
+                        </div>
+
+                        <input type="text" id="ledgerSearch" class="ledger-search" placeholder="রোল বা নাম দিয়ে খুঁজুন...">
+
+                        <div class="settle-box">
+
+                            <span class="settle-amt">
+                                সর্বশেষ হিসাবের পর আদায়ঃ
+                                <b id="settleAmt">৳০</b>
+                            </span>
+
+                            <button type="button" class="btn btn-gold btn-sm" id="settleBtn">
+                                হিসাব শেষ
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div id="feeMsg" class="msg"></div>
+                    <div id="pendingFeeBox" class="pending-adm-box" hidden></div>
+
+                    <div id="ledgerWrap" class="ledger-wrap">
+                        <div class="loading">
+                            বেতন খাতা লোড হচ্ছে...
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= ONLINE PAYMENT REGISTER (নতুন) ================= -->
+        <!-- আলাদা খাতা। অনুমোদন করলেই মূল বেতন খাতায় টাকা জমা হয় না। -->
+        <section class="panel" id="panel-online-payments">
+            <div class="card">
+                <h2>অনলাইন পেমেন্ট খাতা</h2>
+                <p class="sub">অভিভাবকদের বিকাশ পেমেন্টের আবেদন এখানে যাচাই করা হয়। অনুমোদন করলেই মূল বেতন খাতায় টাকা জমা হয় না — অ্যাডমিনকে মূল বেতন খাতায় নিজে টাকা জমা দিতে হয়, তারপর এখানে “মূল খাতায় জমা সম্পূর্ণ” করতে হয়।</p>
+
+                <div class="card" style="margin:14px 0">
+                    <h3 style="margin-top:0">বিকাশ নম্বর ও অনলাইন পেমেন্ট চালু/বন্ধ</h3>
+                    <p class="sub">বিকাশ নম্বর পরিবর্তন হলে এখান থেকে বদলান। অনলাইন পেমেন্ট বন্ধ থাকলে অভিভাবক “পরিশোধ করুন” বাটন দেখতে পাবেন না।</p>
+                    <div class="modal-form">
+                        <div class="field">
+                            <label>মাদ্রাসার বিকাশ (পার্সোনাল) নম্বর</label>
+                            <input type="text" id="opBkashNumber" inputmode="numeric" placeholder="যেমন 01XXXXXXXXX" style="width:100%;padding:10px">
+                        </div>
+                        <div class="field" style="margin-top:10px">
+                            <label><input type="checkbox" id="opEnabled"> অনলাইন পেমেন্ট চালু আছে</label>
+                        </div>
+                    </div>
+                    <div style="margin-top:12px">
+                        <button type="button" class="btn btn-primary" id="opSaveSettingsBtn">সেটিংস সংরক্ষণ করুন</button>
+                    </div>
+                    <div class="msg" id="opSettingsMsg"></div>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="all">সবগুলো (<span id="opCountAll">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="pending">যাচাই বাকি (<span id="opCountPending">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="approved">জমা বাকি (<span id="opCountApproved">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="completed">সম্পূর্ণ (<span id="opCountCompleted">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-op-filter="rejected">বাতিল (<span id="opCountRejected">০</span>)</button>
+                    <button type="button" class="btn btn-gold btn-sm" id="opRefreshBtn">↻ রিফ্রেশ</button>
+                </div>
+
+                <div id="opMsg" class="msg"></div>
+                <div id="opList"><div class="loading">অনলাইন পেমেন্ট খাতা লোড হচ্ছে...</div></div>
+            </div>
+        </section>
+
+        <section class="panel" id="panel-attendance">
+            <div class="card">
+                <h2>📝 হাজিরা খাতা</h2>
+                <p class="sub">শ্রেণি বেছে হাজিরা নিন — নেট না থাকলেও চলবে। নেট ফিরলে Pending হাজিরা নিজে থেকে Firebase-এ যাবে, আর সম্পূর্ণ হাজিরা পাবলিক পেজে প্রকাশিত হবে।</p>
+
+                <div class="att-statusbar">
+                    <span id="attNetBadge"></span>
+                    <span id="attPendingBadge"></span>
+                    <button type="button" class="btn btn-gold btn-sm" id="attSyncNowBtn">↻ এখনই Sync করুন</button>
+                </div>
+
+                <div class="att-subtabs">
+                    <button type="button" class="att-subtab active" data-att-view="take">✅ হাজিরা নিন</button>
+                    <button type="button" class="att-subtab" data-att-view="pending">Pending ও Sync</button>
+                    <button type="button" class="att-subtab" data-att-view="holidays">ছুটির দিন</button>
+                    <button type="button" class="att-subtab" data-att-view="report">📄 রিপোর্ট / PDF</button>
+                    <button type="button" class="att-subtab" data-att-view="clean">🗑️ মুছুন</button>
+                </div>
+
+                <div id="attViewTake" class="att-view">
+                    <div class="att-controls">
+                        <label style="font-weight:600">তারিখ
+                            <input type="date" id="attDate" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <div id="attClassCards" class="att-class-cards"></div>
+                    </div>
+                    <div id="attTakeArea"></div>
+                </div>
+
+                <div id="attViewPending" class="att-view" style="display:none">
+                    <p class="sub">এখানে ডিভাইসে সংরক্ষিত সব হাজিরা দেখা যায়। Pending হাজিরা Firebase-এ Sync না হওয়া পর্যন্ত মোছা হয় না।</p>
+                    <div id="attPendingList"></div>
+                </div>
+
+                <div id="attViewHolidays" class="att-view" style="display:none">
+                    <p class="sub">শুক্রবার নিজে থেকে ছুটি ধরা হয় না — প্রয়োজন হলে এখানে ছুটি যোগ করুন। ছুটির দিনে সেই শ্রেণির হাজিরা নেওয়া যাবে না, আর রিপোর্টে ছুটির দিন কার্যদিবসে গণনা হবে না। <b>শুধু কিছু শ্রেণি বন্ধ থাকলে</b> (যেমন পরীক্ষা না থাকায় শিশু শ্রেণি বন্ধ, কিন্তু বাকি শ্রেণি চালু) নিচে শুধু বন্ধ শ্রেণির টিক রাখুন — চালু শ্রেণির টিক তুলে দিন, সেই শ্রেণির হাজিরা আগের মতোই নেওয়া যাবে।</p>
+                    <div class="att-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+                        <label style="font-weight:600">তারিখ
+                            <input type="date" id="attHolDate" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <label style="font-weight:600">ছুটির ধরন
+                            <select id="attHolType" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                                <option>শুক্রবার</option>
+                                <option>সরকারি ছুটি</option>
+                                <option>বিশেষ ছুটি</option>
+                                <option>মাদ্রাসার ছুটি</option>
+                            </select>
+                        </label>
+                        <label style="font-weight:600">মন্তব্য (ঐচ্ছিক)
+                            <input type="text" id="attHolNote" placeholder="যেমন: ঈদের ছুটি" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <button type="button" class="btn btn-primary" id="attHolSaveBtn">ছুটি যোগ করুন</button>
+                    </div>
+                    <fieldset id="attHolClasses" class="att-hol-classes">
+                        <legend>কোন কোন শ্রেণি বন্ধ থাকবে?</legend>
+                        <label><input type="checkbox" data-hol-class="c0" checked> শিশু</label>
+                        <label><input type="checkbox" data-hol-class="c1" checked> প্রথম</label>
+                        <label><input type="checkbox" data-hol-class="c2" checked> দ্বিতীয়</label>
+                        <label><input type="checkbox" data-hol-class="c3" checked> তৃতীয়</label>
+                    </fieldset>
+                    <div id="attHolidayList"></div>
+                </div>
+
+                <div id="attViewReport" class="att-view" style="display:none">
+                    <p class="sub">শুধু সম্পূর্ণ হাজিরা আছে এমন দিন কার্যদিবস। যে দিন হাজিরা নেওয়া হয়নি, সে দিন গণনায় আসে না। ভর্তির আগের দিন ও ছুটির দিন বাদ যায়।</p>
+                    <div class="att-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+                        <label style="font-weight:600">ধরন
+                            <select id="attRepType" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                                <option value="monthly">মাসিক</option>
+                                <option value="yearly">বার্ষিক</option>
+                            </select>
+                        </label>
+                        <label style="font-weight:600">শ্রেণি
+                            <select id="attRepClass" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                                <option value="c0">শিশু শ্রেণি</option>
+                                <option value="c1">প্রথম শ্রেণি</option>
+                                <option value="c2">দ্বিতীয় শ্রেণি</option>
+                                <option value="c3">তৃতীয় শ্রেণি</option>
+                            </select>
+                        </label>
+                        <label style="font-weight:600">মাস
+                            <input type="month" id="attRepMonth" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
+                        </label>
+                        <label style="font-weight:600">বছর
+                            <input type="number" id="attRepYear" min="2024" max="2100" value="2026" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif;width:90px" inputmode="numeric">
+                        </label>
+                        <button type="button" class="btn btn-primary" id="attRepBtn">রিপোর্ট দেখুন</button>
+                        <button type="button" class="btn btn-gold" id="attPrintBtn" style="display:none">🖨️ প্রিন্ট / PDF</button>
+                    </div>
+                    <div id="attReportOut"></div>
+                </div>
+
+                <div id="attViewClean" class="att-view" style="display:none">
+                    <div class="att-warn">⚠️ Firebase-এ ডাটা জমে ভারী না হতে পুরোনো মাসের হাজিরা এখান থেকে মুছুন। <b>মোছার আগে অবশ্যই "রিপোর্ট / PDF" থেকে ওই মাসের A4 PDF নামিয়ে রাখুন</b> — মুছলে ফেরত আনা যায় না।</div>
+                    <div class="att-controls att-clean-form">
+                        <label>মাস
+                            <input type="month" id="attCleanMonth">
+                        </label>
+                        <label>শ্রেণি
+                            <select id="attCleanClass">
+                                <option value="">সব শ্রেণি</option>
+                                <option value="c0">শিশু শ্রেণি</option>
+                                <option value="c1">প্রথম শ্রেণি</option>
+                                <option value="c2">দ্বিতীয় শ্রেণি</option>
+                                <option value="c3">তৃতীয় শ্রেণি</option>
+                            </select>
+                        </label>
+                        <button type="button" class="btn att-btn-danger" id="attCleanBtn">🗑️ মুছুন</button>
+                    </div>
+                    <div id="attCleanOut"></div>
+                    <p class="sub">একটি নির্দিষ্ট দিনের হাজিরা মুছতে "Pending ও Sync" ট্যাবে ওই হাজিরার নিচে "🗑️ মুছুন" চাপুন।</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ভিজিটর ও মতামতের পপআপ: কোনো ট্যাবের ভেতরে নয়, তাই যেকোনো ট্যাব থেকেই খোলে -->
+            <div class="visitor-modal" id="visitorModal" aria-hidden="true">
+                <div class="visitor-modal-backdrop" data-visitor-close></div>
+                <section class="visitor-modal-box" role="dialog" aria-modal="true" aria-labelledby="visitorModalTitle">
+                    <div class="visitor-modal-head">
+                        <div>
+                            <h3 id="visitorModalTitle">ওয়েবসাইট ভিজিটর তালিকা</h3>
+                            <p id="visitorModalSummary">ভিজিটরদের দেওয়া তথ্য এখানে দেখা যাবে।</p>
+                        </div>
+                        <button type="button" class="visitor-close-btn" data-visitor-close aria-label="বন্ধ করুন">×</button>
+                    </div>
+                    <div class="visitor-modal-tools">
+                        <input type="search" id="visitorSearchInput" placeholder="অভিভাবকের নাম / শিক্ষার্থী / শ্রেণি দিয়ে খুঁজুন...">
+                        <button type="button" class="btn btn-ghost btn-sm" id="visitorRefreshBtn">↻ রিফ্রেশ</button>
+                    </div>
+                    <div class="visitor-list" id="visitorList">
+                        <div class="visitor-empty">তথ্য লোড হচ্ছে...</div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="feedback-modal" id="feedbackAdminModal" aria-hidden="true">
+                <div class="feedback-modal-backdrop" data-feedback-admin-close></div>
+                <section class="feedback-modal-box" role="dialog" aria-modal="true" aria-labelledby="feedbackAdminTitle">
+                    <div class="feedback-modal-head">
+                        <div>
+                            <h3 id="feedbackAdminTitle">অভিভাবকদের মতামত</h3>
+                            <p id="feedbackAdminSummary">জমা দেওয়া মতামত এখানে দেখা যাবে।</p>
+                        </div>
+                        <button type="button" class="visitor-close-btn" data-feedback-admin-close aria-label="বন্ধ করুন">×</button>
+                    </div>
+                    <div class="feedback-modal-tools">
+                        <input type="search" id="feedbackAdminSearch" placeholder="মতামত / অভিভাবক / শিক্ষার্থীর নাম দিয়ে খুঁজুন...">
+                        <button type="button" class="btn btn-ghost btn-sm" id="feedbackAdminRefresh">↻ রিফ্রেশ</button>
+                    </div>
+                    <div class="feedback-admin-list" id="feedbackAdminList">
+                        <div class="visitor-empty">মতামত লোড হচ্ছে...</div>
+                    </div>
+                </section>
+            </div>
+
+
+
+    <!-- ================= PAYMENT MODAL ================= -->
+
+    <div class="modal-overlay" id="modalOverlay">
+
+        <div class="modal-box">
+
+            <button type="button" class="modal-close" id="modalCloseBtn">
+                &times;
+            </button>
+
+            <h3 id="modalTitle"></h3>
+
+            <p class="modal-sub" id="modalSub"></p>
+
+            <div class="existing-payments" id="modalExisting"></div>
+
+            <form id="modalPayForm">
+
+                <div class="modal-form">
+
+                    <div class="field">
+                        <label>পরিমাণ (৳)</label>
+                        <input type="number" id="m_amount" min="0" placeholder="টাকার পরিমাণ" inputmode="numeric">
+                    </div>
+
+                    <div class="field">
+                        <label>তারিখ</label>
+                        <input type="date" id="m_date">
+                    </div>
+
+                </div>
+
+                <div class="modal-actions">
+
+                    <button type="submit" class="btn btn-primary">
+                        যোগ করুন
+                    </button>
+
+                    <button type="button" class="btn btn-alert btn-sm" id="modalDueAlertBtn" data-net-hint="📶 তাগাদা SMS-এর জন্য ইন্টারনেট লাগবে">
+                        ⚠️ বকেয়া তাগাদা SMS পাঠান
+                    </button>
+
+                    <button type="button" class="btn btn-ghost" id="modalCancelBtn">
+                        বন্ধ করুন
+                    </button>
+
+                </div>
+
+                <div class="sms-status" id="smsStatus"></div>
+
+                <div class="msg modal-msg" id="modalMsg"></div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <footer class="site-footer">
+        <div class="sf-inner">
+            <img class="sf-logo" src="madrasa.jpeg" alt="মাদ্রাসার লোগো">
+            <div class="sf-name">আল হামরা নূরানী মাদ্রাসা, ধানুয়াখালী</div>
+            <div class="sf-sub">ছাত্র-ছাত্রী ভর্তি নিবন্ধন ও মাসিক বেতন ব্যবস্থাপনা</div>
+            <div class="sf-bar"></div>
+        </div>
+        <div class="sf-bottom">
+            <span>© ২০২৬ আল হামরা নূরানী মাদ্রাসা। সর্বস্বত্ব সংরক্ষিত।</span>
+            <span>ডেভেলপার: <b>MOBARAK HOSEN</b></span>
+        </div>
+    </footer>
+
+    <script src="admin-main.js"></script>
+
+    <script id="ledger-page-js">
+    (function () {
+        var params = new URLSearchParams(location.search);
+        var key = params.get('class');
+        if (!key) { location.replace('index.html'); return; }
+
+        var classes = ['শিশু শ্রেণি', 'প্রথম শ্রেণি', 'দ্বিতীয় শ্রেণি', 'তৃতীয় শ্রেণি'];
+
+        /* ভুল/অজানা শ্রেণি হলে সতর্কবার্তা দেখাও (textContent — URL থেকে আসা লেখা নিরাপদ) */
+        if (classes.indexOf(key) === -1) {
+            var badTitle = document.getElementById('ledgerPageTitle');
+            if (badTitle) badTitle.textContent = 'বেতন খাতা';
+            var wrap = document.getElementById('ledgerWrap');
+            if (wrap) {
+                var warn = document.createElement('div');
+                warn.className = 'empty-state';
+                warn.textContent = '⚠️ "' + key + '" নামের কোনো শ্রেণি পাওয়া যায়নি। উপরের শ্রেণি থেকে সঠিক শ্রেণিটি বেছে নিন।';
+                wrap.innerHTML = '';
+                wrap.appendChild(warn);
+            }
+            document.body.classList.add('ledger-ready');
+            return;
+        }
+
+        var title = document.getElementById('ledgerPageTitle');
+        if (title) title.textContent = key + ' — বেতন খাতা';
+        document.title = key + ' — বেতন খাতা | আল হামরা নূরানী মাদ্রাসা';
+
+        var sw = document.getElementById('ledgerClassSwitch');
+        if (sw) {
+            sw.innerHTML = classes.map(function (c) {
+                return '<a href="fee-ledger.html?class=' + encodeURIComponent(c) + '"' + (c === key ? ' class="on"' : '') + '>' + c + '</a>';
+            }).join('');
+        }
+
+        function open() { if (window.selectClass) window.selectClass(key); }
+        open();   // শ্রেণি আগেই নির্বাচিত থাকে; Firebase ডেটা এলে খাতা নিজে থেকেই আবার আঁকা হয়
+
+        var done = function () { setTimeout(function () { document.body.classList.add('ledger-ready'); }, 1200); };
+        if (window.firebaseReady && window.firebaseReady.then) window.firebaseReady.then(done, done); else done();
+    })();
+    </script>
+
+
+    <!-- =========================================================
+         FIREBASE
+    ========================================================= -->
+
+    <script type="module" src="admin-firebase.js"></script>
+
+
+<style id="notice-accordion">
+/* নোটিস ও তাগাদা — Accordion */
+#panel-sms .acc-card{padding:0;overflow:hidden;transition:box-shadow .25s ease,border-color .25s ease}
+#panel-sms .acc-card.open{border-color:var(--green-deep,#1f5d3a)}
+#panel-sms .acc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:18px 22px;transition:background .2s ease}
+#panel-sms .acc-head:hover{background:rgba(0,0,0,.03)}
+#panel-sms .acc-head:focus-visible{outline:2px solid var(--green-deep,#1f5d3a);outline-offset:-2px}
+#panel-sms .acc-card .notice-manager{border:0;border-radius:0;margin:0;padding:0;background:transparent}
+#panel-sms .acc-card .notice-manager-title.acc-head{margin-bottom:0}
+#panel-sms .acc-arrow{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--green-deep,#1f5d3a);display:inline-flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+#panel-sms .acc-arrow::before{content:"";width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-2px) rotate(45deg)}
+#panel-sms .acc-card.open .acc-arrow{transform:rotate(180deg)}
+#panel-sms .acc-body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.4,0,.2,1),visibility 0s linear .4s}
+#panel-sms .acc-card.open .acc-body{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s cubic-bezier(.4,0,.2,1),visibility 0s}
+#panel-sms .acc-inner{overflow:hidden;min-height:0;padding:0 22px;opacity:0;transition:opacity .3s ease,padding .4s ease}
+#panel-sms .acc-card.open .acc-inner{opacity:1;padding:4px 22px 22px}
+@media (max-width:640px){#panel-sms .acc-head{padding:15px 14px}#panel-sms .acc-card.open .acc-inner{padding:4px 14px 18px}}
+@media (prefers-reduced-motion:reduce){#panel-sms .acc-body,#panel-sms .acc-inner,#panel-sms .acc-arrow{transition:none}}
+</style>
+<script id="notice-accordion-js">
+(function(){
+  function init(){
+    var panel=document.getElementById('panel-sms'); if(!panel) return;
+    var cards=[].slice.call(panel.querySelectorAll('.acc-card'));
+    function setOpen(c,open){
+      c.classList.toggle('open',open);
+      var h=c.querySelector('.acc-head'); if(h) h.setAttribute('aria-expanded',open?'true':'false');
+    }
+    function toggle(c){
+      var willOpen=!c.classList.contains('open');
+      cards.forEach(function(o){ if(o!==c) setOpen(o,false); });
+      setOpen(c,willOpen);
+    }
+    cards.forEach(function(c){
+      setOpen(c,false);
+      var h=c.querySelector('.acc-head'); if(!h) return;
+      h.addEventListener('click',function(){toggle(c);});
+      h.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(c);}
+      });
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+</body>
+</html>

@@ -2613,7 +2613,19 @@ table.due-table td.name-cell {
       .login-card button:disabled { opacity:.65; cursor:wait; }
       #login-error { display:none; margin-top:14px; padding:10px; border-radius:8px; color:#8b1d1d; background:#fff0f0; font-size:14px; }
       #admin-logout-button { position:fixed; top:12px; right:16px; z-index:20000; padding:9px 14px; border:1px solid #e5d9a8; border-radius:9px; background:#C9A227; color:#0F3D2E; font:600 14px 'Hind Siliguri',sans-serif; cursor:pointer; box-shadow:0 3px 12px #0002; }
-      @media(max-width:600px){ .login-card{padding:22px;} #admin-logout-button{top:auto;bottom:12px;right:12px;} }
+      @media(max-width:600px){ .login-card{padding:22px;} }
+      /* লগআউট এখন ৩-দাগ মেনুর ভেতরে — আগের ভাসমান বাটনের স্টাইল বাতিল */
+      .admin-quick-menu #admin-logout-button{ position:static !important; inset:auto !important; width:100%; margin-top:4px; padding:11px 12px !important; border:1px solid #efc9c4 !important; border-radius:9px; background:#fdecea !important; color:#a12626 !important; font:600 .88rem 'Hind Siliguri',sans-serif !important; text-align:left; box-shadow:none !important; opacity:1 !important; cursor:pointer; }
+      .admin-quick-menu #admin-logout-button:hover{ background:#f8d9d5 !important; }
+
+      /* রিলোডে লগইন ফর্ম ঝিলিক দেয় না: লগইন অবস্থা জানা না পর্যন্ত শুধু "লোড হচ্ছে" দেখায় */
+      #login-screen .auth-splash{ display:none; text-align:center; color:#fff; font-family:'Hind Siliguri',sans-serif; }
+      #login-screen .auth-splash img{ width:84px; height:84px; border-radius:50%; object-fit:cover; border:3px solid #c9a227; background:#fff; }
+      #login-screen .auth-splash p{ margin:14px 0 0; font-size:1.05rem; opacity:.92; }
+      #login-screen .auth-spin{ width:34px; height:34px; margin:16px auto 0; border:4px solid rgba(255,255,255,.25); border-top-color:#c9a227; border-radius:50%; animation:authspin .9s linear infinite; }
+      @keyframes authspin{ to{ transform:rotate(360deg); } }
+      body.auth-checking #login-screen .login-card{ display:none; }
+      body.auth-checking #login-screen .auth-splash{ display:block; }
     </style>
 
     <style id="attendance-styles">
@@ -2655,6 +2667,10 @@ table.due-table td.name-cell {
         .att-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
         .att-pending-card{background:#fff;border:1px solid #e5dfca;border-radius:12px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
         .att-conflict{background:#fdecea;border:1px solid #e0a49a;border-radius:10px;padding:10px;margin:6px 0}
+        .att-hol-classes{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:12px 0 4px;padding:10px 12px;border:1px solid #e5dfca;border-radius:12px;background:#f6f3e8}
+        .att-hol-classes legend{font-weight:600;color:#0f3d2e;padding:0 6px}
+        .att-hol-classes label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #d8dccf;border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
+        .att-hol-classes input{width:18px;height:18px;accent-color:#1b5e42}
         .att-holiday-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #e5dfca;border-radius:10px;padding:10px 12px;margin:8px 0}
         .att-report-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}
         .att-report-table th,.att-report-table td{border:1px solid #d8dccf;padding:7px 8px;text-align:left}
@@ -3003,11 +3019,44 @@ table.due-table td.name-cell {
 .nm-edit-area{ width:100%; margin-top:8px; font-family:'Hind Siliguri',sans-serif; }
 .nm-edit-bar{ display:flex; gap:6px; margin-top:6px; }
 </style>
+
+<style id="ledger-inpage-css">
+/* বেতন খাতা এখন একই পেজের ভেতরে — reload নয়, আগের full-screen লুকই */
+body.ledger-mode{ overflow:hidden; }
+body.ledger-mode .topbar{ position:relative !important; height:auto !important; overflow:visible !important; }
+body.ledger-mode .topbar .tabs,
+body.ledger-mode .att-bnav,
+body.ledger-mode .att-more-sheet,
+body.ledger-mode .site-footer,
+body.ledger-mode footer{ display:none !important; }
+body.ledger-mode main{ max-width:none !important; width:100%; margin-top:0 !important; }
+body.ledger-mode .panel{ display:none !important; }
+body.ledger-mode #panel-fees{ display:block !important; }
+body.ledger-mode .ledger-wrap{ max-height:calc(100vh - 250px); min-height:320px; }
+body.ledger-mode table.ledger{ font-size:1rem; }
+body.ledger-mode table.ledger td{ padding-top:14px; padding-bottom:14px; }
+body.ledger-mode td.month-cell{ min-width:78px; height:54px; }
+@media (min-width:1100px){ body.ledger-mode table.ledger{ width:100%; min-width:1100px; } }
+@media (max-width:768px){
+  body.ledger-mode main{ padding:12px 8px 28px !important; }
+  body.ledger-mode .ledger-wrap{ max-height:calc(100vh - 230px); }
+}
+.ledger-backrow{ display:none; margin:0 0 12px; }
+body.ledger-mode .ledger-backrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+body.ledger-mode #panel-fees > .card > h2,
+body.ledger-mode #feeTopSub{ display:none !important; }
+.ledger-back{ display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px; background:#0f3d2e; color:#fff !important; text-decoration:none; font:600 .9rem 'Hind Siliguri',sans-serif; border:2px solid #c9a227; white-space:nowrap; cursor:pointer; }
+.ledger-back:hover{ background:#1b5e42; }
+.ledger-switch{ display:flex; gap:8px; flex-wrap:wrap; }
+.ledger-switch button{ padding:8px 16px; border-radius:999px; background:#eef0ea; border:1px solid #d8dccf; color:#1f2b24; font:600 .9rem 'Hind Siliguri',sans-serif; cursor:pointer; }
+.ledger-switch button.on{ background:#0f3d2e; color:#fff; border-color:#0f3d2e; }
+</style>
 </head>
 
-<body class="auth-locked">
+<body class="auth-locked auth-checking">
 
     <section id="login-screen" aria-label="অ্যাডমিন লগইন">
+      <div class="auth-splash" aria-live="polite"><img src="madrasa.jpeg" alt=""><p>লোড হচ্ছে…</p><div class="auth-spin"></div></div>
       <form class="login-card" id="admin-login-form">
         <h2>আল হামরা নূরানী মাদ্রাসা</h2>
         <p>অ্যাডমিন প্যানেলে প্রবেশ করতে লগইন করুন</p>
@@ -3019,6 +3068,10 @@ table.due-table td.name-cell {
         <div id="login-error" role="alert"></div>
       </form>
     </section>
+    <script>
+      /* ইন্টারনেট/Firebase লোড না হলে ১২ সেকেন্ড পর লগইন ফর্ম দেখানো হবে (সবসময় আটকে থাকবে না) */
+      setTimeout(function(){ document.body.classList.remove('auth-checking'); }, 12000);
+    </script>
 
 
     <!-- ================= HEADER ================= -->
@@ -3040,6 +3093,7 @@ table.due-table td.name-cell {
                 <button type="button" id="openVisitorRecordsBtn">👥 ভিজিটরদের তথ্য দেখুন</button>
                 <button  type="button" id="openFeedbackRecordsBtn">💬 মতামতগুলো দেখুন</button>
                   <a class="ai" href="ai-history.html">Ai history</a>
+                <button type="button" id="admin-logout-button" class="menu-logout-btn">🚪 লগআউট</button>
             </div>
         </div>
 
@@ -3056,7 +3110,7 @@ table.due-table td.name-cell {
             <!-- new all update starts here -->
             <div class="new-update">
                 <div>
-                    <h1 class="ay-bay"><a href=" https://mubarakhosen285-afk.github.io/Al-hamra-Nurani-madrasa-calculate/"> আয়-ব্যয় হিসাব তৈরি</a></h1>
+                    <h1 class="ay-bay"><a href="https://mubarakhosen285-afk.github.io/Al-hamra-Nurani-madrasa-calculate/"> আয়-ব্যয় হিসাব তৈরি</a></h1>
                 </div>
                 <div>
                     <h1 class="ay-bay"><a href="#" onclick="document.querySelector('.tab-btn[data-tab=\'results\']').click(); return false;">ফলাফল তৈরি</a></h1>
@@ -3189,7 +3243,7 @@ table.due-table td.name-cell {
                 <div id="routineEditBanner" class="routine-edit-banner" style="display:none">✏️ আপনি একটি সংরক্ষিত রুটিন সম্পাদনা করছেন। শেষে "পরিবর্তন সংরক্ষণ করুন" চাপুন।</div>
 
                 <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-                    <div class="field"><label for="routineYear">পরীক্ষার বছর</label><input id="routineYear" type="number" min="2000" max="2100"></div>
+                    <div class="field"><label for="routineYear">পরীক্ষার বছর</label><input id="routineYear" type="number" min="2000" max="2100" inputmode="numeric"></div>
                     <div class="field"><label for="routineExam">পরীক্ষার নাম</label>
                         <select id="routineExam">
                             <option>বার্ষিক পরীক্ষা</option>
@@ -3282,7 +3336,7 @@ table.due-table td.name-cell {
                                 রোল নম্বর
                                 <span class="req">*</span>
                             </label>
-                            <input type="text" id="f_roll" required placeholder="যেমনঃ ১০১">
+                            <input type="text" id="f_roll" required placeholder="যেমনঃ ১০১" inputmode="numeric">
                         </div>
 
                         <div class="field">
@@ -3313,7 +3367,7 @@ table.due-table td.name-cell {
                             <label>
                                 মাসিক বেতন (টাকা)
                             </label>
-                            <input type="number" id="f_fee" min="0" placeholder="যেমনঃ ৫০০">
+                            <input type="number" id="f_fee" min="0" placeholder="যেমনঃ ৫০০" inputmode="numeric">
                         </div>
 
                         <div class="field">
@@ -3353,7 +3407,7 @@ table.due-table td.name-cell {
                                 মোবাইল নম্বর
                                 <span class="req">*</span>
                             </label>
-                            <input type="text" id="f_mobile" required placeholder="যেমনঃ ০১৭xxxxxxxx">
+                            <input type="text" id="f_mobile" required placeholder="যেমনঃ ০১৭xxxxxxxx" inputmode="tel">
                         </div>
 
                         <div class="field">
@@ -3747,6 +3801,10 @@ table.due-table td.name-cell {
         <!-- ================= FEE REGISTER ================= -->
 
         <section class="panel active" id="panel-fees">
+            <div class="ledger-backrow">
+                <button type="button" class="ledger-back" id="ledgerBackBtn">← সব শ্রেণিতে ফিরুন</button>
+                <nav class="ledger-switch" id="ledgerSwitch" aria-label="শ্রেণি পরিবর্তন"></nav>
+            </div>
 
             <div class="card">
 
@@ -3755,8 +3813,7 @@ table.due-table td.name-cell {
                 </h2>
 
                 <p class="sub" id="feeTopSub">
-                    প্রথমে একটি শ্রেণি বাছাই করুন —
-                    
+                    একটি শ্রেণি বাছাই করুন — সেই শ্রেণির বেতন খাতা আলাদা পেজে খুলবে।
                 </p>
 
                 <div class="class-selector" id="classSelector"></div>
@@ -3877,7 +3934,7 @@ table.due-table td.name-cell {
                 </div>
 
                 <div id="attViewHolidays" class="att-view" style="display:none">
-                    <p class="sub">শুক্রবার নিজে থেকে ছুটি ধরা হয় না — প্রয়োজন হলে এখানে ছুটি যোগ করুন। ছুটির দিনে হাজিরা নেওয়া যাবে না, আর রিপোর্টে ছুটির দিন কার্যদিবসে গণনা হবে না।</p>
+                    <p class="sub">শুক্রবার নিজে থেকে ছুটি ধরা হয় না — প্রয়োজন হলে এখানে ছুটি যোগ করুন। ছুটির দিনে সেই শ্রেণির হাজিরা নেওয়া যাবে না, আর রিপোর্টে ছুটির দিন কার্যদিবসে গণনা হবে না। <b>শুধু কিছু শ্রেণি বন্ধ থাকলে</b> (যেমন পরীক্ষা না থাকায় শিশু শ্রেণি বন্ধ, কিন্তু বাকি শ্রেণি চালু) নিচে শুধু বন্ধ শ্রেণির টিক রাখুন — চালু শ্রেণির টিক তুলে দিন, সেই শ্রেণির হাজিরা আগের মতোই নেওয়া যাবে।</p>
                     <div class="att-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
                         <label style="font-weight:600">তারিখ
                             <input type="date" id="attHolDate" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
@@ -3895,6 +3952,13 @@ table.due-table td.name-cell {
                         </label>
                         <button type="button" class="btn btn-primary" id="attHolSaveBtn">ছুটি যোগ করুন</button>
                     </div>
+                    <fieldset id="attHolClasses" class="att-hol-classes">
+                        <legend>কোন কোন শ্রেণি বন্ধ থাকবে?</legend>
+                        <label><input type="checkbox" data-hol-class="c0" checked> শিশু</label>
+                        <label><input type="checkbox" data-hol-class="c1" checked> প্রথম</label>
+                        <label><input type="checkbox" data-hol-class="c2" checked> দ্বিতীয়</label>
+                        <label><input type="checkbox" data-hol-class="c3" checked> তৃতীয়</label>
+                    </fieldset>
                     <div id="attHolidayList"></div>
                 </div>
 
@@ -3919,7 +3983,7 @@ table.due-table td.name-cell {
                             <input type="month" id="attRepMonth" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif">
                         </label>
                         <label style="font-weight:600">বছর
-                            <input type="number" id="attRepYear" min="2024" max="2100" value="2026" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif;width:90px">
+                            <input type="number" id="attRepYear" min="2024" max="2100" value="2026" style="padding:9px;border:1px solid #cfcfcf;border-radius:9px;font-family:'Hind Siliguri',sans-serif;width:90px" inputmode="numeric">
                         </label>
                         <button type="button" class="btn btn-primary" id="attRepBtn">রিপোর্ট দেখুন</button>
                         <button type="button" class="btn btn-gold" id="attPrintBtn" style="display:none">🖨️ প্রিন্ট / PDF</button>
@@ -4017,7 +4081,7 @@ table.due-table td.name-cell {
 
                     <div class="field">
                         <label>পরিমাণ (৳)</label>
-                        <input type="number" id="m_amount" min="0" placeholder="টাকার পরিমাণ">
+                        <input type="number" id="m_amount" min="0" placeholder="টাকার পরিমাণ" inputmode="numeric">
                     </div>
 
                     <div class="field">
@@ -4053,17 +4117,17 @@ table.due-table td.name-cell {
 
     </div>
 
-    <footer>
-
-        @copyright-2026 আল হামরা নূরানী মাদ্রাসা,
-        ধানুয়াখালী'র ভর্তি এবং বেতন সংরক্ষণ
-
-        <br>
-
-        <span style="font-size:15px;color:#7506f3;">
-            created by MOBARAK HOSEN
-        </span>
-
+    <footer class="site-footer">
+        <div class="sf-inner">
+            <img class="sf-logo" src="madrasa.jpeg" alt="মাদ্রাসার লোগো">
+            <div class="sf-name">আল হামরা নূরানী মাদ্রাসা, ধানুয়াখালী</div>
+            <div class="sf-sub">ছাত্র-ছাত্রী ভর্তি নিবন্ধন ও মাসিক বেতন ব্যবস্থাপনা</div>
+            <div class="sf-bar"></div>
+        </div>
+        <div class="sf-bottom">
+            <span>© ২০২৬ আল হামরা নূরানী মাদ্রাসা। সর্বস্বত্ব সংরক্ষিত।</span>
+            <span>ডেভেলপার: <b>MOBARAK HOSEN</b></span>
+        </div>
     </footer>
 
     <script src="admin-main.js"></script>

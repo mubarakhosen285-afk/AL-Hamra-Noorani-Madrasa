@@ -1,6 +1,4 @@
-
-
-        /* =========================================================
+/* =========================================================
            STORAGE ENGINE
         ========================================================= */
 
@@ -338,6 +336,19 @@
                         mirrorToLocal(key, firebaseDataCache[key]);
                     });
 
+                    /* local mirror থেকে আগে আঁকা থাকলে, Firebase-এর আসল ডেটা এলে
+                       খাতা/তালিকা পুনরায় আঁকো (একবার) */
+                    if (!window.__fbBgRefreshed) {
+                        window.__fbBgRefreshed = true;
+                        setTimeout(() => {
+                            try {
+                                if (window.__ledgerInPage && typeof refreshFeesTabData === 'function') {
+                                    refreshFeesTabData();
+                                }
+                            } catch (e) {}
+                        }, 0);
+                    }
+
                     return firebaseDataCache;
 
                 } catch (e) {
@@ -492,6 +503,13 @@
                     keySet.add(k);
                 }
             });
+
+            /* এই ডিভাইসের local mirror-এ কী থাকলে সাথে সাথে return —
+               পুরো Firebase ডাউনলোডের জন্য অপেক্ষা নয় (খাতা সঙ্গে সঙ্গে আঁকা হয়,
+               Firebase cache পরে পেছনে আপডেট হয়ে যাবে) */
+            if (keySet.size) {
+                return Array.from(keySet);
+            }
 
             /* অফলাইনে Firebase-এর জন্য অপেক্ষা নয় — লোকাল কী দিয়েই লিস্ট হবে */
             const db = navigator.onLine === false ? null : await quickDb();
@@ -2092,7 +2110,7 @@ ${feeLine}${dateLine}ধন্যবাদ
                 return `
                     <div
                         class="class-card ${activeCls}"
-                        onclick="selectClass('${escapeHtml(c.key)}')">
+                        onclick="openClassLedgerPage('${escapeHtml(c.key)}')">
 
                         <span class="cls-icon-wrap">
                             ${classIconSvg}
@@ -2111,9 +2129,46 @@ ${feeLine}${dateLine}ধন্যবাদ
         }
 
 
+        /* বেতন খাতা এখন একই পেজের ভেতরে খোলে (reload নয়) — fee-ledger.html আগের মতোই আছে, সরাসরি লিংকেও কাজ করবে */
+        window.__ledgerInPage = false;
+
+        function ledgerSwitchRender(key) {
+            const sw = document.getElementById('ledgerSwitch');
+            if (!sw) return;
+            sw.innerHTML = classDefs.map(c =>
+                `<button type="button" data-ledger-class="${escapeHtml(c.key)}" class="${c.key === key ? 'on' : ''}">${escapeHtml(c.key)}</button>`
+            ).join('');
+        }
+
+        window.openClassLedgerPage = function(key) {
+            window.selectClass(key);   /* async, ভেতরেই ledger-mode চালু হয় */
+        };
+
+        window.closeClassLedgerPage = function() {
+            window.__ledgerInPage = false;
+            document.body.classList.remove('ledger-mode');
+            try { history.replaceState(null, '', location.pathname); } catch (e) {}
+            const la = document.getElementById('ledgerArea');
+            if (la) la.style.display = 'none';
+            renderClassCards();
+        };
+
+        document.addEventListener('click', function(ev) {
+            const back = ev.target.closest && ev.target.closest('#ledgerBackBtn');
+            if (back) { window.closeClassLedgerPage(); return; }
+            const swb = ev.target.closest && ev.target.closest('[data-ledger-class]');
+            if (swb) { window.openClassLedgerPage(swb.getAttribute('data-ledger-class')); }
+        });
+
         window.selectClass = async function(key) {
 
             selectedClass = key;
+
+            /* একই পেজের ভেতরে খাতা — reload নয় */
+            window.__ledgerInPage = true;
+            document.body.classList.add('ledger-mode');
+            ledgerSwitchRender(key);
+            try { history.replaceState(null, '', location.pathname + '?class=' + encodeURIComponent(key)); } catch (e) {}
 
             document.getElementById('feeTopSub').textContent =
                 key + ' এর বেতন খাতা — যেকোনো মাসের ঘরে ক্লিক করে বেতন যোগ করুন।';
@@ -2139,9 +2194,9 @@ ${feeLine}${dateLine}ধন্যবাদ
 
             ledgerFeesByRoll = {};
 
-            for (const s of ledgerStudents) {
-                ledgerFeesByRoll[s.roll] = await getFees(s.roll, s.className);
-            }
+            /* সব শিক্ষার্থীর বেতন একসাথে (parallel) — আগে একটা একটা করে পড়ায় দেরি হতো */
+            const feeLists = await Promise.all(ledgerStudents.map(s => getFees(s.roll, s.className)));
+            ledgerStudents.forEach((s, i) => { ledgerFeesByRoll[s.roll] = feeLists[i]; });
 
             currentSettleTs = await getSettleTimestamp(key);
 
@@ -5643,6 +5698,9 @@ window.opDeleteRequest = async function (id) {
             opBusy = true;
             var msgEl = document.getElementById('opMsg');
             try {
+                /* বাগ ঠিক: আগে এখানে f ও db define করা হয়নি — "f is not defined" হতো */
+                var db = await resultDb();
+                var f = window.firebaseFns;
                 await f.remove(f.ref(db, OP_PATH + '/' + id));
                 showMsg(msgEl, 'আবেদনটি মুছে ফেলা হয়েছে।', true);
                 await opLoadRequests();
@@ -5714,9 +5772,7 @@ window.opDeleteRequest = async function (id) {
         window.opOpenLedger = function (id) {
             var req = opListCache.find(function (r) { return r.id === id; });
             if (!req) return;
-            var tab = document.querySelector('.tab-btn[data-tab="fees"]');
-            if (tab) tab.click();
-            setTimeout(function () { if (window.selectClass) window.selectClass(req.className); }, 300);
+            if (window.openClassLedgerPage) window.openClassLedgerPage(req.className);
         };
         async function initOnlinePayments() {
             if (!opSettingsBound) {
@@ -5736,4 +5792,3 @@ window.opDeleteRequest = async function (id) {
             if (enEl) enEl.checked = settings.enabled === true;
             await opLoadRequests();
         }
-

@@ -1,6 +1,4 @@
-
-
-        import {
+import {
             initializeApp
         }
         from
@@ -124,14 +122,21 @@
             }
 
             onAuthStateChanged(auth, async (user) => {
+                document.body.classList.remove('auth-checking');
                 if (user) {
                     document.body.classList.remove('auth-locked');
                     let logoutButton = document.getElementById('admin-logout-button');
                     if (!logoutButton) {
+                        // স্বাভাবিকভাবে বাটনটি index.html-এর ৩-দাগ মেনুতেই থাকে; না থাকলে সেখানেই তৈরি হবে
                         logoutButton = document.createElement('button');
                         logoutButton.id = 'admin-logout-button';
                         logoutButton.type = 'button';
-                        logoutButton.textContent = 'লগআউট';
+                        logoutButton.className = 'menu-logout-btn';
+                        logoutButton.textContent = '🚪 লগআউট';
+                        (document.getElementById('adminQuickMenu') || document.body).appendChild(logoutButton);
+                    }
+                    if (!logoutButton.dataset.bound) {
+                        logoutButton.dataset.bound = '1';
                         logoutButton.addEventListener('click', async () => {
                             const ok = confirm('আপনি কি লগআউট করতে চান?');
                             if (!ok) return;
@@ -142,7 +147,6 @@
                                 alert('লগআউট করা যায়নি। আবার চেষ্টা করুন।');
                             }
                         });
-                        document.body.appendChild(logoutButton);
                     }
                     logoutButton.style.display = 'block';
                 } else {
@@ -394,5 +398,3 @@
             }
 
         }
-
-    

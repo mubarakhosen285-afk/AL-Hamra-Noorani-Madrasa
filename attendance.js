@@ -368,10 +368,12 @@
                 attStudents = parts[0];
                 attRecord = parts[1];
                 var holiday = parts[2];
-                if (holiday) {
+                if (holiday && window.AttDB.holidayAppliesTo(holiday, attClass)) {
+                    var partialNote = (holiday.classes && holiday.classes.length)
+                        ? ' · <b>' + attEsc(CLASS_NAMES[attClass] || '') + '</b> বন্ধ (অন্য শ্রেণির হাজিরা নেওয়া যাবে)' : '';
                     area.innerHTML = '<div class="att-warn">🏖️ <b>' + fmtDateBn(attDate) + ' — ছুটির দিন</b> (' +
-                        attEsc(holiday.type) + (holiday.note ? ' — ' + attEsc(holiday.note) : '') + ')<br>' +
-                        'এই দিনে হাজিরা নেওয়া যাবে না। ছুটি বদলাতে "ছুটির দিন" ট্যাব দেখুন।</div>';
+                        attEsc(holiday.type) + (holiday.note ? ' — ' + attEsc(holiday.note) : '') + ')' + partialNote + '<br>' +
+                        'এই দিনে এই শ্রেণির হাজিরা নেওয়া যাবে না। ছুটি বদলাতে "ছুটির দিন" ট্যাব দেখুন।</div>';
                     return;
                 }
                 if (!attStudents.length) {
@@ -721,9 +723,15 @@
         var t = $('attHolType');
         var n = $('attHolNote');
         if (!d || !d.value) { alert('তারিখ দিন।'); return; }
-        window.AttDB.saveHoliday({ date: d.value, type: t ? t.value : 'বিশেষ ছুটি', note: n ? n.value.trim() : '' })
+        var closed = [];
+        document.querySelectorAll('#attHolClasses input[type=checkbox][data-hol-class]').forEach(function (cb) {
+            if (cb.checked) closed.push(cb.getAttribute('data-hol-class'));
+        });
+        if (!closed.length) { alert('কমপক্ষে একটি শ্রেণি বন্ধ হিসেবে টিক দিন।'); return; }
+        window.AttDB.saveHoliday({ date: d.value, type: t ? t.value : 'বিশেষ ছুটি', note: n ? n.value.trim() : '', classes: closed })
             .then(function (res) {
                 if (n) n.value = '';
+                document.querySelectorAll('#attHolClasses input[type=checkbox][data-hol-class]').forEach(function (cb) { cb.checked = true; });
                 renderHolidayList();
                 if (res.offline) alert('অফলাইনে ছুটি সংরক্ষিত হয়েছে (Pending) — নেট ফিরলে Sync হবে।');
                 else if (res.ok) alert('ছুটি সংরক্ষিত হয়েছে।');
@@ -743,8 +751,11 @@
                 return;
             }
             box.innerHTML = all.map(function (h) {
+                var scope = (h.classes && h.classes.length)
+                    ? ' <span class="att-pill att-pill-blue">বন্ধ: ' + h.classes.map(function (c) { return attEsc((CLASS_NAMES[c] || c).replace(' শ্রেণি', '')); }).join(', ') + '</span>'
+                    : ' <span class="att-pill att-pill-grey">সব শ্রেণি বন্ধ</span>';
                 return '<div class="att-holiday-row"><div><b>' + fmtDateBn(h.date) + '</b> · ' + attEsc(h.type) +
-                    (h.note ? ' — ' + attEsc(h.note) : '') +
+                    (h.note ? ' — ' + attEsc(h.note) : '') + scope +
                     (h.syncStatus === 'pending' ? ' <span class="att-pill att-pill-orange">🟠 Pending</span>' : '') + '</div>' +
                     '<button type="button" class="btn btn-ghost btn-sm" data-hol-del="' + attEsc(h.date) + '">🗑 মুছুন</button></div>';
             }).join('');
@@ -994,7 +1005,7 @@
             return Promise.all([holidaysP, studentsP]);
         }).then(function (parts) {
             var holidays = {};
-            parts[0].forEach(function (h) { holidays[h.date] = true; });
+            parts[0].forEach(function (h) { if (window.AttDB.holidayAppliesTo(h, classCode)) holidays[h.date] = true; });
             var students = parts[1];
             if (!students.length) {
                 out.innerHTML = '<div class="att-warn">এই শ্রেণির শিক্ষার্থীর তালিকা পাওয়া যায়নি।</div>';

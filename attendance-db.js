@@ -756,6 +756,29 @@
 
     function getHoliday(dateStr) { return idbGet('holidays', dateStr); }
 
+    /* ছুটি কি এই শ্রেণির জন্য প্রযোজ্য?
+       h.classes না থাকলে বা খালি থাকলে = পুরো মাদ্রাসা বন্ধ (আগের ছুটিগুলো এভাবেই কাজ করবে)।
+       h.classes = ['c0'] হলে শুধু সেই শ্রেণি বন্ধ — বাকি শ্রেণির হাজিরা নেওয়া যাবে। */
+    function holidayAppliesTo(h, classCode) {
+        if (!h) return false;
+        var c = h.classes;
+        if (!c || !c.length) return true;
+        if (!classCode) return true;
+        return Array.prototype.indexOf.call(c, classCode) !== -1;
+    }
+    function normalizeHolidayClasses(list) {
+        var all = Object.keys(CLASS_NAMES);
+        var out = (list || []).filter(function (c) { return all.indexOf(c) !== -1; });
+        out = out.filter(function (c, i) { return out.indexOf(c) === i; });
+        if (!out.length || out.length >= all.length) return null;   // null = সব শ্রেণি
+        return out;
+    }
+    function holidayPayload(rec) {
+        var o = { date: rec.date, type: rec.type, note: rec.note, createdAt: rec.createdAt, createdBy: rec.createdBy };
+        if (rec.classes && rec.classes.length) o.classes = rec.classes;
+        return o;
+    }
+
     function listHolidays() {
         return idbGetAll('holidays').then(function (all) {
             return all.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -781,6 +804,13 @@
         }).catch(function () {});
     }
 
+    /* শুধু কিছু শ্রেণির ছুটি পাবলিক সাইটে কপি করা হয় না (পাবলিক সাইট ছুটিকে পুরো মাদ্রাসার ছুটি ধরবে)।
+       আগে এই তারিখে পুরো মাদ্রাসার ছুটি থাকলে তার পাবলিক কপি সরিয়ে ফেলা হয়। */
+    function mirrorHolidayFor(rec) {
+        if (rec && rec.classes && rec.classes.length) return unmirrorHoliday(rec.date);
+        return mirrorHoliday(rec);
+    }
+
     function saveHoliday(h) {
         var rec = {
             date: h.date,
@@ -790,6 +820,8 @@
             createdAt: h.createdAt || Date.now(),
             syncStatus: 'pending'
         };
+        var partial = normalizeHolidayClasses(h.classes);
+        if (partial) rec.classes = partial;
         if (!isOnline()) {
             return idbPut('holidays', rec).then(function () {
                 return { ok: true, offline: true };
@@ -798,11 +830,8 @@
         return getDb().then(function (db) {
             var F = fbFns();
             if (!db || !F) return idbPut('holidays', rec).then(function () { return { ok: false, reason: 'no-firebase' }; });
-            return F.set(fbRef(db, 'attendanceHolidays/' + rec.date), {
-                date: rec.date, type: rec.type, note: rec.note,
-                createdAt: rec.createdAt, createdBy: rec.createdBy
-            }).then(function () {
-                return mirrorHoliday(rec);
+            return F.set(fbRef(db, 'attendanceHolidays/' + rec.date), holidayPayload(rec)).then(function () {
+                return mirrorHolidayFor(rec);
             }).then(function () {
                 rec.syncStatus = 'synced';
                 return idbPut('holidays', rec).then(function () { return { ok: true }; });
@@ -826,11 +855,8 @@
                 var done = 0;
                 pending.forEach(function (h) {
                     chain = chain.then(function () {
-                        return F.set(fbRef(db, 'attendanceHolidays/' + h.date), {
-                            date: h.date, type: h.type, note: h.note,
-                            createdAt: h.createdAt, createdBy: h.createdBy
-                        }).then(function () {
-                            return mirrorHoliday(h);
+                        return F.set(fbRef(db, 'attendanceHolidays/' + h.date), holidayPayload(h)).then(function () {
+                            return mirrorHolidayFor(h);
                         }).then(function () {
                             h.syncStatus = 'synced';
                             return idbPut('holidays', h).then(function () { done++; });
@@ -910,17 +936,21 @@
                 var all = snap.exists() ? snap.val() : {};
                 var jobs = Object.keys(all || {}).map(function (d) {
                     var h = all[d] || {};
-                    return idbPut('holidays', {
+                    var rec = {
                         date: d, type: h.type || 'বিশেষ ছুটি', note: h.note || '',
                         createdBy: h.createdBy || '', createdAt: h.createdAt || 0,
                         syncStatus: 'synced'
-                    });
+                    };
+                    var cl = normalizeHolidayClasses(h.classes ? Object.keys(h.classes).map(function (k) { return h.classes[k]; }) : null);
+                    if (cl) rec.classes = cl;
+                    return idbPut('holidays', rec);
                 });
                 return Promise.all(jobs).then(function () {
                     var mchain = Promise.resolve();
                     Object.keys(all || {}).forEach(function (d) {
                         var hh = all[d] || {};
                         mchain = mchain.then(function () {
+                            if (hh.classes) return Promise.resolve();   // আংশিক ছুটি পাবলিকে যায় না
                             return mirrorHoliday({ date: d, type: hh.type || 'বিশেষ ছুটি', note: hh.note || '' });
                         });
                     });
@@ -965,6 +995,7 @@
         watchAttendance: watchAttendance,
         unpublishStep: unpublishStep,
         getHoliday: getHoliday,
+        holidayAppliesTo: holidayAppliesTo,
         listHolidays: listHolidays,
         saveHoliday: saveHoliday,
         syncHolidays: syncHolidays,
