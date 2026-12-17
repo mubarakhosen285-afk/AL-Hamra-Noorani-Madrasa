@@ -650,7 +650,7 @@
             overflow: auto;
             border: 1px solid var(--line);
             border-radius: 12px;
-            max-height: 72vh;
+            /* Removed max-height to allow full expansion - no scroll issues */
         }
 
         table.ledger {
@@ -3066,6 +3066,25 @@ body.ledger-page td.month-cell{ min-width:78px; height:54px; }
 }
 /* ডেটা আসার আগে "শিক্ষার্থী নেই" বার্তা ঝিলিক দিয়ে না ওঠে */
 body.ledger-page:not(.ledger-ready) #ledgerWrap .empty-state{ display:none; }
+/* টাইটেল উপরে স্থির + খাতার বক্স নিচ পর্যন্ত বিস্তৃত (স্ক্রল শুধু টেবিলের ভেতরে) */
+body.ledger-page{ height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+body.ledger-page .topbar{ flex:0 0 auto; }
+body.ledger-page main{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+body.ledger-page .ledger-pagehead, body.ledger-page .ledger-class-switch{ flex:0 0 auto; }
+body.ledger-page #panel-fees{ flex:1 1 auto; min-height:0; display:flex !important; flex-direction:column; }
+body.ledger-page #panel-fees > .card{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+body.ledger-page #ledgerArea{ flex:1 1 auto; min-height:0; display:flex !important; flex-direction:column; }
+body.ledger-page .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
+@media (max-width:768px){
+  body.ledger-page main{ padding-bottom:12px !important; }
+  /* ব্যাক বাটন শুধু আইকন, ডানে; শ্রেণির বাটনগুলো একই সারিতে */
+  .ledger-pagehead{ flex-wrap:nowrap; gap:6px; }
+  .ledger-pagehead .lp-title{ flex:1 1 auto; min-width:0; }
+  .ledger-pagehead .ledger-back{ flex:0 0 auto; font-size:0; gap:0; padding:7px 12px; }
+  .ledger-pagehead .ledger-back::before{ content:"←"; font-size:1.05rem; line-height:1; }
+  .ledger-class-switch{ flex-wrap:nowrap; gap:4px; }
+  .ledger-class-switch a{ flex:1 1 0; min-width:0; padding:7px 2px; font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+}
 </style>
 </head>
 
@@ -3185,7 +3204,7 @@ body.ledger-page:not(.ledger-ready) #ledgerWrap .empty-state{ display:none; }
                     <p class="lp-sub">যেকোনো মাসের ঘরে ক্লিক করে বেতন যোগ করুন।</p>
                 </div>
             </div>
-            <a class="ledger-back" href="index.html">← সব শ্রেণিতে ফিরুন</a>
+            <a class="ledger-back" href="index.html" aria-label="সব শ্রেণিতে ফিরুন" title="সব শ্রেণিতে ফিরুন">← সব শ্রেণিতে ফিরুন</a>
         </div>
         <nav class="ledger-class-switch" id="ledgerClassSwitch" aria-label="শ্রেণি পরিবর্তন"></nav>
 

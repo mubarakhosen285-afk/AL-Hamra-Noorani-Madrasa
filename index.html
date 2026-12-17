@@ -3050,6 +3050,23 @@ body.ledger-mode #feeTopSub{ display:none !important; }
 .ledger-switch{ display:flex; gap:8px; flex-wrap:wrap; }
 .ledger-switch button{ padding:8px 16px; border-radius:999px; background:#eef0ea; border:1px solid #d8dccf; color:#1f2b24; font:600 .9rem 'Hind Siliguri',sans-serif; cursor:pointer; }
 .ledger-switch button.on{ background:#0f3d2e; color:#fff; border-color:#0f3d2e; }
+/* টাইটেল উপরে স্থির + খাতার বক্স নিচ পর্যন্ত বিস্তৃত (স্ক্রল শুধু টেবিলের ভেতরে) */
+body.ledger-mode{ height:100dvh; display:flex; flex-direction:column; }
+body.ledger-mode .topbar{ flex:0 0 auto; }
+body.ledger-mode main{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+body.ledger-mode #panel-fees{ flex:1 1 auto; min-height:0; display:flex !important; flex-direction:column; }
+body.ledger-mode #panel-fees > .card{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+body.ledger-mode #ledgerArea{ flex:1 1 auto; min-height:0; display:flex !important; flex-direction:column; }
+body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
+@media (max-width:768px){
+  body.ledger-mode main{ padding-bottom:12px !important; }
+  /* ব্যাক বাটন শুধু আইকন, ডানে; শ্রেণির বাটনগুলো একই সারিতে */
+  body.ledger-mode .ledger-backrow{ flex-wrap:nowrap; gap:6px; }
+  body.ledger-mode .ledger-switch{ order:1; flex:1 1 auto; flex-wrap:nowrap; gap:4px; min-width:0; }
+  body.ledger-mode .ledger-switch button{ flex:1 1 0; min-width:0; padding:7px 2px; font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.ledger-mode .ledger-back{ order:2; flex:0 0 auto; font-size:0; gap:0; padding:7px 12px; }
+  body.ledger-mode .ledger-back::before{ content:"←"; font-size:1.05rem; line-height:1; }
+}
 </style>
 </head>
 
@@ -3802,7 +3819,7 @@ body.ledger-mode #feeTopSub{ display:none !important; }
 
         <section class="panel active" id="panel-fees">
             <div class="ledger-backrow">
-                <button type="button" class="ledger-back" id="ledgerBackBtn">← সব শ্রেণিতে ফিরুন</button>
+                <button type="button" class="ledger-back" id="ledgerBackBtn" aria-label="সব শ্রেণিতে ফিরুন" title="সব শ্রেণিতে ফিরুন">← সব শ্রেণিতে ফিরুন</button>
                 <nav class="ledger-switch" id="ledgerSwitch" aria-label="শ্রেণি পরিবর্তন"></nav>
             </div>
 

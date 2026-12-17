@@ -280,10 +280,14 @@
             if (!cloud.length && !sms.length) { box.hidden = true; box.innerHTML = ''; return; }
             box.hidden = false;
             const feePending = cloud.filter(x => String(x.key).indexOf('fee:') === 0).length;
+            /* ২৪ ঘণ্টার বেশি পুরনো Pending থাকলে ✕ সতর্কতা — তথ্য নিজে থেকে মোছা হয় না,
+               মালিক নেট চালু করে Sync করবেন। */
+            const stalePending = cloud.concat(sms).filter(x => x && x.at && (Date.now() - x.at) > 24 * 60 * 60 * 1000).length;
             box.innerHTML = '<h3>⏳ অফলাইনে জমা Pending — ' + toBn(cloud.length + sms.length) + 'টি</h3>' +
                 '<p class="pending-adm-sub">ইন্টারনেট ফিরলেই স্বয়ংক্রিয়ভাবে ক্লাউডে Sync হবে' +
                 (feePending ? ' (এর মধ্যে বেতন: ' + toBn(feePending) + 'টি)' : '') +
                 (sms.length ? ' এবং ' + toBn(sms.length) + 'টি SMS পাঠানো হবে' : '') + '।</p>' +
+                (stalePending ? '<p class="pending-adm-sub" style="color:#b3261e;font-weight:700">✕ ' + toBn(stalePending) + 'টি Pending ২৪ ঘণ্টার বেশি পুরনো — ইন্টারনেট চালু করে এখনই Sync করুন। তথ্য মোছা হয়নি, এই ডিভাইসেই আছে।</p>' : '') +
                 '<button type="button" class="btn btn-primary" id="syncPendingFeeBtn"' + (pendingCloudFlushing ? ' disabled' : '') + '>' + (pendingCloudFlushing ? 'Sync হচ্ছে...' : '🔄 এখনই Sync করুন') + '</button>';
             const sb = document.getElementById('syncPendingFeeBtn');
             if (sb) sb.addEventListener('click', () => flushPendingCloud(true));

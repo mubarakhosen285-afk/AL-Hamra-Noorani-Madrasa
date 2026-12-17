@@ -734,8 +734,8 @@
                 document.querySelectorAll('#attHolClasses input[type=checkbox][data-hol-class]').forEach(function (cb) { cb.checked = true; });
                 renderHolidayList();
                 if (res.offline) alert('অফলাইনে ছুটি সংরক্ষিত হয়েছে (Pending) — নেট ফিরলে Sync হবে।');
-                else if (res.ok) alert('ছুটি সংরক্ষিত হয়েছে।');
-                else alert('ছুটি সংরক্ষণ করা যায়নি: ' + (res.reason || 'ত্রুটি'));
+                else if (res.ok) alert('ছুটি সংরক্ষিত হয়েছে।' + (res.publicPublished ? ' পাবলিকেও প্রকাশ হয়েছে।' : ' তবে পাবলিকে প্রকাশ হয়নি — তালিকা থেকে "পাবলিক করুন" বাটনে চাপ দিন।'));
+                else alert('ছুটি সংরক্ষণ করা যায়নি: ' + (res.error || res.reason || 'ত্রুটি'));
             });
     }
 
@@ -756,16 +756,40 @@
                     : ' <span class="att-pill att-pill-grey">সব শ্রেণি বন্ধ</span>';
                 return '<div class="att-holiday-row"><div><b>' + fmtDateBn(h.date) + '</b> · ' + attEsc(h.type) +
                     (h.note ? ' — ' + attEsc(h.note) : '') + scope +
-                    (h.syncStatus === 'pending' ? ' <span class="att-pill att-pill-orange">🟠 Pending</span>' : '') + '</div>' +
-                    '<button type="button" class="btn btn-ghost btn-sm" data-hol-del="' + attEsc(h.date) + '">🗑 মুছুন</button></div>';
+                    (h.syncStatus === 'pending' ? ' <span class="att-pill att-pill-orange">🟠 Pending</span>' : '') +
+                    (h.publicPublished ? ' <span class="att-pill att-pill-blue">✓ পাবলিক করা আছে</span>' : '') + '</div>' +
+                    '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
+                    (h.publicPublished
+                        ? '<button type="button" class="btn btn-ghost btn-sm" data-hol-unpub="' + attEsc(h.date) + '">পাবলিক থেকে সরান</button>'
+                        : '<button type="button" class="btn btn-primary btn-sm" data-hol-pub="' + attEsc(h.date) + '">🌐 পাবলিক করুন</button>') +
+                    '<button type="button" class="btn btn-ghost btn-sm" data-hol-del="' + attEsc(h.date) + '">🗑 মুছুন</button></span></div>';
             }).join('');
+            box.querySelectorAll('[data-hol-pub]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    b.disabled = true;
+                    window.AttDB.publishHoliday(b.getAttribute('data-hol-pub')).then(function (res) {
+                        if (res.ok) { renderHolidayList(); alert('ছুটি পাবলিকে প্রকাশ হয়েছে।'); }
+                        else { b.disabled = false; alert('পাবলিক করা যায়নি: ' + (res.error || (res.reason === 'offline' ? 'ইন্টারনেট চালু থাকতে হবে।' : res.reason || 'ত্রুটি'))); }
+                    });
+                });
+            });
+            box.querySelectorAll('[data-hol-unpub]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    if (!confirm('এই ছুটি পাবলিক সাইট থেকে সরিয়ে দেবেন?')) return;
+                    b.disabled = true;
+                    window.AttDB.unpublishHoliday(b.getAttribute('data-hol-unpub')).then(function (res) {
+                        if (res.ok) { renderHolidayList(); alert('ছুটি পাবলিক থেকে সরানো হয়েছে।'); }
+                        else { b.disabled = false; alert('সরানো যায়নি: ' + (res.error || (res.reason === 'offline' ? 'ইন্টারনেট চালু থাকতে হবে।' : res.reason || 'ত্রুটি'))); }
+                    });
+                });
+            });
             box.querySelectorAll('[data-hol-del]').forEach(function (b) {
                 b.addEventListener('click', function () {
                     var date = b.getAttribute('data-hol-del');
                     if (!confirm(fmtDateBn(date) + '-এর ছুটি মুছে ফেলবেন?')) return;
                     window.AttDB.deleteHoliday(date).then(function (res) {
                         if (res.ok) renderHolidayList();
-                        else alert('মোছা যায়নি: ' + (res.reason === 'offline' ? 'ইন্টারনেট চালু থাকতে হবে।' : (res.reason || 'ত্রুটি')));
+                        else alert('মোছা যায়নি: ' + (res.error || (res.reason === 'offline' ? 'ইন্টারনেট চালু থাকতে হবে।' : (res.reason || 'ত্রুটি'))));
                     });
                 });
             });
