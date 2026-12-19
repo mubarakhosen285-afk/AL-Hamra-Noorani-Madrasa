@@ -1943,6 +1943,89 @@ a {
     color: var(--ink);
 }
 
+.notice-manager .saved-notice-text p {
+    margin: 0 0 6px;
+}
+
+.notice-manager .saved-notice-text p:last-child {
+    margin-bottom: 0;
+}
+
+.notice-manager .saved-notice-text a,
+.notice-manager .notice-preview a {
+    display: inline-block;
+    color: #0b5a3c;
+    background: #e7f4ec;
+    border: 1px solid #9fd3b4;
+    border-radius: 999px;
+    padding: 0 9px;
+    margin: 1px 2px;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.notice-manager .notice-hint {
+    margin-top: 6px;
+    font-size: .74rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+
+.notice-manager .notice-link-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr auto;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.notice-manager .notice-link-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: .85rem;
+    background: #fff;
+    color: var(--ink);
+}
+
+.notice-manager .notice-preview {
+    margin-top: 10px;
+    padding: 11px 13px;
+    background: #fff;
+    border: 1px solid #eee2c5;
+    border-left: 4px solid #c9a227;
+    border-radius: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.75;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.notice-manager .notice-preview p {
+    margin: 0 0 8px;
+}
+
+.notice-manager .notice-preview p:last-child {
+    margin-bottom: 0;
+}
+
+.notice-manager .notice-preview-label {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    margin-bottom: 5px;
+}
+
+@media (max-width: 700px) {
+    .notice-manager .notice-link-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 .notice-manager .saved-notice-date {
     margin-top: 3px;
     font-size: .68rem;
@@ -3560,6 +3643,10 @@ body.ledger-page .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                                 id="scrollingNoticeInput"
                                 placeholder="স্ক্রলিং নোটিস লিখুন..."></textarea>
 
+                            <div class="notice-hint">
+                                স্ক্রলিং নোটিস এক লাইনেই চলবে। <b>**এভাবে**</b> লিখলে লেখা মোটা হবে।
+                            </div>
+
                             <div class="notice-actions">
                                 <button
                                     type="button"
@@ -3578,7 +3665,34 @@ body.ledger-page .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
                             <textarea
                                 id="noticeBoxInput"
+                                rows="7"
                                 placeholder="নোটিস বক্সের নোটিস লিখুন..."></textarea>
+
+                            <div class="notice-hint">
+                                যেভাবে লাইন ভেঙে লিখবেন, পাবলিক পেজে ঠিক সেভাবেই দেখাবে।
+                                ফাঁকা লাইন দিলে নতুন অনুচ্ছেদ হবে। <b>**এভাবে**</b> লিখলে লেখা মোটা হবে।
+                                লিংক দিতে নিচের ঘরে লিংকের লেখা ও ঠিকানা লিখে
+                                <b>“লিংক বসান”</b> চাপুন — লেখার যেখানে কার্সর থাকবে সেখানেই বসবে।
+                            </div>
+
+                            <div class="notice-link-row">
+                                <input
+                                    type="text"
+                                    id="noticeLinkLabel"
+                                    placeholder="লিংকের লেখা (যেমন: এখানে ক্লিক করুন)">
+                                <input
+                                    type="url"
+                                    id="noticeLinkUrl"
+                                    placeholder="লিংকের ঠিকানা (https://...)">
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-sm"
+                                    id="insertNoticeLinkBtn">
+                                    🔗 লিংক বসান
+                                </button>
+                            </div>
+
+                            <div class="notice-preview" id="noticeBoxPreview" style="display:none;"></div>
 
                             <div class="notice-actions">
                                 <button

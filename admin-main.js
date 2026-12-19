@@ -272,50 +272,25 @@
                 else alert('Sync হয়নি। নেট/লগইন ঠিক আছে কি না দেখুন।');
             }
         }
-        /* ✕ চাপলে Pending বক্স ছোট হয়ে যায় (তথ্য মোছা হয় না); নতুন Pending জমলে আবার বড় হয়ে আসে */
-        let pendingFeeCollapsed = false;
-        let pendingFeeCollapsedAt = 0;
-        let pendingFeeInit = false;
         function renderPendingFees() {
             const box = document.getElementById('pendingFeeBox');
             if (!box) return;
             let cloud = [], sms = [];
             try { cloud = pendingCloudLoad(); sms = pendingSmsLoad(); } catch (e) { return; }
-            if (!cloud.length && !sms.length) { pendingFeeCollapsed = false; box.classList.remove('pf-collapsed'); box.hidden = true; box.innerHTML = ''; return; }
+            if (!cloud.length && !sms.length) { box.hidden = true; box.innerHTML = ''; return; }
             box.hidden = false;
-            const total = cloud.length + sms.length;
             const feePending = cloud.filter(x => String(x.key).indexOf('fee:') === 0).length;
             /* ২৪ ঘণ্টার বেশি পুরনো Pending থাকলে ✕ সতর্কতা — তথ্য নিজে থেকে মোছা হয় না,
                মালিক নেট চালু করে Sync করবেন। */
             const stalePending = cloud.concat(sms).filter(x => x && x.at && (Date.now() - x.at) > 24 * 60 * 60 * 1000).length;
-            /* মোবাইলে প্রথমবার: পুরনো (২৪ ঘণ্টা+) Pending না থাকলে ছোট করে দেখায়, যাতে খাতার জায়গা বাঁচে */
-            if (!pendingFeeInit) {
-                pendingFeeInit = true;
-                let narrow = false;
-                try { narrow = window.matchMedia('(max-width: 768px)').matches; } catch (e) {}
-                if (narrow && !stalePending) { pendingFeeCollapsed = true; pendingFeeCollapsedAt = total; }
-            }
-            if (pendingFeeCollapsed && total > pendingFeeCollapsedAt) pendingFeeCollapsed = false;
-            box.classList.toggle('pf-collapsed', pendingFeeCollapsed);
-            const syncLabel = pendingFeeCollapsed ? '🔄 Sync' : '🔄 এখনই Sync করুন';
-            const syncBtn = '<button type="button" class="btn btn-primary' + (pendingFeeCollapsed ? ' pf-mini-sync' : '') + '" id="syncPendingFeeBtn"' + (pendingCloudFlushing ? ' disabled' : '') + '>' + (pendingCloudFlushing ? 'Sync হচ্ছে...' : syncLabel) + '</button>';
-            if (pendingFeeCollapsed) {
-                box.innerHTML = '<button type="button" class="pf-chip' + (stalePending ? ' stale' : '') + '" id="pfExpandBtn" title="বিস্তারিত দেখুন">⏳ ' + toBn(total) + 'টি Pending' + (stalePending ? ' ✕ পুরনো' : '') + ' ▾</button>' + syncBtn;
-            } else {
-                box.innerHTML = '<button type="button" class="pf-close" id="pfCloseBtn" aria-label="বন্ধ করুন" title="বন্ধ করুন (তথ্য মোছা হবে না)">✕</button>' +
-                    '<h3>⏳ অফলাইনে জমা Pending — ' + toBn(total) + 'টি</h3>' +
-                    '<p class="pending-adm-sub pf-info">ইন্টারনেট ফিরলেই স্বয়ংক্রিয়ভাবে ক্লাউডে Sync হবে' +
-                    (feePending ? ' (এর মধ্যে বেতন: ' + toBn(feePending) + 'টি)' : '') +
-                    (sms.length ? ' এবং ' + toBn(sms.length) + 'টি SMS পাঠানো হবে' : '') + '।</p>' +
-                    (stalePending ? '<p class="pending-adm-sub" style="color:#b3261e;font-weight:700">✕ ' + toBn(stalePending) + 'টি Pending ২৪ ঘণ্টার বেশি পুরনো — ইন্টারনেট চালু করে এখনই Sync করুন। তথ্য মোছা হয়নি, এই ডিভাইসেই আছে।</p>' : '') +
-                    syncBtn;
-            }
+            box.innerHTML = '<h3>⏳ অফলাইনে জমা Pending — ' + toBn(cloud.length + sms.length) + 'টি</h3>' +
+                '<p class="pending-adm-sub">ইন্টারনেট ফিরলেই স্বয়ংক্রিয়ভাবে ক্লাউডে Sync হবে' +
+                (feePending ? ' (এর মধ্যে বেতন: ' + toBn(feePending) + 'টি)' : '') +
+                (sms.length ? ' এবং ' + toBn(sms.length) + 'টি SMS পাঠানো হবে' : '') + '।</p>' +
+                (stalePending ? '<p class="pending-adm-sub" style="color:#b3261e;font-weight:700">✕ ' + toBn(stalePending) + 'টি Pending ২৪ ঘণ্টার বেশি পুরনো — ইন্টারনেট চালু করে এখনই Sync করুন। তথ্য মোছা হয়নি, এই ডিভাইসেই আছে।</p>' : '') +
+                '<button type="button" class="btn btn-primary" id="syncPendingFeeBtn"' + (pendingCloudFlushing ? ' disabled' : '') + '>' + (pendingCloudFlushing ? 'Sync হচ্ছে...' : '🔄 এখনই Sync করুন') + '</button>';
             const sb = document.getElementById('syncPendingFeeBtn');
             if (sb) sb.addEventListener('click', () => flushPendingCloud(true));
-            const cb = document.getElementById('pfCloseBtn');
-            if (cb) cb.addEventListener('click', () => { pendingFeeCollapsed = true; pendingFeeCollapsedAt = total; renderPendingFees(); });
-            const eb = document.getElementById('pfExpandBtn');
-            if (eb) eb.addEventListener('click', () => { pendingFeeCollapsed = false; renderPendingFees(); });
         }
         window.addEventListener('online', () => { flushPendingCloud(false); });
         document.addEventListener('visibilitychange', () => { if (!document.hidden) flushPendingCloud(false); });
@@ -1217,6 +1192,10 @@ ${feeLine}${dateLine}ধন্যবাদ
                     initOnlinePayments();
                 }
 
+                if (btn.dataset.tab === 'admission-apps') {
+                    initAdmissionApps();
+                }
+
                 if (btn.dataset.tab === 'attendance') {
                     if (typeof initAttendanceTab === 'function') initAttendanceTab();
                 }
@@ -1264,6 +1243,7 @@ ${feeLine}${dateLine}ধন্যবাদ
 
             document.getElementById('editingRoll').value = '';
             document.getElementById('editingClass').value = '';
+            window.currentApplicationId = '';
 
             document.getElementById('admFormTitle').textContent = 'নতুন ভর্তি ফরম';
 
@@ -1427,6 +1407,7 @@ ${feeLine}${dateLine}ধন্যবাদ
                 editingRoll: o.editingRoll || '', editingClass: o.editingClass || '',
                 keyChanged: !!o.keyChanged,
                 sendSms: !o.isEditing && document.getElementById('f_admission_sms').checked && !!mobile,
+                applicationId: (!o.isEditing && window.currentApplicationId) || '',
                 createdAt: Date.now(), error: '', attempts: 0
             });
             return true;
@@ -1484,6 +1465,9 @@ ${feeLine}${dateLine}ধন্যবাদ
                 throw new Error('Firebase-এ সংরক্ষণ নিশ্চিত হয়নি — নেট ঠিক করে আবার Sync করুন।');
             if (entry.sendSms && student.mobile) {
                 try { await sendSms(student.mobile, buildAdmissionSmsMessage(student)); } catch (e) {}
+            }
+            if (entry.applicationId && !entry.isEditing) {
+                try { await admAppMarkAdmitted(entry.applicationId, student); } catch (e) {}
             }
         }
 
@@ -1641,6 +1625,8 @@ ${feeLine}${dateLine}ধন্যবাদ
                 student.status = 'current';
             }
 
+            const linkedAppId = (!isEditing && window.currentApplicationId) || '';
+
             const submitBtn = document.getElementById('submitBtn');
 
             submitBtn.disabled = true;
@@ -1680,6 +1666,8 @@ ${feeLine}${dateLine}ধন্যবাদ
                         student.mobile;
 
                     clearAdmissionForm();
+
+                    if (linkedAppId) admAppMarkAdmitted(linkedAppId, student);
 
                     renderStudentsTable();
 
@@ -1725,6 +1713,7 @@ ${feeLine}${dateLine}ধন্যবাদ
                             id: rbNewId('adm_'), student: student, isEditing: isEditing,
                             editingRoll: editingRoll, editingClass: editingClass, keyChanged: keyChanged,
                             sendSms: !isEditing && document.getElementById('f_admission_sms').checked && !!student.mobile,
+                            applicationId: linkedAppId,
                             createdAt: Date.now(), error: '', attempts: 0
                         });
                         showMsg(admMsg, '📶 ইন্টারনেট চলে গেছে — ভর্তির তথ্য Pending হিসেবে এই ডিভাইসে রাখা হয়েছে। নেট ফিরলেই ভর্তি সম্পন্ন হবে।', true);
@@ -2909,6 +2898,91 @@ ${feeLine}${dateLine}ধন্যবাদ
             }
         }
 
+        /* নোটিসের লেখা পাবলিক পেজে যেমন দেখাবে ঠিক তেমন সাজানো (প্রিভিউ ও তালিকার জন্য)।
+           আগে escape করা হয়, তাই HTML/স্ক্রিপ্ট ঢুকতে পারে না।
+           লাইন ভাঙা = নতুন লাইন, ফাঁকা লাইন = নতুন অনুচ্ছেদ,
+           **লেখা** = মোটা, [লেখা](https://...) = ক্লিকযোগ্য লিংক,
+           খালি https:// ঠিকানাও নিজে থেকে ক্লিকযোগ্য হয়।
+           শুধু http/https আর tel: লিংক চলবে। */
+        function formatNoticeHtml(text) {
+            const links = [];
+            let raw = String(text ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '');
+            const stash = (label, url) => {
+                links.push('<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+                    escapeHtml(label).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</a>');
+                return '\u0001' + (links.length - 1) + '\u0002';
+            };
+            raw = raw.replace(/\[([^\]\n]{1,120})\]\(([^)\s]+)\)/g, (m, label, url) => {
+                if (!/^(https?:\/\/[^\s<>"']+|tel:\+?[0-9][0-9-]{4,})$/i.test(url)) return m;
+                return stash(label.trim() || url, url);
+            });
+            raw = raw.replace(/https?:\/\/[^\s<>"']+/gi, (m) => {
+                let url = m, tail = '';
+                while (/[.,;:!?।)\]]$/.test(url)) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
+                return stash(url, url) + tail;
+            });
+            const paras = escapeHtml(raw)
+                .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+                .replace(/\*/g, '')
+                .split(/\n{2,}/)
+                .map(part => part.trim())
+                .filter(Boolean)
+                .map(part => '<p>' + part.replace(/\n/g, '<br>') + '</p>')
+                .join('');
+            return paras.replace(/\u0001(\d+)\u0002/g, (m, i) => links[Number(i)] || '');
+        }
+
+        /* নোটিস বক্সের লেখায় কার্সরের জায়গায় ক্লিকযোগ্য লিংক বসানো */
+        function insertNoticeBoxLink() {
+            const area = document.getElementById('noticeBoxInput');
+            const labelInput = document.getElementById('noticeLinkLabel');
+            const urlInput = document.getElementById('noticeLinkUrl');
+            if (!area || !urlInput) { return; }
+
+            let url = urlInput.value.trim();
+            const label = (labelInput ? labelInput.value.trim() : '') || 'এখানে ক্লিক করুন';
+
+            if (!url) {
+                showPublicNoticeMsg('আগে লিংকের ঠিকানা লিখুন (যেমন https://...)।', false);
+                urlInput.focus();
+                return;
+            }
+            if (/^www\./i.test(url)) { url = 'https://' + url; }
+            if (!/^(https?:\/\/[^\s<>"']+|tel:\+?[0-9][0-9-]{4,})$/i.test(url)) {
+                showPublicNoticeMsg('লিংকের ঠিকানা ঠিক মনে হচ্ছে না। https:// দিয়ে শুরু হওয়া ঠিকানা দিন।', false);
+                urlInput.focus();
+                return;
+            }
+
+            const snippet = '[' + label.replace(/[\[\]]/g, '') + '](' + url + ')';
+            const start = typeof area.selectionStart === 'number' ? area.selectionStart : area.value.length;
+            const end = typeof area.selectionEnd === 'number' ? area.selectionEnd : area.value.length;
+            const before = area.value.slice(0, start);
+            const after = area.value.slice(end);
+            const padBefore = before && !/[\s\n]$/.test(before) ? ' ' : '';
+            const padAfter = after && !/^[\s\n.,;:!?।]/.test(after) ? ' ' : '';
+            area.value = before + padBefore + snippet + padAfter + after;
+            area.focus();
+            const pos = (before + padBefore + snippet).length;
+            try { area.setSelectionRange(pos, pos); } catch (e) {}
+            urlInput.value = '';
+            if (labelInput) { labelInput.value = ''; }
+            area.dispatchEvent(new Event('input', { bubbles: true }));
+            showPublicNoticeMsg('✔ লিংক বসানো হয়েছে। নিচের প্রিভিউতে দেখুন কেমন দেখাবে।', true);
+        }
+
+        /* লেখার সময়ই পাবলিক পেজে কেমন দেখাবে তার প্রিভিউ */
+        function refreshNoticeBoxPreview() {
+            const area = document.getElementById('noticeBoxInput');
+            const preview = document.getElementById('noticeBoxPreview');
+            if (!area || !preview) { return; }
+            const text = area.value.trim();
+            preview.innerHTML = text
+                ? '<div class="notice-preview-label">পাবলিক পেজে এমন দেখাবে:</div>' + formatNoticeHtml(text)
+                : '';
+            preview.style.display = text ? '' : 'none';
+        }
+
         function showPublicNoticeMsg(text, ok = true) {
             showMsg(
                 document.getElementById('publicNoticeMsg'),
@@ -3036,7 +3110,7 @@ ${feeLine}${dateLine}ধন্যবাদ
                     <div class="saved-notice-content">
                         <span class="saved-notice-type">${type === 'scrolling' ? 'স্ক্রলিং' : 'নোটিস বক্স'}</span>
                         <span class="nm-badge ${live ? 'on' : 'off'}">${live ? '🟢 পাবলিকে চালু' : '⚪ পাবলিকে নেই'}</span>
-                        <div class="saved-notice-text">${escapeHtml(item.text)}</div>
+                        <div class="saved-notice-text">${formatNoticeHtml(item.text)}</div>
                         <div class="saved-notice-date">${noticeDateText(item.createdAt)}</div>
                     </div>
                     <div class="nm-actions">
@@ -3200,6 +3274,16 @@ ${feeLine}${dateLine}ধন্যবাদ
 
             });
 
+        const insertNoticeLinkBtn = document.getElementById('insertNoticeLinkBtn');
+        if (insertNoticeLinkBtn) {
+            insertNoticeLinkBtn.addEventListener('click', insertNoticeBoxLink);
+        }
+        const noticeBoxInputEl = document.getElementById('noticeBoxInput');
+        if (noticeBoxInputEl) {
+            noticeBoxInputEl.addEventListener('input', refreshNoticeBoxPreview);
+            refreshNoticeBoxPreview();
+        }
+
         document
             .getElementById('saveNoticeBoxBtn')
             .addEventListener('click', async () => {
@@ -3231,6 +3315,7 @@ ${feeLine}${dateLine}ধন্যবাদ
                     );
 
                     input.value = '';
+                    refreshNoticeBoxPreview();
 
                     await loadPublicNoticeManager();
 
@@ -5821,3 +5906,320 @@ window.opDeleteRequest = async function (id) {
             if (enEl) enEl.checked = settings.enabled === true;
             await opLoadRequests();
         }
+
+
+        /* =========================================================
+           ভর্তি আবেদন (পাবলিক সাইটের অনলাইন ফরম থেকে)
+           - আবেদন জমা থাকে admissionApplications/<id>-এ (ছবি admissionPhotos/<id>-এ)।
+           - "ভর্তি করুন" চাপলে তথ্য বর্তমান ভর্তি ফরমে ভরে দেওয়া হয়;
+             অ্যাডমিন রোল/বেতন/তারিখ দেখে আগের নিয়মেই সংরক্ষণ করেন।
+           - সফলভাবে ভর্তি হলে আবেদনটি "admitted" মার্ক হয়।
+           - এখানে মূল শিক্ষার্থী ডেটায় (madrasaData) কিছুই সরাসরি লেখা হয় না।
+        ========================================================= */
+        const ADMAPP_PATH = 'admissionApplications';
+        const ADMAPP_PHOTO_PATH = 'admissionPhotos';
+        const ADMAPP_SITE_PATH = 'publicSite/admission';
+        let admAppCache = [];
+        let admAppFilter = 'pending';
+        let admAppSearch = '';
+        let admAppBusy = false;
+        let admAppBound = false;
+        let admAppSite = {};
+        const admAppPhotoCache = {};
+        window.currentApplicationId = '';
+
+        function admAppStatusLabel(st) {
+            if (st === 'pending') return 'নতুন (ভর্তি বাকি)';
+            if (st === 'admitted') return 'ভর্তি হয়েছে';
+            if (st === 'rejected') return 'বাতিল';
+            return String(st || '-');
+        }
+        function admAppRef(id) { return String(id || '').slice(-6).toUpperCase(); }
+
+        async function admAppLoad(quiet) {
+            const listEl = document.getElementById('admAppList');
+            try {
+                const db = await resultDb();
+                const f = window.firebaseFns;
+                const snap = await f.get(f.ref(db, ADMAPP_PATH));
+                const val = snap.exists() ? (snap.val() || {}) : {};
+                admAppCache = Object.keys(val).map(function (k) { const r = val[k] || {}; r.id = r.id || k; return r; })
+                    .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+            } catch (e) {
+                if (!quiet) {
+                    console.error('Admission applications load failed:', e);
+                    if (listEl) listEl.innerHTML = '<div class="loading">আবেদন লোড করা যায়নি। লগইন আছে কি না ও Firebase Rules Publish হয়েছে কি না দেখুন, তারপর রিফ্রেশ করুন।</div>';
+                }
+                return false;
+            }
+            admAppUpdateBadge();
+            if (!quiet) admAppRender();
+            return true;
+        }
+
+        function admAppUpdateBadge() {
+            const n = admAppCache.filter(function (r) { return r.status === 'pending'; }).length;
+            const b = document.getElementById('admAppBadge');
+            if (b) { b.textContent = n ? toBn(n) : ''; b.style.display = n ? 'inline-block' : 'none'; }
+        }
+
+        function admAppRender() {
+            const listEl = document.getElementById('admAppList');
+            if (!listEl) return;
+            const counts = { all: admAppCache.length, pending: 0, admitted: 0, rejected: 0 };
+            admAppCache.forEach(function (r) { if (counts[r.status] !== undefined) counts[r.status]++; });
+            ['all', 'pending', 'admitted', 'rejected'].forEach(function (k) {
+                const el = document.getElementById('admAppCount' + k.charAt(0).toUpperCase() + k.slice(1));
+                if (el) el.textContent = toBn(counts[k]);
+            });
+            document.querySelectorAll('[data-admapp-filter]').forEach(function (b) {
+                b.style.outline = b.getAttribute('data-admapp-filter') === admAppFilter ? '2px solid var(--gold,#c9a227)' : '';
+            });
+            /* একই নাম+মোবাইলে একাধিক আবেদন থাকলে চিহ্নিত করা */
+            const sigCount = {};
+            admAppCache.forEach(function (r) {
+                if (r.status === 'rejected') return;
+                const sig = String(r.name || '').trim() + '|' + String(r.mobile || '');
+                sigCount[sig] = (sigCount[sig] || 0) + 1;
+            });
+            const q = admAppSearch.trim().toLowerCase();
+            const items = admAppCache.filter(function (r) {
+                if (admAppFilter !== 'all' && r.status !== admAppFilter) return false;
+                if (!q) return true;
+                return [r.name, r.father, r.guardian, r.mobile, r.village, r.className, admAppRef(r.id)].join(' ').toLowerCase().indexOf(q) !== -1;
+            });
+            if (!items.length) { listEl.innerHTML = '<div class="loading">এই তালিকায় কোনো আবেদন নেই।</div>'; return; }
+            listEl.innerHTML = items.map(function (r) {
+                const id = escapeHtml(r.id);
+                const sig = String(r.name || '').trim() + '|' + String(r.mobile || '');
+                const dup = r.status !== 'rejected' && sigCount[sig] > 1;
+                let actions = '';
+                if (r.status === 'pending') {
+                    actions += '<button type="button" class="btn btn-primary btn-sm" onclick="admAppAdmit(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>✅ ভর্তি করুন</button> ';
+                    actions += '<button type="button" class="btn btn-alert btn-sm" onclick="admAppReject(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>বাতিল করুন</button> ';
+                }
+                if (r.status === 'rejected') {
+                    actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="admAppRestore(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>↩ আবার নতুন করুন</button> ';
+                }
+                actions += '<button type="button" class="btn btn-ghost btn-sm" style="color:#b3261e;border-color:#d33" onclick="admAppDelete(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>🗑 মুছুন</button>';
+                const hist = [];
+                if (r.status === 'admitted') hist.push('ভর্তি: ' + opFmtDate(r.admittedAt) + (r.admittedRoll ? ' — রোল ' + toBn(r.admittedRoll) : '') + (r.admittedClass ? ' (' + r.admittedClass + ')' : ''));
+                if (r.status === 'rejected') hist.push('বাতিল: ' + opFmtDate(r.rejectedAt) + (r.rejectedReason ? ' — কারণ: ' + r.rejectedReason : ''));
+                const photoBox = r.hasPhoto
+                    ? '<div id="admAppPh_' + id + '" style="width:64px;height:64px;border-radius:10px;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;text-align:center;flex:none;overflow:hidden" onclick="admAppShowPhoto(\'' + id + '\')">📷<br>ছবি দেখুন</div>'
+                    : '<div style="width:64px;height:64px;border-radius:10px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;flex:none">ছবি নেই</div>';
+                return '<div class="card" style="margin:12px 0">'
+                    + '<div style="display:flex;gap:12px;align-items:flex-start">' + photoBox
+                    + '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + escapeHtml(r.name) + '</b><span>' + escapeHtml(admAppStatusLabel(r.status)) + '</span></div>'
+                    + '<p class="sub" style="margin:2px 0">পিতা: ' + escapeHtml(r.father) + ' • ' + escapeHtml(r.className) + ' • আবেদন নম্বর <b>' + escapeHtml(admAppRef(r.id)) + '</b></p>'
+                    + '</div></div>'
+                    + '<p style="margin:8px 0 2px">ঠিকানা: ' + escapeHtml([r.village, r.upazila, r.district].filter(Boolean).join(', ')) + '</p>'
+                    + '<p style="margin:2px 0">অভিভাবক: ' + escapeHtml(r.guardian) + ' • মোবাইল: <b>' + escapeHtml(r.mobile) + '</b></p>'
+                    + (r.note ? '<p style="margin:2px 0">📝 ' + escapeHtml(r.note) + '</p>' : '')
+                    + '<p class="sub" style="margin:2px 0">আবেদনের সময়: ' + opFmtDate(r.createdAt) + '</p>'
+                    + (dup ? '<p style="margin:4px 0;color:#b3261e">⚠ একই নাম ও মোবাইলে একাধিক আবেদন আছে — দুটোই দেখে নিন।</p>' : '')
+                    + (hist.length ? '<p class="sub" style="margin:2px 0">' + hist.map(escapeHtml).join('<br>') + '</p>' : '')
+                    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + actions + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        async function admAppFetchPhoto(id) {
+            if (admAppPhotoCache[id] !== undefined) return admAppPhotoCache[id];
+            const db = await resultDb();
+            const f = window.firebaseFns;
+            const snap = await f.get(f.ref(db, ADMAPP_PHOTO_PATH + '/' + id));
+            const v = snap.exists() ? snap.val() : '';
+            const ok = (typeof v === 'string' && v.indexOf('data:image/') === 0) ? v : '';
+            admAppPhotoCache[id] = ok;
+            return ok;
+        }
+        window.admAppShowPhoto = async function (id) {
+            const box = document.getElementById('admAppPh_' + id);
+            if (!box) return;
+            box.textContent = '…';
+            try {
+                const p = await admAppFetchPhoto(id);
+                if (p) { box.innerHTML = ''; const img = document.createElement('img'); img.src = p; img.alt = 'ছবি'; img.style.cssText = 'width:100%;height:100%;object-fit:cover'; box.appendChild(img); box.onclick = null; }
+                else box.textContent = 'ছবি নেই';
+            } catch (e) { box.textContent = 'ছবি আনা যায়নি'; }
+        };
+
+        async function admAppSuggestRoll(className) {
+            try {
+                const all = await listStudents();
+                let max = 0;
+                all.forEach(function (s) {
+                    if (s && s.className === className) { const n = parseInt(s.roll, 10); if (Number.isFinite(n) && n > max) max = n; }
+                });
+                return max + 1;
+            } catch (e) { return ''; }
+        }
+        function admAppFeeFor(className) {
+            try {
+                const arr = Array.isArray(admAppSite.classFees) ? admAppSite.classFees : Object.values(admAppSite.classFees || {});
+                const row = arr.find(function (x) { return x && x.cls === className; });
+                if (!row || !row.monthlyFee) return '';
+                const en = String(row.monthlyFee).replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }).replace(/[^0-9]/g, '');
+                return en ? Number(en) : '';
+            } catch (e) { return ''; }
+        }
+
+        /* "ভর্তি করুন" — তথ্য ভর্তি ফরমে ভরে দেয়; সংরক্ষণ অ্যাডমিন নিজে করেন */
+        window.admAppAdmit = async function (id) {
+            const r = admAppCache.find(function (x) { return x.id === id; });
+            if (!r || r.status !== 'pending' || admAppBusy) return;
+            const hasDraft = ['f_name', 'f_father', 'f_roll'].some(function (k) { return document.getElementById(k).value.trim(); }) && !document.getElementById('editingRoll').value;
+            if (hasDraft && !confirm('ভর্তি ফরমে আগের লেখা তথ্য আছে। সেটি মুছে এই আবেদনের তথ্য ভরবেন?')) return;
+            admAppBusy = true;
+            const msgEl = document.getElementById('admAppMsg');
+            try {
+                let photo = '';
+                if (r.hasPhoto) { try { photo = await admAppFetchPhoto(id); } catch (e) { photo = ''; } }
+                const roll = await admAppSuggestRoll(r.className);
+                clearAdmissionForm();
+                document.getElementById('f_name').value = r.name || '';
+                document.getElementById('f_father').value = r.father || '';
+                document.getElementById('f_class').value = r.className || '';
+                document.getElementById('f_village').value = r.village || '';
+                document.getElementById('f_upazila').value = r.upazila || '';
+                document.getElementById('f_district').value = r.district || '';
+                document.getElementById('f_guardian').value = r.guardian || '';
+                document.getElementById('f_mobile').value = r.mobile || '';
+                document.getElementById('f_roll').value = roll === '' ? '' : String(roll);
+                const fee = admAppFeeFor(r.className);
+                document.getElementById('f_fee').value = fee === '' ? '' : String(fee);
+                window.currentStudentPhoto = photo || '';
+                updateStudentPhotoPreview(window.currentStudentPhoto);
+                window.currentApplicationId = id;
+                document.querySelector('.tab-btn[data-tab="admission"]').click();
+                showMsg(document.getElementById('admMsg'),
+                    '📨 আবেদন নম্বর ' + admAppRef(id) + '-এর তথ্য ভরা হয়েছে। রোল (প্রস্তাবিত: ' + toBn(roll) + '), মাসিক বেতন ও ভর্তির তারিখ দেখে ঠিক করে "ভর্তি ফরম সংরক্ষণ করুন" চাপুন — তখনই ভর্তি সম্পন্ন হবে ও আবেদনটি "ভর্তি হয়েছে" চিহ্নিত হবে।', true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (e) {
+                console.error('admAppAdmit failed:', e);
+                showMsg(msgEl, 'ফরমে তথ্য ভরা যায়নি: ' + ((e && e.message) || 'ত্রুটি'), false);
+            } finally { admAppBusy = false; }
+        };
+
+        /* ভর্তি ফরম সফলভাবে সংরক্ষণের পর (অনলাইনে বা অফলাইন Queue Sync-এ) ডাকা হয় */
+        async function admAppMarkAdmitted(id, student) {
+            if (!id) return;
+            try {
+                const db = await resultDb();
+                const f = window.firebaseFns;
+                await f.update(f.ref(db, ADMAPP_PATH + '/' + id), {
+                    status: 'admitted', admittedAt: Date.now(), admittedBy: opAdminIdentity(),
+                    admittedRoll: String(student.roll || ''), admittedClass: String(student.className || ''),
+                    studentUid: String(student.studentUid || '')
+                });
+                const hit = admAppCache.find(function (x) { return x.id === id; });
+                if (hit) { hit.status = 'admitted'; hit.admittedAt = Date.now(); hit.admittedRoll = String(student.roll || ''); hit.admittedClass = String(student.className || ''); }
+                admAppUpdateBadge();
+                admAppRender();
+            } catch (e) {
+                console.warn('Application mark-admitted failed:', e);
+                showMsg(document.getElementById('admMsg'), 'ভর্তি সংরক্ষণ হয়েছে, কিন্তু আবেদনটি "ভর্তি হয়েছে" চিহ্নিত করা যায়নি — "ভর্তি আবেদন" ট্যাবে গিয়ে রিফ্রেশ করে দেখুন।', false);
+            }
+        }
+
+        window.admAppReject = async function (id) {
+            const r = admAppCache.find(function (x) { return x.id === id; });
+            if (!r || r.status !== 'pending' || admAppBusy) return;
+            const reason = prompt('বাতিলের কারণ লিখুন (ঐচ্ছিক):\n\nশিক্ষার্থী: ' + r.name, '');
+            if (reason === null) return;
+            admAppBusy = true;
+            const msgEl = document.getElementById('admAppMsg');
+            try {
+                const db = await resultDb();
+                const f = window.firebaseFns;
+                await f.update(f.ref(db, ADMAPP_PATH + '/' + id), { status: 'rejected', rejectedAt: Date.now(), rejectedBy: opAdminIdentity(), rejectedReason: String(reason).trim().slice(0, 200) });
+                showMsg(msgEl, 'আবেদনটি বাতিল করা হয়েছে।', true);
+                await admAppLoad();
+            } catch (e) { showMsg(msgEl, opTransactErrorText(e), false); }
+            finally { admAppBusy = false; admAppRender(); }
+        };
+
+        window.admAppRestore = async function (id) {
+            const r = admAppCache.find(function (x) { return x.id === id; });
+            if (!r || r.status !== 'rejected' || admAppBusy) return;
+            admAppBusy = true;
+            const msgEl = document.getElementById('admAppMsg');
+            try {
+                const db = await resultDb();
+                const f = window.firebaseFns;
+                await f.update(f.ref(db, ADMAPP_PATH + '/' + id), { status: 'pending', rejectedAt: null, rejectedBy: null, rejectedReason: null });
+                showMsg(msgEl, 'আবেদনটি আবার নতুন তালিকায় আনা হয়েছে।', true);
+                await admAppLoad();
+            } catch (e) { showMsg(msgEl, opTransactErrorText(e), false); }
+            finally { admAppBusy = false; admAppRender(); }
+        };
+
+        window.admAppDelete = async function (id) {
+            const r = admAppCache.find(function (x) { return x.id === id; });
+            if (!r || admAppBusy) return;
+            let warn = 'এই আবেদনটি স্থায়ীভাবে মুছে ফেলবেন?\n\nশিক্ষার্থী: ' + r.name + '\nঅবস্থা: ' + admAppStatusLabel(r.status) + '\n\nভর্তি হয়ে যাওয়া শিক্ষার্থীর মূল তথ্য মুছবে না — শুধু আবেদনের রেকর্ড (ও ছবির কপি) মুছবে।';
+            if (r.status === 'pending') warn += '\n\nএটি এখনো ভর্তি হয়নি — মুছলে আবেদন ফেরত আনা যাবে না।';
+            if (!confirm(warn)) return;
+            admAppBusy = true;
+            const msgEl = document.getElementById('admAppMsg');
+            try {
+                const db = await resultDb();
+                const f = window.firebaseFns;
+                await f.remove(f.ref(db, ADMAPP_PATH + '/' + id));
+                try { await f.remove(f.ref(db, ADMAPP_PHOTO_PATH + '/' + id)); } catch (e2) {}
+                delete admAppPhotoCache[id];
+                showMsg(msgEl, 'আবেদনটি মুছে ফেলা হয়েছে।', true);
+                await admAppLoad();
+            } catch (e) { showMsg(msgEl, opTransactErrorText(e), false); }
+            finally { admAppBusy = false; admAppRender(); }
+        };
+
+        async function admAppLoadSite() {
+            try {
+                const db = await resultDb();
+                const f = window.firebaseFns;
+                const snap = await f.get(f.ref(db, ADMAPP_SITE_PATH));
+                admAppSite = snap.exists() ? (snap.val() || {}) : {};
+            } catch (e) { admAppSite = admAppSite || {}; }
+            const en = document.getElementById('admAppOpen');
+            const mm = document.getElementById('admAppMsgText');
+            if (en) en.checked = admAppSite.applyOpen === true;
+            if (mm) mm.value = admAppSite.applyMsg || '';
+        }
+        async function admAppSaveSettings() {
+            const msgEl = document.getElementById('admAppSettingsMsg');
+            try {
+                const db = await resultDb();
+                const f = window.firebaseFns;
+                const open = !!document.getElementById('admAppOpen').checked;
+                const text = String(document.getElementById('admAppMsgText').value || '').trim().slice(0, 300);
+                await f.update(f.ref(db, ADMAPP_SITE_PATH), { applyOpen: open, applyMsg: text });
+                admAppSite.applyOpen = open; admAppSite.applyMsg = text;
+                showMsg(msgEl, open ? 'সংরক্ষণ হয়েছে — পাবলিক সাইটে অনলাইন আবেদন এখন চালু।' : 'সংরক্ষণ হয়েছে — পাবলিক সাইটে অনলাইন আবেদন এখন বন্ধ।', true);
+            } catch (e) { showMsg(msgEl, opTransactErrorText(e), false); }
+        }
+
+        async function initAdmissionApps() {
+            if (!admAppBound) {
+                admAppBound = true;
+                const sv = document.getElementById('admAppSaveSettingsBtn');
+                if (sv) sv.addEventListener('click', admAppSaveSettings);
+                const rf = document.getElementById('admAppRefreshBtn');
+                if (rf) rf.addEventListener('click', function () { admAppLoad(); });
+                document.querySelectorAll('[data-admapp-filter]').forEach(function (b) {
+                    b.addEventListener('click', function () { admAppFilter = b.getAttribute('data-admapp-filter'); admAppRender(); });
+                });
+                const se = document.getElementById('admAppSearch');
+                if (se) se.addEventListener('input', function () { admAppSearch = se.value || ''; admAppRender(); });
+            }
+            await admAppLoadSite();
+            await admAppLoad();
+        }
+
+        /* নতুন আবেদনের সংখ্যা ট্যাবে দেখানো (লগইন থাকলে; না থাকলে চুপচাপ বাদ) */
+        (function admAppBadgeWatcher() {
+            const tick = function () { if (!document.hidden && admAppSearch === '') admAppLoad(true).catch(function () {}); };
+            try { window.firebaseReady.then(function () { setTimeout(tick, 4000); }); } catch (e) {}
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(tick, 1500); });
+        })();

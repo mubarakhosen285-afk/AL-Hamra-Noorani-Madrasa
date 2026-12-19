@@ -1943,6 +1943,89 @@ a {
     color: var(--ink);
 }
 
+.notice-manager .saved-notice-text p {
+    margin: 0 0 6px;
+}
+
+.notice-manager .saved-notice-text p:last-child {
+    margin-bottom: 0;
+}
+
+.notice-manager .saved-notice-text a,
+.notice-manager .notice-preview a {
+    display: inline-block;
+    color: #0b5a3c;
+    background: #e7f4ec;
+    border: 1px solid #9fd3b4;
+    border-radius: 999px;
+    padding: 0 9px;
+    margin: 1px 2px;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.notice-manager .notice-hint {
+    margin-top: 6px;
+    font-size: .74rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+
+.notice-manager .notice-link-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr auto;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.notice-manager .notice-link-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: .85rem;
+    background: #fff;
+    color: var(--ink);
+}
+
+.notice-manager .notice-preview {
+    margin-top: 10px;
+    padding: 11px 13px;
+    background: #fff;
+    border: 1px solid #eee2c5;
+    border-left: 4px solid #c9a227;
+    border-radius: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.75;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.notice-manager .notice-preview p {
+    margin: 0 0 8px;
+}
+
+.notice-manager .notice-preview p:last-child {
+    margin-bottom: 0;
+}
+
+.notice-manager .notice-preview-label {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    margin-bottom: 5px;
+}
+
+@media (max-width: 700px) {
+    .notice-manager .notice-link-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 .notice-manager .saved-notice-date {
     margin-top: 3px;
     font-size: .68rem;
@@ -3068,107 +3151,6 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
   body.ledger-mode .ledger-back::before{ content:"←"; font-size:1.05rem; line-height:1; }
 }
 </style>
-
-<style id="ledger-mobile-fill-css">
-/* =====================================================================
-   বেতন খাতা — মোবাইলে পুরো স্ক্রিন খাতার জন্য
-   শুধু লেআউট/ডিজাইন; কোনো ডাটা বা ফাংশন বদলায়নি
-   ===================================================================== */
-
-/* Pending বক্সের ✕ বন্ধ বাটন ও ছোট (collapsed) অবস্থা */
-.pending-adm-box{ position:relative; }
-.pending-adm-box[hidden]{ display:none !important; }
-.pending-adm-box .pf-close{
-  position:absolute; top:8px; right:8px; width:32px; height:32px; padding:0;
-  display:flex; align-items:center; justify-content:center;
-  border-radius:50%; border:1.5px solid #d97706; background:#fff; color:#b45309;
-  font:700 1rem/1 'Hind Siliguri',sans-serif; cursor:pointer; z-index:2;
-}
-.pending-adm-box .pf-close:active{ background:#fde68a; }
-.pending-adm-box:not(.pf-collapsed) h3{ padding-right:40px; }
-.pending-adm-box.pf-collapsed{
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:5px 6px 5px 10px; margin-top:8px; border-width:1.5px; border-radius:12px;
-}
-.pending-adm-box.pf-collapsed .pf-chip{
-  flex:1 1 auto; min-width:0; text-align:left; background:none; border:0; padding:4px 0;
-  color:#92400e; font:700 .85rem 'Hind Siliguri',sans-serif; cursor:pointer;
-}
-.pending-adm-box.pf-collapsed .pf-chip.stale{ color:#b3261e; }
-.pending-adm-box.pf-collapsed .pf-mini-sync{
-  flex:0 0 auto; min-height:34px; padding:4px 14px; font-size:.82rem; border-radius:10px;
-}
-
-@media (max-width:768px){
-  /* ১) হেডার ছোট — উপরের জায়গা খাতার জন্য */
-  body.ledger-mode{ padding:0 !important; }
-  body.ledger-mode .topbar{ padding:8px 10px 18px !important; }
-  body.ledger-mode .topbar .brand{ gap:8px; padding-right:62px; align-items:center; }
-  body.ledger-mode .topbar .brand img{ width:38px; height:38px; flex:0 0 auto; }
-  body.ledger-mode .topbar .brand h1{ font-size:.86rem; line-height:1.25; }
-  body.ledger-mode .topbar .brand p{ font-size:.64rem; line-height:1.25; margin-top:1px; }
-  body.ledger-mode .topbar .new-update{ display:none !important; }
-  body.ledger-mode .topbar .visitor-counter-card{ top:8px !important; right:8px !important; transform:scale(.82); transform-origin:top right; }
-
-  /* ২) মূল এলাকা পুরো প্রস্থ, কম ফাঁক */
-  body.ledger-mode main{ padding:6px 5px calc(5px + env(safe-area-inset-bottom)) !important; }
-  body.ledger-mode .ledger-backrow{ margin:0 0 6px; }
-  body.ledger-mode .ledger-switch button{ padding:6px 2px; }
-  body.ledger-mode .ledger-back{ padding:6px 12px; }
-  body.ledger-mode #panel-fees > .card{ padding:7px !important; border-radius:14px; margin:0; }
-
-  /* ৩) টুলবার: বছর + সার্চ এক সারিতে, হিসাব শেষ তার নিচে ছোট */
-  body.ledger-mode .ledger-toolbar{
-    display:grid !important; grid-template-columns:auto 1fr; gap:6px; margin:0 0 6px; align-items:stretch;
-  }
-  body.ledger-mode .year-switch{ width:auto !important; padding:3px; gap:2px; }
-  body.ledger-mode .year-switch button{ width:32px; height:32px; }
-  body.ledger-mode .year-switch .year-label{ min-width:48px; font-size:.88rem; }
-  body.ledger-mode .ledger-search{ width:100% !important; min-width:0; flex:none; height:40px; padding:6px 10px; font-size:.9rem; border-radius:10px; margin:0; }
-  body.ledger-mode .settle-box{
-    grid-column:1 / -1; min-height:0; padding:4px 4px 4px 10px; flex-wrap:nowrap; justify-content:space-between;
-  }
-  body.ledger-mode .settle-box .btn{ min-height:32px; padding:4px 16px; font-size:.85rem; }
-
-  /* ৪) Pending বক্স: ছোট এক সারি — লেখা + Sync + ✕ */
-  body.ledger-mode .pending-adm-box{ margin:0 0 6px; padding:8px 10px; border-width:1.5px; border-radius:12px; }
-  body.ledger-mode .pending-adm-box:not(.pf-collapsed){
-    display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; row-gap:2px;
-  }
-  body.ledger-mode .pending-adm-box:not(.pf-collapsed) h3{ grid-column:1; margin:0; font-size:.88rem; padding-right:0; }
-  body.ledger-mode .pending-adm-box:not(.pf-collapsed) .pending-adm-sub{ grid-column:1 / -1; margin:0; font-size:.74rem; line-height:1.35; }
-  body.ledger-mode .pending-adm-box:not(.pf-collapsed) .pending-adm-sub.pf-info{ display:none; }
-  body.ledger-mode .pending-adm-box:not(.pf-collapsed) #syncPendingFeeBtn{
-    grid-column:1 / -1; min-height:36px; padding:5px 14px; font-size:.85rem; margin-top:4px; width:100%;
-  }
-  body.ledger-mode .pending-adm-box .pf-close{ top:6px; right:6px; width:30px; height:30px; }
-  body.ledger-mode .pending-adm-box:not(.pf-collapsed) h3{ padding-right:36px; }
-
-  /* ৫) বাকি সবটুকু জায়গা খাতার — নিচ পর্যন্ত */
-  body.ledger-mode #ledgerArea{ flex:1 1 auto; min-height:0; }
-  body.ledger-mode .ledger-wrap{
-    flex:1 1 auto !important; min-height:240px !important; max-height:none !important; height:auto;
-    border-radius:10px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  }
-  body.ledger-mode #feeMsg:empty{ display:none; }
-
-  /* ৬) টেবিল: রোল+নাম ছোট, মাসের ঘর টাচ করার মতো বড় */
-  body.ledger-mode table.ledger{ min-width:880px; font-size:.8rem; }
-  body.ledger-mode table.ledger th.col-roll, body.ledger-mode table.ledger td.col-roll{ width:38px; min-width:38px; left:0; }
-  body.ledger-mode table.ledger th.col-name, body.ledger-mode table.ledger td.col-name{
-    width:80px; min-width:80px; left:38px; font-size:.74rem; white-space:normal; line-height:1.25;
-    box-shadow:2px 0 4px rgba(0,0,0,.06);
-  }
-  body.ledger-mode table.ledger th.col-father, body.ledger-mode table.ledger td.col-father{ width:72px; min-width:72px; font-size:.72rem; }
-  body.ledger-mode table.ledger td{ padding-top:8px; padding-bottom:8px; }
-  body.ledger-mode td.month-cell{ min-width:60px; width:60px; height:46px; }
-  body.ledger-mode table.ledger th.col-total, body.ledger-mode table.ledger td.col-total{ width:64px; min-width:64px; }
-}
-@media (max-width:360px){
-  body.ledger-mode .topbar .brand h1{ font-size:.78rem; }
-  body.ledger-mode .topbar .brand p{ display:none; }
-}
-</style>
 </head>
 
 <body class="auth-locked auth-checking">
@@ -3256,6 +3238,10 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
             <button class="tab-btn" data-tab="online-payments">
                 অনলাইন পেমেন্ট খাতা
+            </button>
+
+            <button class="tab-btn" data-tab="admission-apps">
+                📨 ভর্তি আবেদন <span id="admAppBadge" style="display:none;background:#c0392b;color:#fff;border-radius:10px;padding:0 7px;font-size:.8em;margin-left:4px"></span>
             </button>
 
             <button class="tab-btn" data-tab="attendance">
@@ -3633,6 +3619,10 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                                 id="scrollingNoticeInput"
                                 placeholder="স্ক্রলিং নোটিস লিখুন..."></textarea>
 
+                            <div class="notice-hint">
+                                স্ক্রলিং নোটিস এক লাইনেই চলবে। <b>**এভাবে**</b> লিখলে লেখা মোটা হবে।
+                            </div>
+
                             <div class="notice-actions">
                                 <button
                                     type="button"
@@ -3651,7 +3641,34 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
                             <textarea
                                 id="noticeBoxInput"
+                                rows="7"
                                 placeholder="নোটিস বক্সের নোটিস লিখুন..."></textarea>
+
+                            <div class="notice-hint">
+                                যেভাবে লাইন ভেঙে লিখবেন, পাবলিক পেজে ঠিক সেভাবেই দেখাবে।
+                                ফাঁকা লাইন দিলে নতুন অনুচ্ছেদ হবে। <b>**এভাবে**</b> লিখলে লেখা মোটা হবে।
+                                লিংক দিতে নিচের ঘরে লিংকের লেখা ও ঠিকানা লিখে
+                                <b>“লিংক বসান”</b> চাপুন — লেখার যেখানে কার্সর থাকবে সেখানেই বসবে।
+                            </div>
+
+                            <div class="notice-link-row">
+                                <input
+                                    type="text"
+                                    id="noticeLinkLabel"
+                                    placeholder="লিংকের লেখা (যেমন: এখানে ক্লিক করুন)">
+                                <input
+                                    type="url"
+                                    id="noticeLinkUrl"
+                                    placeholder="লিংকের ঠিকানা (https://...)">
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-sm"
+                                    id="insertNoticeLinkBtn">
+                                    🔗 লিংক বসান
+                                </button>
+                            </div>
+
+                            <div class="notice-preview" id="noticeBoxPreview" style="display:none;"></div>
 
                             <div class="notice-actions">
                                 <button
@@ -4014,6 +4031,44 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
                 <div id="opMsg" class="msg"></div>
                 <div id="opList"><div class="loading">অনলাইন পেমেন্ট খাতা লোড হচ্ছে...</div></div>
+            </div>
+        </section>
+
+        <!-- ================= ভর্তি আবেদন (পাবলিক অনলাইন ফরম) ================= -->
+        <section class="panel" id="panel-admission-apps">
+            <div class="card">
+                <h2>📨 ভর্তি আবেদন</h2>
+                <p class="sub">অভিভাবকরা পাবলিক সাইট থেকে যে ভর্তি ফরম জমা দেন, তা এখানে জমা থাকে। “ভর্তি করুন” চাপলে তথ্য ভর্তি ফরমে ভরে যায় — রোল, বেতন ও তারিখ দেখে সংরক্ষণ করলেই ভর্তি সম্পন্ন হয় (আগের মতোই SMS-সহ)।</p>
+
+                <div class="card" style="margin:14px 0">
+                    <h3 style="margin-top:0">অনলাইন আবেদন চালু/বন্ধ</h3>
+                    <p class="sub">বন্ধ থাকলে পাবলিক সাইটে আবেদন ফরম খুলবে না ও “আবেদন করুন” বাটন দেখাবে না।</p>
+                    <div class="modal-form">
+                        <div class="field">
+                            <label><input type="checkbox" id="admAppOpen"> পাবলিক সাইটে অনলাইন ভর্তি আবেদন চালু আছে</label>
+                        </div>
+                        <div class="field" style="margin-top:10px">
+                            <label>আবেদন জমার পর অভিভাবককে দেখানো অতিরিক্ত বার্তা (ঐচ্ছিক)</label>
+                            <input type="text" id="admAppMsgText" maxlength="300" placeholder="যেমন: ২ তারিখ সকাল ৯টায় প্রয়োজনীয় কাগজসহ মাদ্রাসায় আসবেন।" style="width:100%;padding:10px">
+                        </div>
+                    </div>
+                    <div style="margin-top:12px">
+                        <button type="button" class="btn btn-primary" id="admAppSaveSettingsBtn">সংরক্ষণ করুন</button>
+                    </div>
+                    <div class="msg" id="admAppSettingsMsg"></div>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+                    <button type="button" class="btn btn-ghost btn-sm" data-admapp-filter="pending">নতুন (<span id="admAppCountPending">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-admapp-filter="admitted">ভর্তি হয়েছে (<span id="admAppCountAdmitted">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-admapp-filter="rejected">বাতিল (<span id="admAppCountRejected">০</span>)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-admapp-filter="all">সবগুলো (<span id="admAppCountAll">০</span>)</button>
+                    <button type="button" class="btn btn-gold btn-sm" id="admAppRefreshBtn">↻ রিফ্রেশ</button>
+                </div>
+                <input type="text" id="admAppSearch" placeholder="নাম, মোবাইল, গ্রাম বা আবেদন নম্বর দিয়ে খুঁজুন" style="width:100%;padding:10px;margin-bottom:8px">
+
+                <div id="admAppMsg" class="msg"></div>
+                <div id="admAppList"><div class="loading">ভর্তি আবেদন লোড হচ্ছে...</div></div>
             </div>
         </section>
 

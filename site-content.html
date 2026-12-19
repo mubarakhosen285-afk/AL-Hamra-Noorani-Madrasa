@@ -292,6 +292,12 @@ function buildAdmission() {
       if (c && (af || mf)) fees.push({ cls: c, admFee: af, monthlyFee: mf });
     });
     const obj = { open: open.checked, age: age.value.trim(), lastDate: last.value.trim(), fee: fee.value.trim(), docs: docs.value.trim(), note: note.value.trim(), classes: fees.map((f) => f.cls).join(", ") };
+    /* অনলাইন আবেদনের সুইচ/বার্তা "ভর্তি আবেদন" ট্যাব থেকে বদলায় — এখানে সংরক্ষণে হারিয়ে যেন না যায় */
+    try {
+      const cur = (await get(ref(db, PATH + "/admission"))).val() || {};
+      if (cur.applyOpen !== undefined) obj.applyOpen = cur.applyOpen === true;
+      if (cur.applyMsg) obj.applyMsg = cur.applyMsg;
+    } catch (e) { if (S.admission.applyOpen !== undefined) obj.applyOpen = S.admission.applyOpen === true; if (S.admission.applyMsg) obj.applyMsg = S.admission.applyMsg; }
     if (fees.length) obj.classFees = fees;
     await put("admission", obj);
     S.admission = obj; refreshHead("admission");
