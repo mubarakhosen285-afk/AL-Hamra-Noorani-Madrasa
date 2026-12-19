@@ -1954,16 +1954,21 @@ a {
 .notice-manager .saved-notice-text a,
 .notice-manager .notice-preview a {
     display: inline-block;
-    color: #0b5a3c;
-    background: #e7f4ec;
-    border: 1px solid #9fd3b4;
-    border-radius: 999px;
-    padding: 0 9px;
-    margin: 1px 2px;
-    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(180deg, #1f9a63, #0f6b44);
+    border: 1px solid #0b5a3c;
+    border-radius: 10px;
+    padding: 3px 14px;
+    margin: 2px 2px;
+    font-weight: 800;
     text-decoration: none;
+    box-shadow: 0 2px 6px rgba(15, 107, 68, .25);
     overflow-wrap: anywhere;
 }
+.notice-manager .saved-notice-text a:visited,
+.notice-manager .notice-preview a:visited { color: #fff; }
+.notice-manager .notice-apply-row { margin-top: 10px; }
+.nm-edit-area { min-height: 240px; }
 
 .notice-manager .notice-hint {
     margin-top: 6px;
@@ -3649,6 +3654,15 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                                 ফাঁকা লাইন দিলে নতুন অনুচ্ছেদ হবে। <b>**এভাবে**</b> লিখলে লেখা মোটা হবে।
                                 লিংক দিতে নিচের ঘরে লিংকের লেখা ও ঠিকানা লিখে
                                 <b>“লিংক বসান”</b> চাপুন — লেখার যেখানে কার্সর থাকবে সেখানেই বসবে।
+                            </div>
+
+                            <div class="notice-apply-row">
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-sm"
+                                    id="insertApplyFormLinkBtn">
+                                    🔗 আবেদন ফরমের লিংক বসান
+                                </button>
                             </div>
 
                             <div class="notice-link-row">

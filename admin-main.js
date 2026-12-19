@@ -2907,6 +2907,8 @@ ${feeLine}${dateLine}ধন্যবাদ
         function formatNoticeHtml(text) {
             const links = [];
             let raw = String(text ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '');
+            /* ফোনের কিবোর্ডে আসা ফুলউইডথ বন্ধনী ও ]( এর মাঝের ফাঁকা জায়গা মেনে নেওয়া */
+            raw = raw.replace(/［/g, '[').replace(/］/g, ']').replace(/（/g, '(').replace(/）/g, ')').replace(/\]\s+\(/g, '](');
             const stash = (label, url) => {
                 links.push('<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
                     escapeHtml(label).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</a>');
@@ -2930,6 +2932,30 @@ ${feeLine}${dateLine}ধন্যবাদ
                 .map(part => '<p>' + part.replace(/\n/g, '<br>') + '</p>')
                 .join('');
             return paras.replace(/\u0001(\d+)\u0002/g, (m, i) => links[Number(i)] || '');
+        }
+
+        /* আবেদন ফরমের নির্দিষ্ট লিংক — এক চাপে বসে */
+        const APPLY_FORM_LINK_SNIPPET = '[এখানে ক্লিক করুন](https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/apply.html)';
+
+        /* টেক্সট বক্সের কার্সরের জায়গায় (বা সিলেক্ট করা লেখার জায়গায়) snippet বসানো */
+        function insertSnippetAtCursor(area, snippet) {
+            if (!area) { return; }
+            const start = typeof area.selectionStart === 'number' ? area.selectionStart : area.value.length;
+            const end = typeof area.selectionEnd === 'number' ? area.selectionEnd : area.value.length;
+            const before = area.value.slice(0, start);
+            const after = area.value.slice(end);
+            const padBefore = before && !/[\s\n]$/.test(before) ? ' ' : '';
+            const padAfter = after && !/^[\s\n.,;:!?।]/.test(after) ? ' ' : '';
+            area.value = before + padBefore + snippet + padAfter + after;
+            area.focus();
+            const pos = (before + padBefore + snippet).length;
+            try { area.setSelectionRange(pos, pos); } catch (e) {}
+            area.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        function insertApplyFormLink(area) {
+            insertSnippetAtCursor(area, APPLY_FORM_LINK_SNIPPET);
+            showPublicNoticeMsg('✔ আবেদন ফরমের লিংক বসানো হয়েছে। সংরক্ষণ করলে পাবলিক পেজে সবুজ বাটন হয়ে দেখাবে।', true);
         }
 
         /* নোটিস বক্সের লেখায় কার্সরের জায়গায় ক্লিকযোগ্য লিংক বসানো */
@@ -3160,7 +3186,23 @@ ${feeLine}${dateLine}ধন্যবাদ
                     const area = document.createElement('textarea');
                     area.className = 'nm-edit-area';
                     area.value = item.text;
-                    area.rows = 3;
+                    area.rows = 10;
+                    area.style.minHeight = '240px';
+                    area.style.resize = 'vertical';
+                    area.style.lineHeight = '1.7';
+                    const fitArea = () => {
+                        area.style.height = 'auto';
+                        area.style.height = Math.min(Math.max(area.scrollHeight + 4, 240), Math.round(window.innerHeight * 0.7)) + 'px';
+                    };
+                    area.addEventListener('input', fitArea);
+
+                    const linkBar = document.createElement('div');
+                    linkBar.className = 'nm-edit-bar';
+                    const linkBtn = document.createElement('button');
+                    linkBtn.type = 'button'; linkBtn.className = 'btn btn-ghost btn-sm nm-apply-link-btn';
+                    linkBtn.textContent = '🔗 আবেদন ফরমের লিংক বসান';
+                    linkBtn.addEventListener('click', () => { insertApplyFormLink(area); fitArea(); });
+                    linkBar.append(linkBtn);
 
                     const bar = document.createElement('div');
                     bar.className = 'nm-edit-bar';
@@ -3171,10 +3213,11 @@ ${feeLine}${dateLine}ধন্যবাদ
                     bar.append(ok, no);
 
                     content.style.display = 'none';
-                    content.after(area, bar);
+                    content.after(area, linkBar, bar);
                     area.focus();
+                    fitArea();
 
-                    no.addEventListener('click', () => { area.remove(); bar.remove(); content.style.display = ''; });
+                    no.addEventListener('click', () => { area.remove(); linkBar.remove(); bar.remove(); content.style.display = ''; });
                     ok.addEventListener('click', () => {
                         run(ok, () => updatePublicNotice(type, item, { text: area.value }), '✔ নোটিস আপডেট হয়েছে।');
                     });
@@ -3277,6 +3320,10 @@ ${feeLine}${dateLine}ধন্যবাদ
         const insertNoticeLinkBtn = document.getElementById('insertNoticeLinkBtn');
         if (insertNoticeLinkBtn) {
             insertNoticeLinkBtn.addEventListener('click', insertNoticeBoxLink);
+        }
+        const applyLinkBtnEl = document.getElementById('insertApplyFormLinkBtn');
+        if (applyLinkBtnEl) {
+            applyLinkBtnEl.addEventListener('click', () => insertApplyFormLink(document.getElementById('noticeBoxInput')));
         }
         const noticeBoxInputEl = document.getElementById('noticeBoxInput');
         if (noticeBoxInputEl) {

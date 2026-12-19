@@ -33,6 +33,10 @@ main{max-width:900px;margin:0 auto;padding:14px 12px 60px}
 label{display:block;font-weight:600;font-size:.86rem;color:var(--deep);margin-bottom:4px}
 input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.lk-bar{margin:-4px 0 14px}
+.lk-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lk-row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-top:8px}
+@media(max-width:640px){.lk-row{grid-template-columns:1fr}}
 textarea{resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:12px}
 .field{margin-bottom:12px}
@@ -213,6 +217,51 @@ function field(label, input, cls) {
 function txt(max, ph, val) { const i = document.createElement("input"); i.type = "text"; i.maxLength = max; if (ph) i.placeholder = ph; i.value = val || ""; return i; }
 function area(max, rows, ph, val) { const i = document.createElement("textarea"); i.maxLength = max; i.rows = rows; if (ph) i.placeholder = ph; i.value = val || ""; return i; }
 
+/* ---------- লেখার বক্সে লিংক বসানোর সহজ ব্যবস্থা ---------- */
+const APPLY_LINK = "[এখানে ক্লিক করুন](https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/apply.html)";
+const OK_LINK = /^(https?:\/\/[^\s<>"']+|tel:\+?[0-9][0-9-]{4,})$/i;
+function insertAt(t, snippet) {
+  const s = typeof t.selectionStart === "number" ? t.selectionStart : t.value.length;
+  const e = typeof t.selectionEnd === "number" ? t.selectionEnd : t.value.length;
+  const before = t.value.slice(0, s), after = t.value.slice(e);
+  const pb = before && !/[\s\n]$/.test(before) ? " " : "";
+  const pa = after && !/^[\s\n.,;:!?।]/.test(after) ? " " : "";
+  const next = before + pb + snippet + pa + after;
+  if (t.maxLength > 0 && next.length > t.maxLength) return false;   // বক্সের সীমা ছাড়ালে বসাবো না
+  t.value = next; t.focus();
+  const pos = (before + pb + snippet).length;
+  try { t.setSelectionRange(pos, pos); } catch (e2) {}
+  t.dispatchEvent(new Event("input", { bubbles: true }));
+  return true;
+}
+function linkBar(target) {
+  const w = el("div", "lk-bar");
+  const top = el("div", "lk-top");
+  const b1 = el("button", "btn btn-ghost btn-sm", "🔗 আবেদন ফরমের লিংক বসান"); b1.type = "button";
+  const msg = el("span", "msg");
+  top.appendChild(b1); top.appendChild(msg);
+  const row = el("div", "lk-row");
+  const lab = txt(60, "লিংকের লেখা (যেমন: এখানে ক্লিক করুন)"), url = txt(300, "লিংকের ঠিকানা (https://...)");
+  const b2 = el("button", "btn btn-ghost btn-sm", "🔗 লিংক বসান"); b2.type = "button";
+  row.appendChild(lab); row.appendChild(url); row.appendChild(b2);
+  const say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "good" : "bad"); };
+  b1.addEventListener("click", () => {
+    if (insertAt(target, APPLY_LINK)) say("✔ লিংক বসানো হয়েছে।", true);
+    else say("বক্সে জায়গা কম — লেখা ছোট করুন।", false);
+  });
+  b2.addEventListener("click", () => {
+    let u = url.value.trim();
+    if (!u) { say("আগে লিংকের ঠিকানা লিখুন।", false); url.focus(); return; }
+    if (/^www\./i.test(u)) u = "https://" + u;
+    if (!OK_LINK.test(u)) { say("ঠিকানা https:// বা tel: দিয়ে শুরু হতে হবে।", false); url.focus(); return; }
+    const l = (lab.value.trim() || "এখানে ক্লিক করুন").replace(/[\[\]]/g, "");
+    if (insertAt(target, "[" + l + "](" + u + ")")) { url.value = ""; lab.value = ""; say("✔ লিংক বসানো হয়েছে।", true); }
+    else say("বক্সে জায়গা কম — লেখা ছোট করুন।", false);
+  });
+  w.appendChild(top); w.appendChild(row);
+  return w;
+}
+
 /* ================= পরিচিতি ================= */
 function buildAbout() {
   const body = section("about", "🏫 মাদ্রাসার পরিচিতি");
@@ -220,7 +269,7 @@ function buildAbout() {
   const text = area(3000, 6, "মাদ্রাসার ইতিহাস, লক্ষ্য-উদ্দেশ্য, শিক্ষা কার্যক্রম... (নতুন অনুচ্ছেদের জন্য Enter চাপুন)", a.text);
   const addr = txt(200, "গ্রাম, ইউনিয়ন, উপজেলা, জেলা", a.address);
   const map = txt(500, "https://maps.app.goo.gl/...", a.mapUrl);
-  body.appendChild(field("মাদ্রাসার পরিচিতি", text));
+  body.appendChild(field("মাদ্রাসার পরিচিতি", text)); body.appendChild(linkBar(text));
   const g = el("div", "grid"); g.appendChild(field("পূর্ণ ঠিকানা", addr)); g.appendChild(field("Google Maps লিংক (ঐচ্ছিক)", map)); body.appendChild(g);
   body.appendChild(el("div", "sub-h", "পরিসংখ্যান (সর্বোচ্চ ৪টি, ঐচ্ছিক)"));
   body.appendChild(el("p", "hint", "যেমন: প্রতিষ্ঠাকাল — ২০১৫, শিক্ষার্থী — ১২০+"));
@@ -283,7 +332,7 @@ function buildAdmission() {
   g.appendChild(field("শ্রেণি", age)); g.appendChild(field("ভর্তির শেষ তারিখ / সময়কাল", last)); g.appendChild(field("অন্যান্য ফি (ঐচ্ছিক)", fee));
   body.appendChild(g);
   const docs = area(600, 3, "প্রতিটি লাইনে একটি করে লিখুন (Enter চাপুন)", a.docs), note = area(400, 2, "", a.note);
-  body.appendChild(field("প্রয়োজনীয় কাগজপত্র", docs)); body.appendChild(field("বিশেষ নোট", note));
+  body.appendChild(field("প্রয়োজনীয় কাগজপত্র", docs)); body.appendChild(linkBar(docs)); body.appendChild(field("বিশেষ নোট", note)); body.appendChild(linkBar(note));
 
   body.parentNode.appendChild(footer(async () => {
     const fees = [];
@@ -314,7 +363,7 @@ function buildNotice() {
   const cl = el("label", null, 'দেখান (হোম পেজে পরীক্ষার রুটিন বাটনের উপরে দেখাবে)'); cl.htmlFor = "noticeOn"; chk.appendChild(cl);
   body.appendChild(chk);
   const text = area(500, 3, "যেমন: আগামীকাল পরীক্ষা — সবাই সকাল ৯টায় উপস্থিত হবেন", a.text);
-  body.appendChild(field("বিশেষ কথা", text));
+  body.appendChild(field("বিশেষ কথা", text)); body.appendChild(linkBar(text));
   body.appendChild(el("p", "hint", "বন্ধ রাখলে বা লেখা মুছে সংরক্ষণ করলে পাবলিক পেজ থেকে সরে যাবে — কোনো ফাঁকা জায়গা থাকবে না, আগের ডিজাইন আগের মতোই থাকবে।"));
   body.parentNode.appendChild(footer(async () => {
     const obj = { on: on.checked, text: text.value.trim() };
@@ -342,7 +391,7 @@ function buildList(key) {
     const f = el("div", "item-form"); const inputs = {};
     cfg.fields.forEach((fd) => {
       const i = fd[2] === "textarea" ? area(fd[3], 3, fd[4], item[fd[0]]) : txt(fd[3], fd[4], item[fd[0]]);
-      inputs[fd[0]] = i; f.appendChild(field(fd[1], i));
+      inputs[fd[0]] = i; f.appendChild(field(fd[1], i)); if (fd[2] === "textarea") f.appendChild(linkBar(i));
     });
     const bar = el("div", "item-acts");
     const ok = el("button", "btn btn-primary btn-sm", "✔ সংরক্ষণ"); ok.type = "button";
