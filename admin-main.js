@@ -6052,6 +6052,7 @@ window.opDeleteRequest = async function (id) {
                 const hist = [];
                 if (r.status === 'admitted') hist.push('ভর্তি: ' + opFmtDate(r.admittedAt) + (r.admittedRoll ? ' — রোল ' + toBn(r.admittedRoll) : '') + (r.admittedClass ? ' (' + r.admittedClass + ')' : ''));
                 if (r.status === 'rejected') hist.push('বাতিল: ' + opFmtDate(r.rejectedAt) + (r.rejectedReason ? ' — কারণ: ' + r.rejectedReason : ''));
+                if (r.editedAt) hist.push('✏️ আবেদনকারী তথ্য সম্পাদনা করেছেন: ' + opFmtDate(r.editedAt));
                 const photoBox = r.hasPhoto
                     ? '<div id="admAppPh_' + id + '" style="width:64px;height:64px;border-radius:10px;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;text-align:center;flex:none;overflow:hidden" onclick="admAppShowPhoto(\'' + id + '\')">📷<br>ছবি দেখুন</div>'
                     : '<div style="width:64px;height:64px;border-radius:10px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;flex:none">ছবি নেই</div>';
@@ -6195,7 +6196,7 @@ window.opDeleteRequest = async function (id) {
             try {
                 const db = await resultDb();
                 const f = window.firebaseFns;
-                await f.update(f.ref(db, ADMAPP_PATH + '/' + id), { status: 'pending', rejectedAt: null, rejectedBy: null, rejectedReason: null });
+                await f.update(f.ref(db, ADMAPP_PATH + '/' + id), { status: 'pending', rejectedAt: null, rejectedBy: null, rejectedReason: null, cancelledByApplicant: null });
                 showMsg(msgEl, 'আবেদনটি আবার নতুন তালিকায় আনা হয়েছে।', true);
                 await admAppLoad();
             } catch (e) { showMsg(msgEl, opTransactErrorText(e), false); }
