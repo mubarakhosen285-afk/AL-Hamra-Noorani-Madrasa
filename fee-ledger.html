@@ -3173,6 +3173,27 @@ body.ledger-page .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
   .ledger-class-switch{ flex-wrap:nowrap; gap:4px; }
   .ledger-class-switch a{ flex:1 1 0; min-width:0; padding:7px 2px; font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
 }
+
+/* ===== মোবাইল: বেতন খাতার উপরের সারি ও পুরো-জায়গা-জোড়া খাতা =====
+   সারি ১: সাল (‹ ২০২৬ ›) + হিসাব (আদায় + "হিসাব শেষ") — একই লাইনে
+   সারি ২: খোঁজার বক্স — আলাদা লাইনে
+   নিচে খাতা বক্সের সীমা ছাড়াই স্ক্রিনের শেষ পর্যন্ত জুড়ে থাকে (শুধু মোবাইল, ডেস্কটপ অপরিবর্তিত) */
+@media (max-width:768px){
+  body.ledger-page main{ padding:6px 0 0 !important; }
+  body.ledger-page .ledger-pagehead,
+  body.ledger-page .ledger-class-switch{ padding-left:8px; padding-right:8px; }
+  body.ledger-page #panel-fees > .card{ padding:0 !important; margin:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; background:transparent !important; }
+  body.ledger-page .ledger-toolbar{ display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin:0 0 6px; padding:0 8px; }
+  body.ledger-page .ledger-toolbar .year-switch{ order:1; flex:0 0 auto; width:auto; padding:4px; gap:2px; }
+  body.ledger-page .ledger-toolbar .year-switch .year-label{ min-width:50px; }
+  body.ledger-page .ledger-toolbar .settle-box{ order:2; flex:1 1 0; width:auto; min-width:0; justify-content:space-between; padding:4px 4px 4px 8px; gap:6px; }
+  body.ledger-page .ledger-toolbar .settle-amt{ white-space:normal; line-height:1.25; font-size:.68rem; }
+  body.ledger-page .ledger-toolbar .settle-amt b{ display:block; font-size:.95rem; }
+  body.ledger-page .ledger-toolbar .ledger-search{ order:3; flex:1 1 100%; width:100%; max-width:none; min-width:0; }
+  body.ledger-page #feeMsg, body.ledger-page #pendingFeeBox{ margin-left:8px; margin-right:8px; }
+  body.ledger-page .ledger-wrap{ border-left:0; border-right:0; border-bottom:0; border-radius:0; }
+  body.ledger-page .site-footer{ display:none !important; }
+}
 </style>
 </head>
 
