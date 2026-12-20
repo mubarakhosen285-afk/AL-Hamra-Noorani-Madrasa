@@ -2714,6 +2714,12 @@ table.due-table td.name-cell {
       @keyframes authspin{ to{ transform:rotate(360deg); } }
       body.auth-checking #login-screen .login-card{ display:none; }
       body.auth-checking #login-screen .auth-splash{ display:block; }
+      /* ধীর সংযোগে (৪ সেকেন্ডের বেশি) বার্তা ও আবার চেষ্টার বাটন দেখানো */
+      #login-screen .auth-slow{ display:none; margin-top:18px; max-width:300px; margin-left:auto; margin-right:auto; color:#fff; font-family:'Hind Siliguri',sans-serif; }
+      #login-screen .auth-slow p{ margin:0 0 12px; font-size:.95rem; line-height:1.6; opacity:.95; }
+      #login-screen .auth-slow button{ font:600 .95rem 'Hind Siliguri',sans-serif; padding:10px 22px; border:0; border-radius:10px; background:#c9a227; color:#0f3d2e; cursor:pointer; }
+      #login-screen .auth-slow button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+      body.auth-checking.auth-slow-show #login-screen .auth-slow{ display:block; }
     </style>
 
     <style id="attendance-styles">
@@ -3181,7 +3187,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 <body class="auth-locked auth-checking">
 
     <section id="login-screen" aria-label="অ্যাডমিন লগইন">
-      <div class="auth-splash" aria-live="polite"><img src="madrasa.jpeg" alt=""><p>লোড হচ্ছে…</p><div class="auth-spin"></div></div>
+      <div class="auth-splash" aria-live="polite"><img src="madrasa.jpeg" alt=""><p>লোড হচ্ছে…</p><div class="auth-spin"></div><div class="auth-slow" role="status"><p>ইন্টারনেট সংযোগ ধীর মনে হচ্ছে। একটু অপেক্ষা করুন, অথবা আবার চেষ্টা করুন।</p><button type="button" onclick="location.reload()">🔄 আবার চেষ্টা করুন</button></div></div>
       <form class="login-card" id="admin-login-form">
         <h2>আল হামরা নূরানী মাদ্রাসা</h2>
         <p>অ্যাডমিন প্যানেলে প্রবেশ করতে লগইন করুন</p>
@@ -3195,6 +3201,8 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
     </section>
     <script>
       /* ইন্টারনেট/Firebase লোড না হলে ১২ সেকেন্ড পর লগইন ফর্ম দেখানো হবে (সবসময় আটকে থাকবে না) */
+      /* ৪ সেকেন্ড পর সংযোগ ধীর হলে বার্তা ও আবার চেষ্টার বাটন দেখানো (লগইন অবস্থা বদলায় না) */
+      setTimeout(function(){ if(document.body.classList.contains('auth-checking')) document.body.classList.add('auth-slow-show'); }, 4000);
       setTimeout(function(){ document.body.classList.remove('auth-checking'); }, 12000);
     </script>
 
