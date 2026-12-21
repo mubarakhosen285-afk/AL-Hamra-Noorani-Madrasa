@@ -407,6 +407,8 @@ table.ledger thead th.col-father{ position:sticky; top:0; left:auto; box-shadow:
   list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
 }
 #panel-results .rb-batch summary::-webkit-details-marker{ display:none; }
+#panel-results .rb-batch-title{ flex:1 1 150px; min-width:0; }
+#panel-results .rb-batch-del{ order:2; flex:0 0 auto; padding:3px 14px; background:#b3261e; color:#fff; border:0; border-radius:999px; font:inherit; font-size:.85rem; cursor:pointer; }
 #panel-results .rb-batch summary::after{
   content:"বিস্তারিত"; flex:0 0 auto; padding:3px 14px; background:#f4e9c8; color:#0f3d2e;
   border:1.5px solid #c9a227; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap;

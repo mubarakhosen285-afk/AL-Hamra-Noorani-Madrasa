@@ -317,6 +317,92 @@
         let firebaseDataLoadPromise = null;
 
 
+        /* ---------- Firebase (আসল ডেটা) ↔ এই ডিভাইসের কপি মিলিয়ে রাখা ----------
+           শিক্ষার্থী/বেতন/settle-এর যে রেকর্ড Firebase-এ আর নেই, ডিভাইস থেকেও মোছা হয়।
+           যেগুলো এখনো Sync হয়নি (Pending) সেগুলোতে হাত দেওয়া হয় না।
+           অফলাইনে এই ফাংশন চলে না, তাই অফলাইনের কপি যেমন আছে তেমনই থাকে। */
+        const PRUNED_BACKUP_KEY = 'alhamra_pruned_backup_v1';
+        const recentWrites = new Map(); /* key -> শেষ কবে এই ডিভাইস থেকে লেখা/মোছা হয়েছে */
+        const isMirroredKey = k => /^(student|fee|settle):/.test(k);
+
+        function applyCloudData(data, fetchStartedAt) {
+            const keep = new Set(pendingCloudLoad().map(x => x.key));
+            recentWrites.forEach((at, k) => { if (at >= fetchStartedAt) keep.add(k); });
+
+            const localKeys = new Set(Object.keys(memStore));
+            if (hasRealStorage) {
+                ['student:', 'fee:', 'settle:'].forEach(p => {
+                    try { window.storage.list(p, SHARED).keys.forEach(k => localKeys.add(k)); } catch (e) {}
+                });
+            }
+
+            const removed = {};
+            let changed = false;
+            localKeys.forEach(k => {
+                if (!isMirroredKey(k) || keep.has(k) || Object.prototype.hasOwnProperty.call(data, k)) return;
+                let old = memStore[k];
+                if (old === undefined && hasRealStorage) {
+                    const r = window.storage.get(k, SHARED);
+                    old = r ? r.value : undefined;
+                }
+                removed[k] = old;
+                delete memStore[k];
+                if (hasRealStorage) window.storage.delete(k, SHARED);
+                changed = true;
+            });
+
+            /* সাবধানতা: মোছা কপিগুলো একটি ব্যাকআপে রাখা হয় */
+            if (changed) {
+                try {
+                    const backup = JSON.parse(localStorage.getItem(PRUNED_BACKUP_KEY) || '{}');
+                    localStorage.setItem(PRUNED_BACKUP_KEY, JSON.stringify(Object.assign(backup, removed)));
+                } catch (e) {}
+            }
+
+            Object.keys(data).forEach(k => {
+                if (keep.has(k)) return;
+                if (memStore[k] !== data[k]) changed = true;
+                memStore[k] = data[k];
+                mirrorToLocal(k, data[k]);
+            });
+
+            const cache = Object.assign({}, data);
+            keep.forEach(k => {
+                if (Object.prototype.hasOwnProperty.call(memStore, k)) cache[k] = memStore[k];
+                else delete cache[k];
+            });
+            firebaseDataCache = cache;
+            return changed;
+        }
+
+        async function refreshFromCloud() {
+            if (navigator.onLine === false) return false;
+            try {
+                const db = await quickDb();
+                if (!db || !window.firebaseFns) return false;
+                const startedAt = Date.now();
+                const snap = await withTimeout(window.firebaseFns.get(window.firebaseFns.ref(db, 'madrasaData')), 12000);
+                /* পুরো ডেটা ফাঁকা এলে নিরাপত্তার জন্য কিছু মোছা হয় না */
+                if (snap === '__timeout__' || !snap.exists()) return false;
+                return applyCloudData(snap.val() || {}, startedAt);
+            } catch (e) {
+                console.warn('Cloud refresh failed:', e);
+                return false;
+            }
+        }
+
+        /* নেট ফিরলে বা অ্যাপে ফিরে এলে কপি মিলিয়ে নেওয়া */
+        let lastCloudRefresh = Date.now();
+        async function refreshFromCloudAndRedraw() {
+            if (Date.now() - lastCloudRefresh < 30000) return;
+            lastCloudRefresh = Date.now();
+            await flushPendingCloud(false);
+            if (!(await refreshFromCloud())) { lastCloudRefresh = 0; return; }
+            try { smsPanelDirty = true; await renderStudentsTable(); await refreshFeesTabData(); } catch (e) {}
+        }
+        window.addEventListener('online', () => { lastCloudRefresh = 0; refreshFromCloudAndRedraw(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFromCloudAndRedraw(); });
+
         async function loadFirebaseDataCache(db) {
 
             if (firebaseDataCache !== null) {
@@ -329,16 +415,13 @@
 
             firebaseDataLoadPromise = (async () => {
                 try {
+                    const startedAt = Date.now();
                     const snap = await window.firebaseFns.get(
                         window.firebaseFns.ref(db, 'madrasaData')
                     );
 
-                    firebaseDataCache = snap.exists() ? (snap.val() || {}) : {};
-
-                    Object.keys(firebaseDataCache).forEach(key => {
-                        memStore[key] = firebaseDataCache[key];
-                        mirrorToLocal(key, firebaseDataCache[key]);
-                    });
+                    if (snap.exists()) applyCloudData(snap.val() || {}, startedAt);
+                    else firebaseDataCache = {};
 
                     /* local mirror থেকে আগে আঁকা থাকলে, Firebase-এর আসল ডেটা এলে
                        খাতা/তালিকা পুনরায় আঁকো (একবার) */
@@ -407,6 +490,7 @@
         async function storeSet(key, value) {
 
             memStore[key] = value;
+            recentWrites.set(key, Date.now());
 
             /* আগে এই ডিভাইসে (অফলাইনেও কাজ হবে), তারপর ক্লাউড */
             if (hasRealStorage) {
@@ -453,6 +537,7 @@
         async function storeDelete(key) {
 
             delete memStore[key];
+            recentWrites.set(key, Date.now());
 
             if (firebaseDataCache !== null) {
                 delete firebaseDataCache[key];
@@ -4617,8 +4702,14 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             Object.keys(paths).forEach(p => {
                 if (!p.startsWith('madrasaData/')) return;
                 const k = p.slice('madrasaData/'.length), v = paths[p];
-                if (v === null) { delete memStore[k]; if (firebaseDataCache) delete firebaseDataCache[k]; }
-                else { memStore[k] = v; if (firebaseDataCache) firebaseDataCache[k] = v; }
+                recentWrites.set(k, Date.now());
+                if (v === null) {
+                    delete memStore[k]; if (firebaseDataCache) delete firebaseDataCache[k];
+                    if (hasRealStorage) window.storage.delete(k, SHARED);
+                } else {
+                    memStore[k] = v; if (firebaseDataCache) firebaseDataCache[k] = v;
+                    mirrorToLocal(k, v);
+                }
             });
         }
         function rbParse(raw){
@@ -4652,6 +4743,14 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             const all = await rbListCurrentStudents(), by = {};
             all.forEach(x => { if (x.student.studentUid) (by[x.student.studentUid] = by[x.student.studentUid] || []).push(x); });
             return Object.entries(by).filter(([,l]) => l.length > 1).map(([uid,l]) => ({uid, items:l}));
+        }
+
+        /* উন্নীত/Undo-র আগে: Pending Sync করা ও ডিভাইসের কপি হালনাগাদ করা */
+        async function rbPrepareClassChange(){
+            if (navigator.onLine === false) throw Error('শ্রেণি পরিবর্তন করতে ইন্টারনেট লাগবে।');
+            await flushPendingCloud(false);
+            if (pendingCloudLoad().some(x => isMirroredKey(x.key))) throw Error('অফলাইনে জমা Pending তথ্য এখনো Sync হয়নি। আগে Sync করুন, তারপর আবার চেষ্টা করুন।');
+            await refreshFromCloud();
         }
 
         /* ---------- Move one student: promote / graduate (atomic multi-path update) ---------- */
@@ -5387,6 +5486,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 if (!meta || !meta.published) throw Error('এই বছরের বার্ষিক ফলাফল এখনো প্রকাশ করা হয়নি। আগে "ফলাফল তালিকা ও প্রকাশ" থেকে প্রকাশ করুন।');
                 const data = await resultGet('publicResults') || {}, claims = await resultGet(`${RB_HIST}/promoted/annual_${year}_${code}`) || {};
                 const recs = Object.entries(data).filter(([id, r]) => id.startsWith(group + '_') && r.published).map(([id, r]) => ({id, ...r})).sort(resultSortRoll);
+                await refreshFromCloud();
                 const nextCode = RB_NEXT[code], existingTarget = nextCode ? await storeListKeys('student:' + nextCode + ':') : [];
                 const taken = new Set(existingTarget.map(k => k.split(':')[2]));
                 for (const r of recs) {
@@ -5448,7 +5548,9 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 const cls = rbEl('promotionClass').value, year = rbEl('promotionYear').value, code = resultClassCodes[cls], nextCode = RB_NEXT[code], isGrad = !nextCode;
                 const sel = rbPromoRows.filter(r => r.checked && !r.disabled);
                 if (!sel.length) throw Error('কোনো শিক্ষার্থী নির্বাচন করা হয়নি।');
+                await rbPrepareClassChange();
                 if (!isGrad) {
+                    rbPromoRows.__taken = (await storeListKeys('student:' + nextCode + ':')).map(k => k.split(':')[2]);
                     const seen = new Set();
                     for (const r of sel) {
                         const v = String(r.newRoll || '').trim();
@@ -5493,11 +5595,29 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 const list = Object.entries(all).filter(([,b]) => b && b.meta).sort((a, b) => b[1].meta.createdAt - a[1].meta.createdAt).slice(0, 15);
                 box.innerHTML = list.length ? list.map(([bid, b]) => {
                     const items = Object.values(b.items || {}), active = items.filter(x => !x.undone);
-                    return `<details class="rb-batch"><summary>${resultEsc(rbDate(b.meta.createdAt))} — ${resultEsc(RB_CLASS_LABEL[b.meta.fromCode])} ${b.meta.kind === 'graduate' ? '→ সমাপনী' : '→ ' + resultEsc(RB_CLASS_LABEL[b.meta.toCode])} (${resultBn(b.meta.year)}) • ${resultBn(active.length)}/${resultBn(items.length)} জন সক্রিয়</summary>
+                    return `<details class="rb-batch"><summary><span class="rb-batch-title">${resultEsc(rbDate(b.meta.createdAt))} — ${resultEsc(RB_CLASS_LABEL[b.meta.fromCode])} ${b.meta.kind === 'graduate' ? '→ সমাপনী' : '→ ' + resultEsc(RB_CLASS_LABEL[b.meta.toCode])} (${resultBn(b.meta.year)}) • ${resultBn(active.length)}/${resultBn(items.length)} জন সক্রিয়</span><button type="button" class="rb-batch-del" data-del-batch="${resultEsc(bid)}">ডিলিট</button></summary>
                         <div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>নাম</th><th>পুরোনো রোল</th><th>নতুন রোল</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${items.map(x => `<tr><td data-label="নাম" class="rb-name">${resultEsc(x.name)}</td><td data-label="পুরোনো রোল">${resultEsc(resultBn(x.fromRoll))}</td><td data-label="নতুন রোল">${x.toRoll ? resultEsc(resultBn(x.toRoll)) : '—'}</td><td data-label="অবস্থা">${x.undone ? '<span class="rb-badge rb-draft">Undo হয়েছে</span>' : '<span class="rb-badge rb-pub">সক্রিয়</span>'}</td><td data-label="কাজ">${x.undone ? '' : `<button type="button" class="btn btn-sm btn-alert" data-undo-batch="${resultEsc(bid)}" data-undo-uid="${resultEsc(x.uid)}">Undo</button>`}</td></tr>`).join('')}</tbody></table></div></details>`;
                 }).join('') : '<p class="rb-hint">এখনো কোনো উন্নীতকরণ হয়নি।</p>';
+                box.querySelectorAll('[data-del-batch]').forEach(b => b.addEventListener('click', e => {
+                    e.preventDefault(); e.stopPropagation(); /* বাটনে চাপলে বিস্তারিত যেন না খোলে */
+                    rbDoDeleteBatch(b.dataset.delBatch, all[b.dataset.delBatch]);
+                }));
                 box.querySelectorAll('[data-undo-uid]').forEach(b => b.addEventListener('click', () => rbDoUndo(b.dataset.undoBatch, b.dataset.undoUid)));
             } catch (e) { box.textContent = 'লোড হয়নি: ' + e.message; }
+        }
+        /* তালিকা থেকে শুধু উন্নীতকরণের রেকর্ড মোছা — শিক্ষার্থী/ফি/ইতিহাসে হাত দেওয়া হয় না */
+        async function rbDoDeleteBatch(batchId, batch){
+            const active = Object.values((batch && batch.items) || {}).filter(x => !x.undone).length;
+            const ok = await rbConfirm({title: 'রেকর্ড ডিলিট করবেন?', danger: true, okText: 'হ্যাঁ, ডিলিট করুন',
+                html: `<p>তালিকা থেকে এই উন্নীতকরণ রেকর্ডটি মুছে যাবে। শিক্ষার্থীরা এখন যে অবস্থায় আছে সেখানেই থাকবে, তাদের ফি ও ইতিহাস মুছবে না।</p>
+                    ${active ? `<p class="rb-warn">⚠️ ডিলিট করলে এই ${resultBn(active)} জনকে আর Undo করা যাবে না।</p>` : ''}`});
+            if (!ok) return;
+            try {
+                if (navigator.onLine === false) throw Error('ডিলিট করতে ইন্টারনেট লাগবে।');
+                await rbUpdate({[`${RB_HIST}/batches/${batchId}`]: null});
+                rbMsg('রেকর্ডটি ডিলিট হয়েছে।', true, 'promotionMsg');
+            } catch (e) { rbMsg(e.message, false, 'promotionMsg'); }
+            await loadPromotionBatches();
         }
         async function rbDoUndo(batchId, uid){
             const item = await resultGet(`${RB_HIST}/batches/${batchId}/items/${uid}`);
@@ -5505,7 +5625,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             const ok = await rbConfirm({title: 'Undo নিশ্চিত করুন', danger: true, okText: 'হ্যাঁ, ফিরিয়ে আনুন',
                 html: `<p><b>${resultEsc(item.name)}</b>-কে ${item.toCode ? resultEsc(RB_CLASS_LABEL[item.toCode]) + '-এর রোল ' + resultEsc(resultBn(item.toRoll)) + ' থেকে' : 'সমাপনী অবস্থা থেকে'} <b>${resultEsc(RB_CLASS_LABEL[item.fromCode])}-এর রোল ${resultEsc(resultBn(item.fromRoll))}</b>-এ ফিরিয়ে আনা হবে।</p><p class="rb-hint">পুরোনো শ্রেণির তথ্য ও ফি হিসাব যেমন ছিল তেমন ফিরবে। নতুন শ্রেণিতে করা কোনো পরিবর্তন (থাকলে) বাতিল হবে। নতুন শ্রেণিতে ফি এন্ট্রি থাকলে Undo আটকে যাবে।</p>`});
             if (!ok) return;
-            try { await rbUndoItem(batchId, uid); await rbRefreshApp(); rbMsg(item.name + '-কে আগের শ্রেণিতে ফিরিয়ে আনা হয়েছে।', true, 'promotionMsg'); }
+            try { await rbPrepareClassChange(); await rbUndoItem(batchId, uid); await rbRefreshApp(); rbMsg(item.name + '-কে আগের শ্রেণিতে ফিরিয়ে আনা হয়েছে।', true, 'promotionMsg'); }
             catch (e) { rbMsg(e.message, false, 'promotionMsg'); }
             await loadPromotionBatches(); await loadPromotionList();
         }
