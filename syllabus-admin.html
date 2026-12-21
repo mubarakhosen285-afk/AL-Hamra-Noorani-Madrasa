@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>সিলেবাস লিখুন — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--soft:#f4e9c8;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif;line-height:1.3}
+.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:14px 12px 60px}
+.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:12px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;box-shadow:0 6px 20px rgba(15,61,46,.06);overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:linear-gradient(135deg,#f6faf6,#fff);border-bottom:1px solid var(--line)}
+.sec-head h2{margin:0;font:700 1.12rem 'Noto Serif Bengali',serif;color:var(--deep);flex:1 1 180px}
+.pill{padding:3px 12px;border-radius:999px;font-size:.76rem;font-weight:800;border:1px solid}
+.pill.on{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}
+.pill.off{background:#f1efe6;color:#6b6757;border-color:#ddd8c4}
+.sec-body{padding:14px 16px}
+.sec-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fcfbf7;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+label{display:block;font-weight:600;font-size:.86rem;color:var(--deep);margin-bottom:4px}
+input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.lk-bar{margin:-4px 0 14px}
+.lk-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lk-row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-top:8px}
+@media(max-width:640px){.lk-row{grid-template-columns:1fr}}
+textarea{resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:12px}
+.field{margin-bottom:12px}
+.grid .field{margin-bottom:0}
+.btn{font:inherit;font-weight:700;font-size:.86rem;border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:38px;touch-action:manipulation}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--deep);color:#fff}
+.btn-gold{background:var(--gold);color:var(--deep)}
+.btn-ghost{background:#fff;color:var(--deep);border-color:#cfd8cf}
+.btn-danger{background:#fff5f5;color:var(--red);border-color:#e7caca}
+.btn-sm{padding:6px 11px;font-size:.8rem;min-height:34px}
+.msg{font-size:.86rem;font-weight:600}
+.msg.good{color:#14573a}.msg.bad{color:var(--red)}
+.sub-h{margin:14px 0 6px;font-size:.95rem;font-weight:700;color:var(--deep)}
+.hint{font-size:.8rem;color:var(--mut);margin:0 0 8px}
+/* তালিকার আইটেম */
+.item{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;background:#fff}
+.item.hid{background:#faf9f4;opacity:.78;border-style:dashed}
+.item-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.item-main{flex:1 1 200px;min-width:0}
+.item-main b{display:block;color:var(--deep);overflow-wrap:anywhere}
+.item-main small{display:block;color:var(--mut);overflow-wrap:anywhere}
+.item-acts{display:flex;gap:6px;flex-wrap:wrap}
+.item-form{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.item-form .field{margin-bottom:10px}
+.empty{padding:16px;text-align:center;color:var(--mut);background:#faf9f4;border-radius:12px;border:1px dashed #d6d1bd;margin-bottom:10px}
+/* ফি টেবিল / পরিসংখ্যান সারি */
+.rows{display:grid;gap:8px;margin-bottom:8px}
+.rowx{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fbfaf5}
+.rowx.two{grid-template-columns:1fr 1.4fr auto}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#f6faf6;border:1px solid #dde8de;border-radius:12px;margin-bottom:12px}
+.chk input{width:20px;height:20px}
+.chk label{margin:0}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}
+#gate a{display:inline-block;margin-top:12px;text-decoration:none}
+@media(max-width:640px){
+  .rowx,.rowx.two{grid-template-columns:1fr 1fr}
+  .rowx .full{grid-column:1/-1}
+  input[type=text],textarea,select{font-size:16px}
+  .back{padding:7px 10px}
+}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid #cfd8cf;background:#fff;color:var(--deep);border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.tab.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+.preview{border:1px dashed #cbbd84;background:#fffdf3;border-radius:14px;padding:14px;margin-top:12px}
+.preview h3{margin:0 0 8px;color:var(--deep)}
+.preview ul{margin:6px 0 12px;padding-left:22px}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>📚 সিলেবাস লিখুন</h1><p>শ্রেণি ও পরীক্ষা অনুযায়ী সিলেবাস প্রকাশ করুন</p></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+<main id="app" hidden>
+  <div class="tip">প্রথমে <b>শ্রেণি</b> ও <b>পরীক্ষা</b> বাছুন, বিষয় অনুযায়ী লিখুন, তারপর <b>সংরক্ষণ করুন</b> চাপুন। অধ্যায়ের ঘরে <b>এক লাইনে একটি অধ্যায়/পাঠ</b> লিখুন। প্রকাশ বন্ধ রাখলে অভিভাবক দেখতে পাবেন না, কিন্তু লেখা মুছবে না।</div>
+  <section class="card"><div class="sec-body">
+    <label>শ্রেণি বাছুন</label><div class="tabs" id="classTabs"></div>
+    <div class="grid">
+      <div class="field"><label for="termSelect">পরীক্ষা বাছুন</label>
+        <select id="termSelect">
+          <option value="term1">প্রথম সাময়িক পরীক্ষা </option>
+          <option value="term2">দ্বিতীয় সাময়িক পরীক্ষা </option>
+          <option value="annual">বার্ষিক পরীক্ষা </option>
+          <option value="year">সারা বছর</option>
+        </select></div>
+      <div class="field"><label for="yearInput">শিক্ষাবর্ষ (ঐচ্ছিক)</label><input id="yearInput" type="text" maxlength="30" placeholder="যেমন: ২০২৭"></div>
+    </div>
+    <div class="chk"><input id="published" type="checkbox"><label for="published">এই শ্রেণির সিলেবাস অভিভাবকদের জন্য প্রকাশ করুন</label></div>
+    <div id="subjects"></div>
+    <button class="btn btn-gold" id="addSubject" type="button">+ বিষয় যোগ করুন</button>
+    <div class="preview" id="preview"></div>
+  </div>
+  <div class="sec-foot">
+    <button class="btn btn-primary" id="saveBtn" type="button">💾 সংরক্ষণ করুন</button>
+    <span class="msg" id="saveMsg"></span>
+  </div></section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const CLASSES = [{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"}];
+const TERMS = {term1:"প্রথম সাময়িক পরীক্ষা",term2:"দ্বিতীয় সাময়িক পরীক্ষা",annual:"বার্ষিক পরীক্ষা",year:"সারা বছর"};
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
+let currentUser=null, currentClass="c0", currentTerm="term1", allData={}, subjects=[];
+
+function classData() {
+  if(!allData[currentClass] || typeof allData[currentClass]!=="object") allData[currentClass]={published:false,year:"",terms:{}};
+  if(!allData[currentClass].terms) allData[currentClass].terms={};
+  return allData[currentClass];
+}
+function collect() {
+  subjects = [...document.querySelectorAll(".subject-card")].map(card=>({
+    name: card.querySelector(".s-name").value.trim().slice(0,80),
+    book: card.querySelector(".s-book").value.trim().slice(0,120),
+    topics: card.querySelector(".s-topics").value.trim().slice(0,4000),
+    note: card.querySelector(".s-note").value.trim().slice(0,500)
+  })).filter(s=>s.name||s.book||s.topics||s.note);
+  const data=classData(), term=currentTerm;
+  data.published=$("published").checked;
+  data.year=$("yearInput").value.trim().slice(0,30);
+  data.terms[term]={label:TERMS[term],subjects};
+  return data;
+}
+function renderPreview() {
+  collect();
+  const box=$("preview"); box.textContent="";
+  const cls=CLASSES.find(c=>c.code===currentClass);
+  box.appendChild(el("h3",null,"👁 প্রিভিউ: "+cls.name+" — "+TERMS[$("termSelect").value]));
+  if(!$("published").checked) box.appendChild(el("p","hint","⚠️ প্রকাশ বন্ধ আছে, অভিভাবক এখন এটি দেখতে পাবেন না।"));
+  if(!subjects.length) { box.appendChild(el("p","hint","এখনো কোনো বিষয় লেখা হয়নি।")); return; }
+  for(const s of subjects) {
+    box.appendChild(el("b",null,s.name||"বিষয়ের নাম নেই"));
+    if(s.book) box.appendChild(el("div","hint","বই: "+s.book));
+    const ul=el("ul");
+    for(const line of s.topics.split(/\n+/).map(x=>x.trim()).filter(Boolean)) ul.appendChild(el("li",null,line));
+    box.appendChild(ul);
+    if(s.note) box.appendChild(el("p","hint","নোট: "+s.note));
+  }
+}
+function subjectCard(s={}) {
+  const card=el("div","item subject-card");
+  const top=el("div","item-top");
+  top.appendChild(el("b","item-main","বিষয়"));
+  const del=el("button","btn btn-danger btn-sm","মুছুন"); del.type="button";
+  del.addEventListener("click",()=>{ if(confirm("এই বিষয়টি মুছে ফেলবেন?")) {card.remove(); renderPreview();} });
+  top.appendChild(del); card.appendChild(top);
+  const form=el("div","item-form");
+  const mk=(label,cls,value,ph,area)=>{
+    const f=el("div","field"); f.appendChild(el("label",null,label));
+    const input=el(area?"textarea":"input",cls); if(!area)input.type="text";
+    input.value=value||""; input.placeholder=ph; if(area)input.rows=5;
+    input.addEventListener("input",renderPreview); f.appendChild(input); return f;
+  };
+  form.append(
+    mk("বিষয়ের নাম","s-name",s.name,"যেমন: বাংলা / কুরআন / গণিত"),
+    mk("বইয়ের নাম (ঐচ্ছিক)","s-book",s.book,"বইয়ের নাম লিখুন"),
+    mk("অধ্যায় / পাঠ (এক লাইনে একটি)","s-topics",s.topics,"প্রথম অধ্যায়\nদ্বিতীয় অধ্যায়\nতৃতীয় অধ্যায়",true),
+    mk("নম্বর / বিশেষ নোট (ঐচ্ছিক)","s-note",s.note,"যেমন: মোট নম্বর ১০০, মৌখিক ২০")
+  );
+  card.appendChild(form);
+  return card;
+}
+function renderSubjects() {
+  const data=classData(), term=currentTerm;
+  $("published").checked=!!data.published;
+  $("yearInput").value=data.year||"";
+  subjects=(data.terms[term]&&Array.isArray(data.terms[term].subjects))?data.terms[term].subjects:[];
+  const host=$("subjects"); host.textContent="";
+  if(!subjects.length) host.appendChild(subjectCard());
+  else for(const s of subjects) host.appendChild(subjectCard(s));
+  renderPreview();
+}
+function renderTabs() {
+  const host=$("classTabs"); host.textContent="";
+  for(const cls of CLASSES) {
+    const b=el("button","tab"+(cls.code===currentClass?" active":""),cls.name); b.type="button";
+    b.addEventListener("click",()=>{ collect(); currentClass=cls.code; renderTabs(); renderSubjects(); });
+    host.appendChild(b);
+  }
+}
+$("termSelect").addEventListener("change",()=>{ collect(); currentTerm=$("termSelect").value; renderSubjects(); });
+$("published").addEventListener("change",renderPreview);
+$("yearInput").addEventListener("input",renderPreview);
+$("addSubject").addEventListener("click",()=>{ $("subjects").appendChild(subjectCard()); renderPreview(); });
+$("saveBtn").addEventListener("click",async()=>{
+  if(!currentUser) return;
+  const data=collect();
+  const btn=$("saveBtn"), msg=$("saveMsg");
+  btn.disabled=true; msg.className="msg"; msg.textContent="সংরক্ষণ হচ্ছে...";
+  try {
+    await set(ref(db,"publicSite/syllabus/"+currentClass),{
+      published:!!data.published, year:data.year||"", terms:data.terms||{},
+      updatedAt:Date.now(), updatedBy:currentUser.email||currentUser.uid
+    });
+    msg.className="msg good"; msg.textContent="✅ সংরক্ষণ হয়েছে।";
+  } catch(e) {
+    console.error(e); msg.className="msg bad"; msg.textContent="সংরক্ষণ হয়নি। লগইন ও Firebase Rules পরীক্ষা করুন।";
+  } finally { btn.disabled=false; }
+});
+onAuthStateChanged(auth,async(user)=>{
+  currentUser=user;
+  if(!user) {
+    $("gateText").textContent="আগে অ্যাডমিন প্যানেলে লগইন করুন, তারপর এই পেজ খুলুন।";
+    const a=el("a","btn btn-primary","অ্যাডমিন প্যানেলে যান"); a.href="index.html"; $("gate").appendChild(a);
+    return;
+  }
+  try {
+    const snap=await get(ref(db,"publicSite/syllabus"));
+    allData=snap.exists()&&snap.val()&&typeof snap.val()==="object"?snap.val():{};
+  } catch(e) { console.error(e); allData={}; }
+  $("gate").hidden=true; $("app").hidden=false;
+  renderTabs(); renderSubjects();
+});
+</script>
+</body>
+</html>

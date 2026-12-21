@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>নিয়ন্ত্রণ কেন্দ্র — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif;line-height:1.3}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:14px 12px 60px}.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:12px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;box-shadow:0 6px 20px rgba(15,61,46,.06);overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:linear-gradient(135deg,#f6faf6,#fff);border-bottom:1px solid var(--line)}
+.sec-head h2{margin:0;font:700 1.12rem 'Noto Serif Bengali',serif;color:var(--deep);flex:1 1 180px}.sec-head small{color:var(--mut)}
+.pill{padding:3px 12px;border-radius:999px;font-size:.76rem;font-weight:800;border:1px solid}.pill.on{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}.pill.off{background:#fff1f1;color:var(--red);border-color:#efcaca}.pill.hidden{background:#f1efe6;color:#6b6757;border-color:#ddd8c4}
+.sec-body{padding:14px 16px}.sec-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fcfbf7;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+label{display:block;font-weight:600;font-size:.86rem;color:var(--deep);margin-bottom:4px}input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}textarea{resize:vertical}.field{margin-bottom:12px}.hint{font-size:.8rem;color:var(--mut);margin:0 0 8px}
+.btn{font:inherit;font-weight:700;font-size:.86rem;border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:38px;touch-action:manipulation}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--deep);color:#fff}.btn-gold{background:var(--gold);color:var(--deep)}.msg{font-size:.86rem;font-weight:600}.msg.good{color:#14573a}.msg.bad{color:var(--red)}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}#gate a{display:inline-block;margin-top:12px;text-decoration:none}
+.card{margin-bottom:10px}.sec-head{cursor:pointer;user-select:none}
+.chev{width:38px;height:38px;flex:0 0 38px;border:2px solid var(--gold);border-radius:50%;background:linear-gradient(145deg,var(--deep),var(--green));color:#fff;font-size:1.35rem;font-weight:800;cursor:pointer;line-height:1;display:grid;place-items:center;padding:0 0 5px;box-shadow:0 4px 12px rgba(15,61,46,.25),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+.chev:hover{background:linear-gradient(145deg,var(--green),var(--deep));box-shadow:0 6px 16px rgba(15,61,46,.32),inset 0 1px 0 rgba(255,255,255,.3)}
+.chev:active{transform:scale(.94)}
+.card.open .chev{transform:rotate(180deg);background:linear-gradient(145deg,var(--gold),#e3c65a);color:var(--deep)}
+.card.open .chev:active{transform:rotate(180deg) scale(.94)}
+.sec-head:hover .chev{box-shadow:0 6px 16px rgba(15,61,46,.32),inset 0 1px 0 rgba(255,255,255,.3)}
+.card .sec-body,.card .sec-foot{display:none}
+.card.open .sec-body,.card.open .sec-foot{display:flex}
+.card.open .sec-body{display:block}
+@media(max-width:640px){input[type=text],textarea,select{font-size:16px}.back{padding:7px 10px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>🎛️ নিয়ন্ত্রণ কেন্দ্র</h1></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+
+<main id="app" hidden>
+  <div id="items"></div>
+  <div id="activity"></div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set, remove, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const PATH = "publicSite/control/items";
+
+const ITEMS = [
+  { key: "classCards", name: "সব শ্রেণির কার্ড", note: "হোম পেজের পুরো শ্রেণি অংশ ও সব শ্রেণির পেজ" },
+  { key: "class_c0", name: "শিশু শ্রেণি", note: "শুধু শিশু শ্রেণির কার্ড ও পেজ" },
+  { key: "class_c1", name: "প্রথম শ্রেণি", note: "শুধু প্রথম শ্রেণির কার্ড ও পেজ" },
+  { key: "class_c2", name: "দ্বিতীয় শ্রেণি", note: "শুধু দ্বিতীয় শ্রেণির কার্ড ও পেজ" },
+  { key: "class_c3", name: "তৃতীয় শ্রেণি", note: "শুধু তৃতীয় শ্রেণির কার্ড ও পেজ" },
+  { key: "section_about", legacy: "about", name: "হোম: আমাদের পরিচিতি", note: "", section: true },
+  { key: "section_teachers", legacy: "teachers", name: "হোম: শিক্ষক পরিষদ", note: "", section: true },
+  { key: "section_admission", legacy: "admission", name: "হোম: ভর্তি তথ্য", note: "", section: true },
+  { key: "section_gallery", legacy: "gallery", name: "হোম: ছবি গ্যালারি", note: "", section: true },
+  { key: "section_faq", legacy: "faq", name: "হোম: সাধারণ জিজ্ঞাসা", note: "", section: true },
+  { key: "section_links", name: "হোম: দ্রুত সেবা", note: "", section: true },
+  { key: "section_contact", name: "হোম: যোগাযোগ ও মতামত", note: "", section: true },
+  { key: "page_results", name: "পেজ: পরীক্ষার ফলাফল", note: "পেজে ঢোকা নিয়ন্ত্রণ; ফলাফল প্রকাশ আগের জায়গাতেই", section: true },
+  { key: "page_routine", name: "পেজ: পরীক্ষার রুটিন", note: "পেজে ঢোকা নিয়ন্ত্রণ; রুটিন প্রকাশ আগের জায়গাতেই", section: true },
+  { key: "page_syllabus", name: "পেজ: সিলেবাস", note: "", section: true },
+  { key: "page_chat", name: "পেজ: AI সহকারী চ্যাট", note: "AI পাঠের নিয়ন্ত্রণ আলাদা", section: true },
+  { key: "page_identity", name: "পেজ: আপনার পরিচয়", note: "", section: true },
+  { key: "page_hajira", name: "পেজ: হাজিরা খাতা", note: "ছুটির নিয়ন্ত্রণ আলাদা", section: true },
+  { key: "page_fee", name: "পেজ: বেতন খাতা", note: "পেজে ঢোকা নিয়ন্ত্রণ; Worker পক্ষের বন্ধ ধাপ ৩-এ আসবে", section: true },
+  { key: "page_student_details", name: "পেজ: শিক্ষার্থীর বিস্তারিত", note: "", section: true },
+  { key: "site_all", name: "🚨 পুরো ওয়েবসাইট (জরুরি বন্ধ)", note: "বন্ধ করলে সব Public পেজে বার্তা দেখাবে; Admin Panel চলবে", section: true },
+  { key: "bottom_nav", name: "নিচের মেনু", note: "মোবাইলের নিচের মেনু", section: true },
+  { key: "install_button", name: "অ্যাপ ইনস্টল বাটন", note: "ইনস্টল করার বার্তা/বাটন", section: true },
+  { key: "fab_call", name: "ভাসমান কল বাটন", note: "হোম পেজের ভাসমান কল বাটন", section: true },
+  { key: "fab_whatsapp", name: "ভাসমান WhatsApp বাটন", note: "হোম পেজের ভাসমান WhatsApp বাটন", section: true }
+];
+const DEFAULT_TITLE = "শ্রেণির তথ্য এখন বন্ধ আছে";
+const DEFAULT_MESSAGE = "দুঃখিত, এই মুহূর্তে শ্রেণির তথ্য দেখা বন্ধ আছে। প্রয়োজনে মাদ্রাসায় যোগাযোগ করুন।";
+const SECTION_DEFAULT_TITLE = "এই অংশটি এখন বন্ধ আছে";
+const SECTION_DEFAULT_MESSAGE = "দুঃখিত, এই মুহূর্তে এই অংশটি বন্ধ আছে। প্রয়োজনে মাদ্রাসায় যোগাযোগ করুন।";
+const MODE_LABEL = { on: "চালু", off: "বন্ধ", hidden: "লুকানো" };
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let currentUser = null;
+let saved = {};
+let legacyOff = {};
+
+function toggleCard(card, chev) {
+  const willOpen = !card.classList.contains("open");
+  document.querySelectorAll("#items .card.open, #activity .card.open").forEach((other) => {
+    if (other !== card) {
+      other.classList.remove("open");
+      const otherChev = other.querySelector(".chev");
+      if (otherChev) otherChev.setAttribute("aria-expanded", "false");
+    }
+  });
+  card.classList.toggle("open", willOpen);
+  if (chev) chev.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
+function field(labelText, input) {
+  const wrap = el("div", "field");
+  wrap.appendChild(el("label", null, labelText));
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function render() {
+  const host = $("items");
+  host.textContent = "";
+  for (const item of ITEMS) {
+    const value = saved[item.key] || {};
+    let mode = ["on", "off", "hidden"].includes(value.mode) ? value.mode : "on";
+    if (item.legacy && legacyOff[item.legacy] && mode === "on") mode = "hidden";
+
+    const card = el("section", "card");
+    const head = el("div", "sec-head");
+    const titleWrap = el("div");
+    titleWrap.style.flex = "1 1 180px";
+    titleWrap.appendChild(el("h2", null, item.name));
+    titleWrap.appendChild(el("small", null, item.note));
+    const pill = el("span", "pill " + mode, MODE_LABEL[mode]);
+    const chev = el("button", "chev", "⌄");
+    chev.type = "button";
+    chev.setAttribute("aria-label", item.name + " খুলুন/বন্ধ করুন");
+    chev.setAttribute("aria-expanded", "false");
+    head.append(titleWrap, pill, chev);
+    head.addEventListener("click", () => toggleCard(card, chev));
+
+    const body = el("div", "sec-body");
+    const modeSelect = document.createElement("select");
+    for (const m of ["on", "off", "hidden"]) {
+      const option = document.createElement("option");
+      option.value = m;
+      option.textContent = m === "on" ? "✅ চালু" : m === "off" ? "🔒 বন্ধ — বার্তা দেখাবে" : "🙈 লুকানো — দেখাই যাবে না";
+      modeSelect.appendChild(option);
+    }
+    modeSelect.value = mode;
+
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.maxLength = 120;
+    titleInput.value = value.title || (item.section ? SECTION_DEFAULT_TITLE : DEFAULT_TITLE);
+
+    const messageInput = document.createElement("textarea");
+    messageInput.rows = 3;
+    messageInput.maxLength = 600;
+    messageInput.value = value.message || (item.section ? SECTION_DEFAULT_MESSAGE : DEFAULT_MESSAGE);
+
+    body.append(
+      field("অবস্থা", modeSelect),
+      field("বন্ধ থাকলে শিরোনাম", titleInput),
+      field("বন্ধ থাকলে বার্তা", messageInput),
+      el("p", "hint", "বার্তা সাধারণ লেখা হিসেবে দেখাবে; HTML বা কোড চলবে না।")
+    );
+
+    const foot = el("div", "sec-foot");
+    const saveBtn = el("button", "btn btn-primary", "সংরক্ষণ করুন");
+    saveBtn.type = "button";
+    const msg = el("span", "msg");
+    saveBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      const nextMode = modeSelect.value;
+      if (nextMode !== "on" && !confirm(item.name + " " + MODE_LABEL[nextMode] + " করবেন?")) return;
+      saveBtn.disabled = true;
+      msg.className = "msg";
+      msg.textContent = "সংরক্ষণ হচ্ছে...";
+      const data = {
+        mode: nextMode,
+        title: titleInput.value.trim().slice(0, 120) || (item.section ? SECTION_DEFAULT_TITLE : DEFAULT_TITLE),
+        message: messageInput.value.trim().slice(0, 600) || (item.section ? SECTION_DEFAULT_MESSAGE : DEFAULT_MESSAGE),
+        updatedAt: Date.now(),
+        updatedBy: currentUser.email || currentUser.uid
+      };
+      try {
+        await set(ref(db, PATH + "/" + item.key), data);
+        if (item.legacy) {
+          if (nextMode === "hidden") { await set(ref(db, "publicSite/sectionOff/" + item.legacy), true); legacyOff[item.legacy] = true; }
+          else { await remove(ref(db, "publicSite/sectionOff/" + item.legacy)); delete legacyOff[item.legacy]; }
+        }
+        saved[item.key] = data;
+        pill.className = "pill " + nextMode;
+        pill.textContent = MODE_LABEL[nextMode];
+        msg.className = "msg good";
+        msg.textContent = "✅ সংরক্ষণ হয়েছে। পাবলিক পেজে কার্যকর হবে।";
+      } catch (error) {
+        console.error("Control save failed:", error);
+        msg.className = "msg bad";
+        msg.textContent = "❌ সংরক্ষণ করা যায়নি। লগইন ও Firebase Rules পরীক্ষা করুন।";
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+    foot.append(saveBtn, msg);
+    card.append(head, body, foot);
+    host.appendChild(card);
+  }
+}
+
+
+/* ---------- সাম্প্রতিক কার্যকলাপ ও সাময়িক ব্লক ---------- */
+let blocked = {};
+function fmtTime(ts) {
+  const d = new Date(Number(ts || 0));
+  if (isNaN(d.getTime())) return "—";
+  try { return d.toLocaleString("bn-BD", { numberingSystem: "beng" }); } catch (e) { return d.toLocaleString(); }
+}
+async function renderActivity() {
+  const host = $("activity");
+  if (!host) return;
+  host.textContent = "";
+  const card = el("section", "card open");
+  const head = el("div", "sec-head");
+  const titleWrap = el("div");
+  titleWrap.style.flex = "1 1 180px";
+  titleWrap.appendChild(el("h2", null, "👥 সাম্প্রতিক কার্যকলাপ ও ব্লক"));
+  titleWrap.appendChild(el("small", null, "কে সম্প্রতি ওয়েবসাইট ব্যবহার করেছেন (৩০ মিনিটে একবার হালনাগাদ)। ব্লক ৭ দিনের জন্য, শুধু ওই ব্রাউজারে কার্যকর।"));
+  const refresh = el("button", "btn btn-gold", "↻ হালনাগাদ");
+  refresh.type = "button";
+  refresh.addEventListener("click", (e) => { e.stopPropagation(); renderActivity(); });
+  const chev = el("button", "chev", "⌄");
+  chev.type = "button";
+  chev.setAttribute("aria-label", "কার্যকলাপ খুলুন/বন্ধ করুন");
+  chev.setAttribute("aria-expanded", "true");
+  head.append(titleWrap, refresh, chev);
+  head.addEventListener("click", () => toggleCard(card, chev));
+  const body = el("div", "sec-body");
+  body.appendChild(el("p", "hint", "⚠️ একই ফোন পরিবারের অন্য কেউ ব্যবহার করলে তিনিও ব্লক হতে পারেন। ব্রাউজারের ডেটা মুছলে বা অন্য ফোনে গেলে ব্লক এড়ানো যায়, তাই ব্লককে শেষ ব্যবস্থা হিসেবে ব্যবহার করুন।"));
+  const list = el("div");
+  list.textContent = "লোড হচ্ছে...";
+  body.appendChild(list);
+  card.append(head, body);
+  host.appendChild(card);
+  try {
+    const [actSnap, blockSnap] = await Promise.all([
+      get(query(ref(db, "visitorEntries"), orderByChild("createdAt"), limitToLast(80))),
+      get(ref(db, "publicSite/control/blocked"))
+    ]);
+    blocked = blockSnap.exists() && blockSnap.val() && typeof blockSnap.val() === "object" ? blockSnap.val() : {};
+    const rows = [];
+    if (actSnap.exists()) {
+      actSnap.forEach((child) => {
+        const v = child.val() || {};
+        if (v.activity && v.deviceId) rows.push(v);
+      });
+    }
+    rows.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    const seen = new Set();
+    const unique = rows.filter((r) => {
+      if (seen.has(r.deviceId)) return false;
+      seen.add(r.deviceId);
+      return true;
+    }).slice(0, 30);
+    list.textContent = "";
+    if (!unique.length) {
+      list.appendChild(el("p", "hint", "এখনো কোনো কার্যকলাপ জমা হয়নি। নতুন কোড বসানোর পর দর্শনার্থী এলেই এখানে দেখা যাবে।"));
+      return;
+    }
+    for (const r of unique) {
+      const item = el("div", "field");
+      item.style.cssText = "border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff";
+      const entry = blocked[r.deviceId];
+      const isBlocked = entry && Number(entry.expiresAt || 0) > Date.now();
+      const who = [r.visitorName || "অতিথি", r.relation, r.studentName ? "শিক্ষার্থী: " + r.studentName : "", r.className, r.studentRoll ? "রোল: " + r.studentRoll : ""].filter(Boolean).join(" • ");
+      item.appendChild(el("b", null, who));
+      item.appendChild(el("div", "hint", "পেজ: " + (r.page || "-") + " • শেষ ব্যবহার: " + fmtTime(r.createdAt) + (isBlocked ? " • 🔒 ব্লক আছে, মেয়াদ: " + fmtTime(entry.expiresAt) : "")));
+      const btn = el("button", "btn " + (isBlocked ? "btn-gold" : "btn-primary"), isBlocked ? "ব্লক তুলে দিন" : "৭ দিন ব্লক করুন");
+      btn.type = "button";
+      btn.addEventListener("click", async () => {
+        if (!currentUser) return;
+        if (!isBlocked && !confirm(who + "\n\nএই ব্রাউজারটি ৭ দিনের জন্য ব্লক করবেন?")) return;
+        btn.disabled = true;
+        try {
+          if (isBlocked) {
+            await remove(ref(db, "publicSite/control/blocked/" + r.deviceId));
+          } else {
+            await set(ref(db, "publicSite/control/blocked/" + r.deviceId), {
+              title: "আপনার প্রবেশ সাময়িক বন্ধ আছে",
+              message: "নিয়ম ভঙ্গের কারণে এই ব্রাউজার থেকে ওয়েবসাইট ব্যবহার সাময়িক বন্ধ করা হয়েছে। প্রয়োজনে মাদ্রাসায় যোগাযোগ করুন।",
+              blockedAt: Date.now(),
+              expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+              blockedBy: currentUser.email || currentUser.uid,
+              visitorName: String(r.visitorName || "").slice(0, 80),
+              studentName: String(r.studentName || "").slice(0, 80)
+            });
+          }
+          await renderActivity();
+        } catch (error) {
+          console.error("Block update failed:", error);
+          alert("করা যায়নি। লগইন ও Firebase Rules পরীক্ষা করুন।");
+          btn.disabled = false;
+        }
+      });
+      item.appendChild(btn);
+      list.appendChild(item);
+    }
+  } catch (error) {
+    console.error("Activity load failed:", error);
+    list.textContent = "কার্যকলাপ আনা যায়নি। ইন্টারনেট ও Firebase Rules পরীক্ষা করুন।";
+  }
+}
+
+async function load() {
+  const snap = await get(ref(db, PATH));
+  saved = snap.exists() && snap.val() && typeof snap.val() === "object" ? snap.val() : {};
+  try {
+    const legacySnap = await get(ref(db, "publicSite/sectionOff"));
+    legacyOff = legacySnap.exists() && legacySnap.val() && typeof legacySnap.val() === "object" ? legacySnap.val() : {};
+  } catch (e) { legacyOff = {}; }
+  render();
+  renderActivity();
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  if (!user) {
+    $("app").hidden = true;
+    $("gate").hidden = false;
+    $("gateText").textContent = "";
+    $("gateText").append(
+      document.createTextNode("🔒 আগে অ্যাডমিন প্যানেলে লগইন করুন।"),
+      document.createElement("br")
+    );
+    const link = el("a", "btn btn-gold", "অ্যাডমিন প্যানেলে যান");
+    link.href = "index.html";
+    $("gateText").appendChild(link);
+    return;
+  }
+  try {
+    await load();
+    $("gate").hidden = true;
+    $("app").hidden = false;
+  } catch (error) {
+    console.error("Control load failed:", error);
+    $("gateText").textContent = "❌ সেটিংস আনা যায়নি। ইন্টারনেট ও Firebase Rules পরীক্ষা করে আবার চেষ্টা করুন।";
+  }
+});
+</script>
+</body>
+</html>
