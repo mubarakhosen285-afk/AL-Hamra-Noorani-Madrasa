@@ -97,18 +97,18 @@ textarea{resize:vertical}
 <main id="app" hidden>
   <div class="tip">প্রথমে <b>শ্রেণি</b> ও <b>পরীক্ষা</b> বাছুন, বিষয় অনুযায়ী লিখুন, তারপর <b>সংরক্ষণ করুন</b> চাপুন। অধ্যায়ের ঘরে <b>এক লাইনে একটি অধ্যায়/পাঠ</b> লিখুন। প্রকাশ বন্ধ রাখলে অভিভাবক দেখতে পাবেন না, কিন্তু লেখা মুছবে না।</div>
   <section class="card"><div class="sec-body">
+    <div class="chk" style="border:2px solid var(--gold);background:#fffdf3;padding:14px"><input id="published" type="checkbox" style="width:24px;height:24px"><label for="published" style="font-size:1rem">👁 এই শ্রেণির সিলেবাস অভিভাবকদের জন্য প্রকাশ করুন</label></div>
     <label>শ্রেণি বাছুন</label><div class="tabs" id="classTabs"></div>
     <div class="grid">
       <div class="field"><label for="termSelect">পরীক্ষা বাছুন</label>
         <select id="termSelect">
-          <option value="term1">প্রথম সাময়িক পরীক্ষা </option>
-          <option value="term2">দ্বিতীয় সাময়িক পরীক্ষা </option>
-          <option value="annual">বার্ষিক পরীক্ষা </option>
+          <option value="term1">প্রথম সাময়িক পরীক্ষা</option>
+          <option value="term2">দ্বিতীয় সাময়িক পরীক্ষা</option>
+          <option value="annual">বার্ষিক পরীক্ষা</option>
           <option value="year">সারা বছর</option>
         </select></div>
       <div class="field"><label for="yearInput">শিক্ষাবর্ষ (ঐচ্ছিক)</label><input id="yearInput" type="text" maxlength="30" placeholder="যেমন: ২০২৭"></div>
     </div>
-    <div class="chk"><input id="published" type="checkbox"><label for="published">এই শ্রেণির সিলেবাস অভিভাবকদের জন্য প্রকাশ করুন</label></div>
     <div id="subjects"></div>
     <button class="btn btn-gold" id="addSubject" type="button">+ বিষয় যোগ করুন</button>
     <div class="preview" id="preview"></div>
@@ -148,9 +148,14 @@ function collect() {
   subjects = [...document.querySelectorAll(".subject-card")].map(card=>({
     name: card.querySelector(".s-name").value.trim().slice(0,80),
     book: card.querySelector(".s-book").value.trim().slice(0,120),
+    marks: card.querySelector(".s-marks").value.trim().slice(0,20),
+    examType: card.querySelector(".s-examtype").value,
+    questions: card.querySelector(".s-questions").value.trim().slice(0,4000),
+    pages: card.querySelector(".s-pages").value.trim().slice(0,120),
     topics: card.querySelector(".s-topics").value.trim().slice(0,4000),
+    special: card.querySelector(".s-special").value.trim().slice(0,2000),
     note: card.querySelector(".s-note").value.trim().slice(0,500)
-  })).filter(s=>s.name||s.book||s.topics||s.note);
+  })).filter(s=>s.name||s.book||s.questions||s.pages||s.topics||s.special||s.note);
   const data=classData(), term=currentTerm;
   data.published=$("published").checked;
   data.year=$("yearInput").value.trim().slice(0,30);
@@ -165,11 +170,18 @@ function renderPreview() {
   if(!$("published").checked) box.appendChild(el("p","hint","⚠️ প্রকাশ বন্ধ আছে, অভিভাবক এখন এটি দেখতে পাবেন না।"));
   if(!subjects.length) { box.appendChild(el("p","hint","এখনো কোনো বিষয় লেখা হয়নি।")); return; }
   for(const s of subjects) {
-    box.appendChild(el("b",null,s.name||"বিষয়ের নাম নেই"));
+    box.appendChild(el("b",null,(s.name||"বিষয়ের নাম নেই")+(s.marks?" — পূর্ণমান "+s.marks:"")+(s.examType?" ("+s.examType+")":"")));
     if(s.book) box.appendChild(el("div","hint","বই: "+s.book));
-    const ul=el("ul");
-    for(const line of s.topics.split(/\n+/).map(x=>x.trim()).filter(Boolean)) ul.appendChild(el("li",null,line));
-    box.appendChild(ul);
+    const q=s.questions.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    if(q.length){ box.appendChild(el("div",null,"পরীক্ষায় যা যা আসবে:")); const ol=el("ol");
+      for(const line of q) ol.appendChild(el("li",null,line.split("|").map(x=>x.trim()).filter(Boolean).join(" — ")));
+      box.appendChild(ol); }
+    if(s.pages) box.appendChild(el("div",null,"বইয়ের অংশ: "+s.pages));
+    const t=s.topics.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    if(t.length){ const ul=el("ul"); for(const line of t) ul.appendChild(el("li",null,line)); box.appendChild(ul); }
+    const sp=s.special.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    if(sp.length){ box.appendChild(el("div",null,"বিশেষ পাঠ:")); const ul=el("ul");
+      for(const line of sp) ul.appendChild(el("li",null,line)); box.appendChild(ul); }
     if(s.note) box.appendChild(el("p","hint","নোট: "+s.note));
   }
 }
@@ -187,11 +199,22 @@ function subjectCard(s={}) {
     input.value=value||""; input.placeholder=ph; if(area)input.rows=5;
     input.addEventListener("input",renderPreview); f.appendChild(input); return f;
   };
+  const typeField=el("div","field"); typeField.appendChild(el("label",null,"পরীক্ষার ধরন"));
+  const typeSelect=el("select","s-examtype");
+  for(const opt of ["লিখিত","মৌখিক","লিখিত ও মৌখিক"]) { const o=el("option",null,opt); o.value=opt; typeSelect.appendChild(o); }
+  typeSelect.value=s.examType||"লিখিত";
+  typeSelect.addEventListener("change",renderPreview);
+  typeField.appendChild(typeSelect);
   form.append(
     mk("বিষয়ের নাম","s-name",s.name,"যেমন: বাংলা / কুরআন / গণিত"),
     mk("বইয়ের নাম (ঐচ্ছিক)","s-book",s.book,"বইয়ের নাম লিখুন"),
-    mk("অধ্যায় / পাঠ (এক লাইনে একটি)","s-topics",s.topics,"প্রথম অধ্যায়\nদ্বিতীয় অধ্যায়\nতৃতীয় অধ্যায়",true),
-    mk("নম্বর / বিশেষ নোট (ঐচ্ছিক)","s-note",s.note,"যেমন: মোট নম্বর ১০০, মৌখিক ২০")
+    mk("পূর্ণমান","s-marks",s.marks,"যেমন: ১০০"),
+    typeField,
+    mk("পরীক্ষায় যা যা আসবে (এক লাইনে একটি: প্রশ্ন | কয়টি | নম্বর)","s-questions",s.questions,"কবিতা লেখা | ১টি | ১০\nশব্দ দিয়ে বাক্য গঠন | ৫টি | ১০\nশূন্যস্থান পূরণ | ৫টি | ১০",true),
+    mk("বইয়ের অংশ (কত পৃষ্ঠা থেকে কত পৃষ্ঠা)","s-pages",s.pages,"যেমন: পৃষ্ঠা ১ থেকে ৩৫ পর্যন্ত"),
+    mk("অধ্যায় / পাঠ (এক লাইনে একটি, ঐচ্ছিক)","s-topics",s.topics,"প্রথম অধ্যায়\nদ্বিতীয় অধ্যায়\nতৃতীয় অধ্যায়",true),
+    mk("বিশেষ পাঠ (এক লাইনে একটি)","s-special",s.special,"কবিতা: ভোর হলো\nগল্প: ...\nফুলের নাম\nফলের নাম",true),
+    mk("বিশেষ নোট (ঐচ্ছিক)","s-note",s.note,"যেমন: সুন্দর হাতের লেখার জন্য ৫ নম্বর")
   );
   card.appendChild(form);
   return card;
