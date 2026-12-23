@@ -85,6 +85,18 @@ textarea{resize:vertical}
 .preview{border:1px dashed #cbbd84;background:#fffdf3;border-radius:14px;padding:14px;margin-top:12px}
 .preview h3{margin:0 0 8px;color:var(--deep)}
 .preview ul{margin:6px 0 12px;padding-left:22px}
+.q-table{width:100%;border-collapse:collapse;margin-bottom:8px}
+.q-table th{background:#0f3d2e;color:#fff;padding:8px;font-size:.82rem;text-align:left}
+.q-table th:first-child{border-radius:10px 0 0 0}.q-table th:last-child{border-radius:0 10px 0 0}
+.q-table td{border:1px solid var(--line);padding:5px;background:#fff}
+.q-table input{border:0;padding:7px 6px;width:100%;font:inherit;background:transparent}
+.q-table input:focus{outline:2px solid var(--gold);border-radius:6px}
+.q-num{width:38px;text-align:center;font-weight:800;color:var(--green)}
+.q-del{width:40px;text-align:center}
+.q-del button{border:0;background:#fff5f5;color:var(--red);border-radius:8px;width:30px;height:30px;cursor:pointer;font-weight:800}
+.sum-box{border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0}
+.sum-ok{background:#e1f4e8;color:#14573a;border:1px solid #b6dfc6}
+.sum-bad{background:#fff1f1;color:var(--red);border:1px solid #efcaca}
 </style>
 </head>
 <body>
@@ -144,13 +156,22 @@ function classData() {
   if(!allData[currentClass].terms) allData[currentClass].terms={};
   return allData[currentClass];
 }
+const bnNum=(v)=>{ const t=String(v||"").replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)); const m=t.match(/[0-9]+(\.[0-9]+)?/); return m?Number(m[0]):0; };
+const toBn=(n)=>Number(n).toLocaleString("bn-BD",{numberingSystem:"beng"});
+function questionRows(card){
+  return [...card.querySelectorAll(".q-row")].map(row=>({
+    name:row.querySelector(".q-name").value.trim(),
+    count:row.querySelector(".q-count").value.trim(),
+    marks:row.querySelector(".q-marks").value.trim()
+  })).filter(r=>r.name||r.count||r.marks);
+}
 function collect() {
   subjects = [...document.querySelectorAll(".subject-card")].map(card=>({
     name: card.querySelector(".s-name").value.trim().slice(0,80),
     book: card.querySelector(".s-book").value.trim().slice(0,120),
     marks: card.querySelector(".s-marks").value.trim().slice(0,20),
     examType: card.querySelector(".s-examtype").value,
-    questions: card.querySelector(".s-questions").value.trim().slice(0,4000),
+    questions: questionRows(card).map(r=>[r.name,r.count,r.marks].filter(Boolean).join(" | ")).join("\n").slice(0,4000),
     pages: card.querySelector(".s-pages").value.trim().slice(0,120),
     topics: card.querySelector(".s-topics").value.trim().slice(0,4000),
     special: card.querySelector(".s-special").value.trim().slice(0,2000),
@@ -175,7 +196,11 @@ function renderPreview() {
     const q=s.questions.split(/\n+/).map(x=>x.trim()).filter(Boolean);
     if(q.length){ box.appendChild(el("div",null,"পরীক্ষায় যা যা আসবে:")); const ol=el("ol");
       for(const line of q) ol.appendChild(el("li",null,line.split("|").map(x=>x.trim()).filter(Boolean).join(" — ")));
-      box.appendChild(ol); }
+      box.appendChild(ol);
+      const total=bnNum(s.marks), sum=q.reduce((a,line)=>a+bnNum(line.split("|").pop()),0);
+      if(total && sum!==total) box.appendChild(el("div","sum-box sum-bad","⚠️ প্রশ্নের নম্বরের যোগফল "+toBn(sum)+", কিন্তু পূর্ণমান "+s.marks+"। মিলিয়ে নিন।"));
+      else if(total && q.length) box.appendChild(el("div","sum-box sum-ok","✅ যোগফল ঠিক আছে: "+toBn(sum)+" / "+s.marks));
+    }
     if(s.pages) box.appendChild(el("div",null,"বইয়ের অংশ: "+s.pages));
     const t=s.topics.split(/\n+/).map(x=>x.trim()).filter(Boolean);
     if(t.length){ const ul=el("ul"); for(const line of t) ul.appendChild(el("li",null,line)); box.appendChild(ul); }
@@ -205,18 +230,54 @@ function subjectCard(s={}) {
   typeSelect.value=s.examType||"লিখিত";
   typeSelect.addEventListener("change",renderPreview);
   typeField.appendChild(typeSelect);
+  const qField=el("div","field");
+  qField.appendChild(el("label",null,"📝 পরীক্ষায় যা যা আসবে (টেবিলে লিখুন)"));
+  const qTable=el("table","q-table");
+  const qHead=el("tr");
+  for(const h of ["নং","প্রশ্নের ধরন","কয়টি","নম্বর",""]) qHead.appendChild(el("th",null,h));
+  qTable.appendChild(qHead);
+  const qBody=el("tbody"); qTable.appendChild(qBody);
+  const sumBox=el("div","sum-box sum-ok");
+  const renumber=()=>{
+    [...qBody.querySelectorAll(".q-row")].forEach((row,i)=>{ row.querySelector(".q-num").textContent=toBn(i+1); });
+    const total=bnNum(card.querySelector(".s-marks")?.value);
+    const sum=[...qBody.querySelectorAll(".q-marks")].reduce((a,input)=>a+bnNum(input.value),0);
+    if(total && sum!==total){ sumBox.className="sum-box sum-bad"; sumBox.textContent="⚠️ যোগফল "+toBn(sum)+" — পূর্ণমান "+toBn(total)+" এর সঙ্গে মিলছে না।"; }
+    else if(total){ sumBox.className="sum-box sum-ok"; sumBox.textContent="✅ যোগফল ঠিক আছে: "+toBn(sum)+" / "+toBn(total); }
+    else { sumBox.className="sum-box sum-ok"; sumBox.textContent="যোগফল: "+toBn(sum)+" (পূর্ণমান লিখলে মিলিয়ে দেখাবে)"; }
+  };
+  const addRow=(name="",count="",marks="")=>{
+    const row=el("tr","q-row");
+    row.appendChild(el("td","q-num",""));
+    const mkInput=(cls,val,ph)=>{ const td=el("td"); const input=el("input",cls); input.type="text"; input.value=val; input.placeholder=ph;
+      input.addEventListener("input",()=>{ renumber(); renderPreview(); }); td.appendChild(input); return td; };
+    row.append(mkInput("q-name",name,"যেমন: কবিতা লেখা"),mkInput("q-count",count,"১টি"),mkInput("q-marks",marks,"১০"));
+    const delTd=el("td","q-del"); const delBtn=el("button",null,"✕"); delBtn.type="button"; delBtn.title="সারি মুছুন";
+    delBtn.addEventListener("click",()=>{ row.remove(); renumber(); renderPreview(); });
+    delTd.appendChild(delBtn); row.appendChild(delTd);
+    qBody.appendChild(row); renumber();
+  };
+  const existing=String(s.questions||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  if(existing.length) for(const line of existing){ const parts=line.split("|").map(x=>x.trim()); addRow(parts[0]||"",parts[1]||"",parts[2]||""); }
+  else { addRow(); addRow(); addRow(); }
+  const addRowBtn=el("button","btn btn-gold btn-sm","+ প্রশ্ন যোগ করুন"); addRowBtn.type="button";
+  addRowBtn.addEventListener("click",()=>{ addRow(); renderPreview(); });
+  qField.append(qTable,sumBox,addRowBtn);
   form.append(
     mk("বিষয়ের নাম","s-name",s.name,"যেমন: বাংলা / কুরআন / গণিত"),
     mk("বইয়ের নাম (ঐচ্ছিক)","s-book",s.book,"বইয়ের নাম লিখুন"),
     mk("পূর্ণমান","s-marks",s.marks,"যেমন: ১০০"),
     typeField,
-    mk("পরীক্ষায় যা যা আসবে (এক লাইনে একটি: প্রশ্ন | কয়টি | নম্বর)","s-questions",s.questions,"কবিতা লেখা | ১টি | ১০\nশব্দ দিয়ে বাক্য গঠন | ৫টি | ১০\nশূন্যস্থান পূরণ | ৫টি | ১০",true),
+    qField,
     mk("বইয়ের অংশ (কত পৃষ্ঠা থেকে কত পৃষ্ঠা)","s-pages",s.pages,"যেমন: পৃষ্ঠা ১ থেকে ৩৫ পর্যন্ত"),
     mk("অধ্যায় / পাঠ (এক লাইনে একটি, ঐচ্ছিক)","s-topics",s.topics,"প্রথম অধ্যায়\nদ্বিতীয় অধ্যায়\nতৃতীয় অধ্যায়",true),
     mk("বিশেষ পাঠ (এক লাইনে একটি)","s-special",s.special,"কবিতা: ভোর হলো\nগল্প: ...\nফুলের নাম\nফলের নাম",true),
     mk("বিশেষ নোট (ঐচ্ছিক)","s-note",s.note,"যেমন: সুন্দর হাতের লেখার জন্য ৫ নম্বর")
   );
   card.appendChild(form);
+  const marksInput=card.querySelector(".s-marks");
+  if(marksInput) marksInput.addEventListener("input",renumber);
+  renumber();
   return card;
 }
 function renderSubjects() {
