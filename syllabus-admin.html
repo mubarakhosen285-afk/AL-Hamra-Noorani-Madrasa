@@ -109,7 +109,7 @@ textarea{resize:vertical}
 <main id="app" hidden>
   <div class="tip">প্রথমে <b>শ্রেণি</b> ও <b>পরীক্ষা</b> বাছুন, বিষয় অনুযায়ী লিখুন, তারপর <b>সংরক্ষণ করুন</b> চাপুন। অধ্যায়ের ঘরে <b>এক লাইনে একটি অধ্যায়/পাঠ</b> লিখুন। প্রকাশ বন্ধ রাখলে অভিভাবক দেখতে পাবেন না, কিন্তু লেখা মুছবে না।</div>
   <section class="card"><div class="sec-body">
-    <div class="chk" style="border:2px solid var(--gold);background:#fffdf3;padding:14px"><input id="published" type="checkbox" style="width:24px;height:24px"><label for="published" style="font-size:1rem">👁 এই শ্রেণির সিলেবাস অভিভাবকদের জন্য প্রকাশ করুন</label></div>
+    <div class="chk" style="border:2px solid var(--gold);background:#fffdf3;padding:14px"><input id="published" type="checkbox" style="width:24px;height:24px"><label for="published" id="publishLabel" style="font-size:1rem">👁 এই পরীক্ষার সিলেবাস অভিভাবকদের জন্য প্রকাশ করুন</label></div>
     <label>শ্রেণি বাছুন</label><div class="tabs" id="classTabs"></div>
     <div class="grid">
       <div class="field"><label for="termSelect">পরীক্ষা বাছুন</label>
@@ -178,9 +178,9 @@ function collect() {
     note: card.querySelector(".s-note").value.trim().slice(0,500)
   })).filter(s=>s.name||s.book||s.questions||s.pages||s.topics||s.special||s.note);
   const data=classData(), term=currentTerm;
-  data.published=$("published").checked;
   data.year=$("yearInput").value.trim().slice(0,30);
-  data.terms[term]={label:TERMS[term],subjects};
+  data.terms[term]={label:TERMS[term],published:$("published").checked,subjects};
+  data.published=Object.values(data.terms).some(t=>t&&t.published);
   return data;
 }
 function renderPreview() {
@@ -188,7 +188,7 @@ function renderPreview() {
   const box=$("preview"); box.textContent="";
   const cls=CLASSES.find(c=>c.code===currentClass);
   box.appendChild(el("h3",null,"👁 প্রিভিউ: "+cls.name+" — "+TERMS[$("termSelect").value]));
-  if(!$("published").checked) box.appendChild(el("p","hint","⚠️ প্রকাশ বন্ধ আছে, অভিভাবক এখন এটি দেখতে পাবেন না।"));
+  if(!$("published").checked) box.appendChild(el("p","hint","⚠️ এই পরীক্ষার প্রকাশ বন্ধ আছে। লেখা সেভ থাকবে, কিন্তু অভিভাবক এটি দেখতে পাবেন না। অন্য পরীক্ষা চালু থাকলে তা দেখা যাবে।"));
   if(!subjects.length) { box.appendChild(el("p","hint","এখনো কোনো বিষয় লেখা হয়নি।")); return; }
   for(const s of subjects) {
     box.appendChild(el("b",null,(s.name||"বিষয়ের নাম নেই")+(s.marks?" — পূর্ণমান "+s.marks:"")+(s.examType?" ("+s.examType+")":"")));
@@ -282,7 +282,10 @@ function subjectCard(s={}) {
 }
 function renderSubjects() {
   const data=classData(), term=currentTerm;
-  $("published").checked=!!data.published;
+  const termData=data.terms[term];
+  $("published").checked=termData&&typeof termData.published==="boolean"?termData.published:!!data.published;
+  const clsName=(CLASSES.find(c=>c.code===currentClass)||{}).name||"";
+  $("publishLabel").textContent="👁 "+clsName+" — "+TERMS[term]+" প্রকাশ করুন";
   $("yearInput").value=data.year||"";
   subjects=(data.terms[term]&&Array.isArray(data.terms[term].subjects))?data.terms[term].subjects:[];
   const host=$("subjects"); host.textContent="";
