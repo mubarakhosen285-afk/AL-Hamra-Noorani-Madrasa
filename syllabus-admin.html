@@ -84,6 +84,10 @@ textarea{resize:vertical}
 .tab.active{background:var(--deep);color:#fff;border-color:var(--deep)}
 .preview{border:1px dashed #cbbd84;background:#fffdf3;border-radius:14px;padding:14px;margin-top:12px}
 .preview h3{margin:0 0 8px;color:var(--deep)}
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.subj-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;font:inherit;font-weight:800;color:var(--deep);cursor:pointer;text-align:left;box-shadow:0 6px 20px rgba(15,61,46,.06)}
+.subj-btn:active{transform:scale(.98)}
+.subj-btn .arrow{color:var(--gold);font-size:1.2rem}
 .preview ul{margin:6px 0 12px;padding-left:22px}
 .q-table{width:100%;border-collapse:collapse;margin-bottom:8px}
 .q-table th{background:#0f3d2e;color:#fff;padding:8px;font-size:.82rem;text-align:left}
@@ -107,7 +111,7 @@ textarea{resize:vertical}
 </div></div>
 <div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
 <main id="app" hidden>
-  <div class="tip">প্রথমে <b>শ্রেণি</b> ও <b>পরীক্ষা</b> বাছুন, বিষয় অনুযায়ী লিখুন, তারপর <b>সংরক্ষণ করুন</b> চাপুন। অধ্যায়ের ঘরে <b>এক লাইনে একটি অধ্যায়/পাঠ</b> লিখুন। প্রকাশ বন্ধ রাখলে অভিভাবক দেখতে পাবেন না, কিন্তু লেখা মুছবে না।</div>
+  <div class="tip">প্রথমে <b>শ্রেণি</b> ও <b>পরীক্ষা</b> বাছুন, তারপর <b>বিষয়ের বাটনে</b> ক্লিক করে সিলেবাস লিখুন, শেষে <b>সংরক্ষণ করুন</b> চাপুন। ✅ চিহ্ন মানে ওই বিষয়ের সিলেবাস লেখা আছে। প্রকাশ বন্ধ রাখলে অভিভাবক দেখতে পাবেন না, কিন্তু লেখা মুছবে না।</div>
   <section class="card"><div class="sec-body">
     <div class="chk" style="border:2px solid var(--gold);background:#fffdf3;padding:14px"><input id="published" type="checkbox" style="width:24px;height:24px"><label for="published" id="publishLabel" style="font-size:1rem">👁 এই পরীক্ষার সিলেবাস অভিভাবকদের জন্য প্রকাশ করুন</label></div>
     <label>শ্রেণি বাছুন</label><div class="tabs" id="classTabs"></div>
@@ -122,7 +126,7 @@ textarea{resize:vertical}
       <div class="field"><label for="yearInput">শিক্ষাবর্ষ (ঐচ্ছিক)</label><input id="yearInput" type="text" maxlength="30" placeholder="যেমন: ২০২৭"></div>
     </div>
     <div id="subjects"></div>
-    <button class="btn btn-gold" id="addSubject" type="button">+ বিষয় যোগ করুন</button>
+    <button class="btn btn-gold" id="addSubject" type="button">+ অন্য বিষয় যোগ করুন</button>
     <div class="preview" id="preview"></div>
   </div>
   <div class="sec-foot">
@@ -149,7 +153,10 @@ const CLASSES = [{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",n
 const TERMS = {term1:"প্রথম সাময়িক পরীক্ষা",term2:"দ্বিতীয় সাময়িক পরীক্ষা",annual:"বার্ষিক পরীক্ষা",year:"সারা বছর"};
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
-let currentUser=null, currentClass="c0", currentTerm="term1", allData={}, subjects=[];
+let currentUser=null, currentClass="c0", currentTerm="term1", allData={}, subjects=[], editingSubject=null, editingRef=null;
+const dirty=new Set();
+const SUBJECTS={c0:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা"],c1:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা","কায়দা"],c2:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা","কুরআন মাজীদ","উর্দু ও সাধারণ জ্ঞান"],c3:["বাংলা","ইংরেজি","গণিত","আরবি লিখা ও শিক্ষা","ইসলাম শিক্ষা","কুরআন মাজীদ ও তাজবীদ","উর্দু ও সাধারণ জ্ঞান"]};
+const hasContent=(s)=>!!(s&&(s.book||s.marks||s.questions||s.pages||s.topics||s.special||s.note));
 
 function classData() {
   if(!allData[currentClass] || typeof allData[currentClass]!=="object") allData[currentClass]={published:false,year:"",terms:{}};
@@ -165,21 +172,30 @@ function questionRows(card){
     marks:row.querySelector(".q-marks").value.trim()
   })).filter(r=>r.name||r.count||r.marks);
 }
-function collect() {
-  subjects = [...document.querySelectorAll(".subject-card")].map(card=>({
+function readCard(card) {
+  return {
     name: card.querySelector(".s-name").value.trim().slice(0,80),
     book: card.querySelector(".s-book").value.trim().slice(0,120),
     marks: card.querySelector(".s-marks").value.trim().slice(0,20),
     examType: card.querySelector(".s-examtype").value,
-    questions: questionRows(card).map(r=>[r.name,r.count,r.marks].filter(Boolean).join(" | ")).join("\n").slice(0,4000),
+    questions: questionRows(card).map(r=>[r.name,r.count,r.marks].join(" | ")).join("\n").slice(0,4000),
     pages: card.querySelector(".s-pages").value.trim().slice(0,120),
     topics: card.querySelector(".s-topics").value.trim().slice(0,4000),
     special: card.querySelector(".s-special").value.trim().slice(0,2000),
     note: card.querySelector(".s-note").value.trim().slice(0,500)
-  })).filter(s=>s.name||s.book||s.questions||s.pages||s.topics||s.special||s.note);
+  };
+}
+function collect() {
+  const card=document.querySelector(".subject-card");
+  if(editingSubject!==null && card) {
+    const edited=readCard(card);
+    const idx=subjects.indexOf(editingRef);
+    if(hasContent(edited) && edited.name) { if(idx>=0) subjects[idx]=edited; else subjects.push(edited); editingRef=edited; }
+    else if(idx>=0) subjects.splice(idx,1);
+  }
   const data=classData(), term=currentTerm;
   data.year=$("yearInput").value.trim().slice(0,30);
-  data.terms[term]={label:TERMS[term],published:$("published").checked,subjects};
+  data.terms[term]={label:TERMS[term],published:$("published").checked,subjects:subjects.filter(hasContent)};
   data.published=Object.values(data.terms).some(t=>t&&t.published);
   return data;
 }
@@ -215,7 +231,7 @@ function subjectCard(s={}) {
   const top=el("div","item-top");
   top.appendChild(el("b","item-main","বিষয়"));
   const del=el("button","btn btn-danger btn-sm","মুছুন"); del.type="button";
-  del.addEventListener("click",()=>{ if(confirm("এই বিষয়টি মুছে ফেলবেন?")) {card.remove(); renderPreview();} });
+  del.addEventListener("click",()=>{ if(confirm("এই বিষয়ের সিলেবাস মুছে ফেলবেন?")) { subjects=subjects.filter(x=>x!==editingRef); editingRef=null; editingSubject=null; dirty.add(currentClass); renderSubjectButtons(); renderPreview(); } });
   top.appendChild(del); card.appendChild(top);
   const form=el("div","item-form");
   const mk=(label,cls,value,ph,area)=>{
@@ -253,7 +269,7 @@ function subjectCard(s={}) {
       input.addEventListener("input",()=>{ renumber(); renderPreview(); }); td.appendChild(input); return td; };
     row.append(mkInput("q-name",name,"যেমন: কবিতা লেখা"),mkInput("q-count",count,"১টি"),mkInput("q-marks",marks,"১০"));
     const delTd=el("td","q-del"); const delBtn=el("button",null,"✕"); delBtn.type="button"; delBtn.title="সারি মুছুন";
-    delBtn.addEventListener("click",()=>{ row.remove(); renumber(); renderPreview(); });
+    delBtn.addEventListener("click",()=>{ dirty.add(currentClass); row.remove(); renumber(); renderPreview(); });
     delTd.appendChild(delBtn); row.appendChild(delTd);
     qBody.appendChild(row); renumber();
   };
@@ -280,17 +296,45 @@ function subjectCard(s={}) {
   renumber();
   return card;
 }
+function renderSubjectButtons() {
+  editingSubject=null;
+  const host=$("subjects"); host.textContent="";
+  host.appendChild(el("p","hint","যে বিষয়ের সিলেবাস বানাবেন, সেই বাটনে ক্লিক করুন:"));
+  const grid=el("div","subj-grid");
+  const names=[...(SUBJECTS[currentClass]||[])];
+  for(const sub of subjects) if(sub.name && !names.includes(sub.name)) names.push(sub.name);
+  for(const name of names) {
+    const done=subjects.some(x=>x.name===name && hasContent(x));
+    const b=el("button","subj-btn"); b.type="button";
+    b.append(el("span",null,(done?"✅ ":"")+name),el("span","arrow","›"));
+    b.addEventListener("click",()=>openEditor(name));
+    grid.appendChild(b);
+  }
+  host.appendChild(grid);
+  $("addSubject").style.display="";
+}
+function openEditor(name) {
+  collect();
+  editingSubject=name;
+  editingRef=subjects.find(x=>x.name===name)||null;
+  const host=$("subjects"); host.textContent="";
+  const back=el("button","btn btn-ghost","← বিষয়ের তালিকা"); back.type="button";
+  back.style.marginBottom="12px";
+  back.addEventListener("click",()=>{ collect(); renderSubjectButtons(); renderPreview(); });
+  host.appendChild(back);
+  host.appendChild(subjectCard(editingRef||{name}));
+  $("addSubject").style.display="none";
+  renderPreview();
+}
 function renderSubjects() {
   const data=classData(), term=currentTerm;
   const termData=data.terms[term];
-  $("published").checked=termData&&typeof termData.published==="boolean"?termData.published:!!data.published;
+  $("published").checked=!!termData&&(typeof termData.published==="boolean"?termData.published:!!data.published);
   const clsName=(CLASSES.find(c=>c.code===currentClass)||{}).name||"";
   $("publishLabel").textContent="👁 "+clsName+" — "+TERMS[term]+" প্রকাশ করুন";
   $("yearInput").value=data.year||"";
-  subjects=(data.terms[term]&&Array.isArray(data.terms[term].subjects))?data.terms[term].subjects:[];
-  const host=$("subjects"); host.textContent="";
-  if(!subjects.length) host.appendChild(subjectCard());
-  else for(const s of subjects) host.appendChild(subjectCard(s));
+  subjects=(termData&&Array.isArray(termData.subjects))?termData.subjects:[];
+  renderSubjectButtons();
   renderPreview();
 }
 function renderTabs() {
@@ -304,22 +348,32 @@ function renderTabs() {
 $("termSelect").addEventListener("change",()=>{ collect(); currentTerm=$("termSelect").value; renderSubjects(); });
 $("published").addEventListener("change",renderPreview);
 $("yearInput").addEventListener("input",renderPreview);
-$("addSubject").addEventListener("click",()=>{ $("subjects").appendChild(subjectCard()); renderPreview(); });
+$("addSubject").addEventListener("click",()=>openEditor(""));
 $("saveBtn").addEventListener("click",async()=>{
   if(!currentUser) return;
-  const data=collect();
+  collect();
   const btn=$("saveBtn"), msg=$("saveMsg");
   btn.disabled=true; msg.className="msg"; msg.textContent="সংরক্ষণ হচ্ছে...";
   try {
-    await set(ref(db,"publicSite/syllabus/"+currentClass),{
-      published:!!data.published, year:data.year||"", terms:data.terms||{},
-      updatedAt:Date.now(), updatedBy:currentUser.email||currentUser.uid
-    });
+    for(const code of new Set([...dirty,currentClass])) {
+      const data=allData[code];
+      dirty.delete(code);
+      try {
+        await set(ref(db,"publicSite/syllabus/"+code),{
+          published:!!data.published, year:data.year||"", terms:data.terms||{},
+          updatedAt:Date.now(), updatedBy:currentUser.email||currentUser.uid
+        });
+      } catch(e) { dirty.add(code); throw e; }
+    }
     msg.className="msg good"; msg.textContent="✅ সংরক্ষণ হয়েছে।";
   } catch(e) {
     console.error(e); msg.className="msg bad"; msg.textContent="সংরক্ষণ হয়নি। লগইন ও Firebase Rules পরীক্ষা করুন।";
   } finally { btn.disabled=false; }
 });
+const markDirty=(e)=>{ if(e.target.id!=="termSelect") dirty.add(currentClass); };
+$("app").addEventListener("input",markDirty,true);
+$("app").addEventListener("change",markDirty,true);
+window.addEventListener("beforeunload",(e)=>{ if(dirty.size){ e.preventDefault(); e.returnValue=""; } });
 onAuthStateChanged(auth,async(user)=>{
   currentUser=user;
   if(!user) {
@@ -330,7 +384,11 @@ onAuthStateChanged(auth,async(user)=>{
   try {
     const snap=await get(ref(db,"publicSite/syllabus"));
     allData=snap.exists()&&snap.val()&&typeof snap.val()==="object"?snap.val():{};
-  } catch(e) { console.error(e); allData={}; }
+  } catch(e) {
+    console.error(e);
+    $("gateText").textContent="সিলেবাস লোড হয়নি। ইন্টারনেট দেখে পেজটি আবার খুলুন।";
+    return;
+  }
   $("gate").hidden=true; $("app").hidden=false;
   renderTabs(); renderSubjects();
 });
