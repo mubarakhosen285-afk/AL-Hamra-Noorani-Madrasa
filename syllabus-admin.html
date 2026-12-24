@@ -111,7 +111,7 @@ textarea{resize:vertical}
 </div></div>
 <div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
 <main id="app" hidden>
-  <div class="tip">প্রথমে <b>শ্রেণি</b> ও <b>পরীক্ষা</b> বাছুন, তারপর <b>বিষয়ের বাটনে</b> ক্লিক করে সিলেবাস লিখুন, শেষে <b>সংরক্ষণ করুন</b> চাপুন। ✅ চিহ্ন মানে ওই বিষয়ের সিলেবাস লেখা আছে। প্রকাশ বন্ধ রাখলে অভিভাবক দেখতে পাবেন না, কিন্তু লেখা মুছবে না।</div>
+ 
   <section class="card"><div class="sec-body">
     <div class="chk" style="border:2px solid var(--gold);background:#fffdf3;padding:14px"><input id="published" type="checkbox" style="width:24px;height:24px"><label for="published" id="publishLabel" style="font-size:1rem">👁 এই পরীক্ষার সিলেবাস অভিভাবকদের জন্য প্রকাশ করুন</label></div>
     <label>শ্রেণি বাছুন</label><div class="tabs" id="classTabs"></div>
@@ -205,8 +205,13 @@ function renderPreview() {
   const cls=CLASSES.find(c=>c.code===currentClass);
   box.appendChild(el("h3",null,"👁 প্রিভিউ: "+cls.name+" — "+TERMS[$("termSelect").value]));
   if(!$("published").checked) box.appendChild(el("p","hint","⚠️ এই পরীক্ষার প্রকাশ বন্ধ আছে। লেখা সেভ থাকবে, কিন্তু অভিভাবক এটি দেখতে পাবেন না। অন্য পরীক্ষা চালু থাকলে তা দেখা যাবে।"));
-  if(!subjects.length) { box.appendChild(el("p","hint","এখনো কোনো বিষয় লেখা হয়নি।")); return; }
-  for(const s of subjects) {
+  const previewSubjects=editingSubject!==null?subjects.filter(x=>x===editingRef||x.name===editingSubject):subjects;
+  if(editingSubject===null && subjects.length) {
+    box.appendChild(el("p","hint","লেখা হয়েছে: "+subjects.filter(hasContent).map(x=>"✅ "+x.name).join("  ")+"। বিস্তারিত দেখতে বিষয়ের বাটনে ক্লিক করুন।"));
+    return;
+  }
+  if(!previewSubjects.length) { box.appendChild(el("p","hint","এখনো এই বিষয়ে কিছু লেখা হয়নি।")); return; }
+  for(const s of previewSubjects) {
     box.appendChild(el("b",null,(s.name||"বিষয়ের নাম নেই")+(s.marks?" — পূর্ণমান "+s.marks:"")+(s.examType?" ("+s.examType+")":"")));
     if(s.book) box.appendChild(el("div","hint","বই: "+s.book));
     const q=s.questions.split(/\n+/).map(x=>x.trim()).filter(Boolean);
