@@ -202,6 +202,9 @@ function render() {
         mode: nextMode,
         title: titleInput.value.trim().slice(0, 120) || (item.section ? SECTION_DEFAULT_TITLE : DEFAULT_TITLE),
         message: messageInput.value.trim().slice(0, 600) || (item.section ? SECTION_DEFAULT_MESSAGE : DEFAULT_MESSAGE),
+        noticeOn: value.noticeOn === true,
+        noticeTitle: value.noticeTitle || "",
+        noticeMessage: value.noticeMessage || "",
         updatedAt: Date.now(),
         updatedBy: currentUser.email || currentUser.uid
       };

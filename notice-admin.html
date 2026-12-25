@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>বিশেষ বার্তা — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif;line-height:1.3}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:14px 12px 60px}.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:12px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;box-shadow:0 6px 20px rgba(15,61,46,.06);overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:linear-gradient(135deg,#f6faf6,#fff);border-bottom:1px solid var(--line)}
+.sec-head h2{margin:0;font:700 1.12rem 'Noto Serif Bengali',serif;color:var(--deep);flex:1 1 180px}.sec-head small{color:var(--mut)}
+.pill{padding:3px 12px;border-radius:999px;font-size:.76rem;font-weight:800;border:1px solid}.pill.on{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}.pill.off{background:#fff1f1;color:var(--red);border-color:#efcaca}.pill.hidden{background:#f1efe6;color:#6b6757;border-color:#ddd8c4}
+.sec-body{padding:14px 16px}.sec-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fcfbf7;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+label{display:block;font-weight:600;font-size:.86rem;color:var(--deep);margin-bottom:4px}input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}textarea{resize:vertical}.field{margin-bottom:12px}.hint{font-size:.8rem;color:var(--mut);margin:0 0 8px}
+.btn{font:inherit;font-weight:700;font-size:.86rem;border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:38px;touch-action:manipulation}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--deep);color:#fff}.btn-gold{background:var(--gold);color:var(--deep)}.msg{font-size:.86rem;font-weight:600}.msg.good{color:#14573a}.msg.bad{color:var(--red)}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}#gate a{display:inline-block;margin-top:12px;text-decoration:none}
+.card{margin-bottom:10px}.sec-head{cursor:pointer;user-select:none}
+.chev{width:38px;height:38px;flex:0 0 38px;border:2px solid var(--gold);border-radius:50%;background:linear-gradient(145deg,var(--deep),var(--green));color:#fff;font-size:1.35rem;font-weight:800;cursor:pointer;line-height:1;display:grid;place-items:center;padding:0 0 5px;box-shadow:0 4px 12px rgba(15,61,46,.25),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+.chev:hover{background:linear-gradient(145deg,var(--green),var(--deep));box-shadow:0 6px 16px rgba(15,61,46,.32),inset 0 1px 0 rgba(255,255,255,.3)}
+.chev:active{transform:scale(.94)}
+.card.open .chev{transform:rotate(180deg);background:linear-gradient(145deg,var(--gold),#e3c65a);color:var(--deep)}
+.card.open .chev:active{transform:rotate(180deg) scale(.94)}
+.sec-head:hover .chev{box-shadow:0 6px 16px rgba(15,61,46,.32),inset 0 1px 0 rgba(255,255,255,.3)}
+.card .sec-body,.card .sec-foot{display:none}
+.card.open .sec-body,.card.open .sec-foot{display:flex}
+.card.open .sec-body{display:block}
+@media(max-width:640px){input[type=text],textarea,select{font-size:16px}.back{padding:7px 10px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>📢 বিশেষ বার্তা</h1><p>প্রতিটি পেজে আলাদা বার্তা পাঠান</p></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+
+<main id="app" hidden>
+  <div class="tip">যে পেজে বার্তা পাঠাবেন, সেই কার্ড খুলে বার্তা লিখে <b>চালু</b> করে <b>সংরক্ষণ করুন</b> চাপুন। বন্ধ করলে বার্তা দেখাবে না, লেখা সেভ থাকবে।</div>
+  <div id="items"></div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const PATH = "publicSite/control/items";
+const ITEMS = [
+  { key: "page_home", name: "🏠 হোম পেজ" },
+  { key: "class_c0", name: "শিশু শ্রেণির পেজ" },
+  { key: "class_c1", name: "প্রথম শ্রেণির পেজ" },
+  { key: "class_c2", name: "দ্বিতীয় শ্রেণির পেজ" },
+  { key: "class_c3", name: "তৃতীয় শ্রেণির পেজ" },
+  { key: "page_syllabus", name: "📚 সিলেবাস পেজ", note: "subject পেজেও একই বার্তা দেখাবে" },
+  { key: "page_results", name: "পরীক্ষার ফলাফল পেজ" },
+  { key: "page_routine", name: "পরীক্ষার রুটিন পেজ" },
+  { key: "page_hajira", name: "হাজিরা খাতা পেজ" },
+  { key: "page_fee", name: "বেতন খাতা পেজ" },
+  { key: "page_payment", name: "অনলাইন পেমেন্ট পেজ" },
+  { key: "page_apply", name: "অনলাইন ভর্তি আবেদন পেজ" },
+  { key: "page_identity", name: "আপনার পরিচয় পেজ" },
+  { key: "page_student_details", name: "শিক্ষার্থীর বিস্তারিত পেজ" },
+  { key: "page_chat", name: "AI সহকারী চ্যাট পেজ" }
+];
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
+let currentUser=null, saved={};
+function field(labelText,input){ const w=el("div","field"); w.append(el("label",null,labelText),input); return w; }
+function toggleCard(card,chev){
+  const willOpen=!card.classList.contains("open");
+  document.querySelectorAll("#items .card.open").forEach(o=>{ if(o!==card){o.classList.remove("open"); const c=o.querySelector(".chev"); if(c)c.setAttribute("aria-expanded","false");} });
+  card.classList.toggle("open",willOpen);
+  if(chev)chev.setAttribute("aria-expanded",willOpen?"true":"false");
+}
+function render(){
+  const host=$("items"); host.textContent="";
+  for(const item of ITEMS){
+    const value=saved[item.key]||{};
+    const card=el("section","card");
+    const headEl=el("div","sec-head");
+    const titleWrap=el("div"); titleWrap.style.flex="1 1 180px";
+    titleWrap.appendChild(el("h2",null,item.name));
+    if(item.note) titleWrap.appendChild(el("small",null,item.note));
+    const pill=el("span","pill "+(value.noticeOn?"on":"off"),value.noticeOn?"বার্তা চালু":"বার্তা বন্ধ");
+    const chev=el("button","chev","⌄"); chev.type="button";
+    chev.setAttribute("aria-label",item.name+" খুলুন/বন্ধ করুন"); chev.setAttribute("aria-expanded","false");
+    headEl.append(titleWrap,pill,chev);
+    headEl.addEventListener("click",()=>toggleCard(card,chev));
+    const body=el("div","sec-body");
+    const check=document.createElement("input"); check.type="checkbox"; check.style.cssText="width:22px;height:22px"; check.checked=value.noticeOn===true;
+    const wrap=el("div","chk"); wrap.style.cssText="display:flex;gap:10px;align-items:center;padding:10px 12px;background:#f6faf6;border:1px solid #dde8de;border-radius:12px;margin-bottom:12px";
+    const lab=el("label",null,"📢 এই পেজে বিশেষ বার্তা দেখান"); lab.style.margin="0";
+    wrap.append(check,lab);
+    const titleInput=document.createElement("input"); titleInput.type="text"; titleInput.maxLength=120;
+    titleInput.placeholder="যেমন: কাজ চলছে"; titleInput.value=value.noticeTitle||"";
+    const msgInput=document.createElement("textarea"); msgInput.rows=3; msgInput.maxLength=600;
+    msgInput.placeholder="যেমন: বাকি বিষয়গুলোর সিলেবাস তৈরি হচ্ছে, শীঘ্রই দেওয়া হবে।"; msgInput.value=value.noticeMessage||"";
+    body.append(wrap,field("বার্তার শিরোনাম",titleInput),field("বার্তা",msgInput),
+      el("p","hint","বার্তা সাধারণ লেখা হিসেবে দেখাবে; HTML বা কোড চলবে না।"));
+    const foot=el("div","sec-foot");
+    const saveBtn=el("button","btn btn-primary","সংরক্ষণ করুন"); saveBtn.type="button";
+    const msg=el("span","msg");
+    saveBtn.addEventListener("click",async()=>{
+      if(!currentUser)return;
+      saveBtn.disabled=true; msg.className="msg"; msg.textContent="সংরক্ষণ হচ্ছে...";
+      const data={...(saved[item.key]||{}),
+        noticeOn:check.checked,
+        noticeTitle:titleInput.value.trim().slice(0,120),
+        noticeMessage:msgInput.value.trim().slice(0,600),
+        updatedAt:Date.now(), updatedBy:currentUser.email||currentUser.uid};
+      try{
+        await set(ref(db,PATH+"/"+item.key),data);
+        saved[item.key]=data;
+        pill.className="pill "+(data.noticeOn?"on":"off");
+        pill.textContent=data.noticeOn?"বার্তা চালু":"বার্তা বন্ধ";
+        msg.className="msg good"; msg.textContent="✅ সংরক্ষণ হয়েছে। পাবলিক পেজে কার্যকর হবে।";
+      }catch(e){ console.error(e); msg.className="msg bad"; msg.textContent="❌ সংরক্ষণ করা যায়নি। লগইন ও Firebase Rules পরীক্ষা করুন।"; }
+      finally{ saveBtn.disabled=false; }
+    });
+    foot.append(saveBtn,msg);
+    card.append(headEl,body,foot);
+    host.appendChild(card);
+  }
+}
+onAuthStateChanged(auth,async(user)=>{
+  currentUser=user;
+  if(!user){
+    $("gateText").textContent="আগে অ্যাডমিন প্যানেলে লগইন করুন, তারপর এই পেজ খুলুন।";
+    const a=el("a","btn btn-primary","অ্যাডমিন প্যানেলে যান"); a.href="index.html"; $("gate").appendChild(a);
+    return;
+  }
+  try{
+    const snap=await get(ref(db,PATH));
+    saved=snap.exists()&&snap.val()&&typeof snap.val()==="object"?snap.val():{};
+  }catch(e){ console.error(e); $("gateText").textContent="তথ্য লোড হয়নি। ইন্টারনেট দেখে পেজটি আবার খুলুন।"; return; }
+  $("gate").hidden=true; $("app").hidden=false;
+  render();
+});
+</script>
+</body>
+</html>
