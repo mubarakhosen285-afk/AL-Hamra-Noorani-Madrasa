@@ -4247,6 +4247,65 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
         }
 
 
+        let waStatusCache = null;
+        function waStatusMap() {
+            let local = {};
+            try { local = JSON.parse(localStorage.getItem('alhamra_wa_status_v1') || '{}'); } catch (e) {}
+            return Object.assign({}, local, waStatusCache || {});
+        }
+        async function waStatusLoad() {
+            try {
+                const db = await waitForFirebase();
+                if (!db || !window.firebaseFns) return;
+                const snap = await window.firebaseFns.get(window.firebaseFns.ref(db, 'madrasaData/whatsappStatus'));
+                const remote = snap.exists() ? (snap.val() || {}) : {};
+                let local = {};
+                try { local = JSON.parse(localStorage.getItem('alhamra_wa_status_v1') || '{}'); } catch (e) {}
+                waStatusCache = Object.assign({}, local, remote);
+                try { localStorage.setItem('alhamra_wa_status_v1', JSON.stringify(waStatusCache)); } catch (e) {}
+                for (const k of Object.keys(local)) {
+                    if (!(k in remote)) waStatusSave(k, local[k]);
+                }
+                renderDueTable();
+            } catch (e) { console.warn('WhatsApp status load failed:', e); }
+        }
+        async function waStatusSave(mobile, status) {
+            waStatusCache = waStatusCache || {};
+            if (status === 'unknown') delete waStatusCache[mobile]; else waStatusCache[mobile] = status;
+            try {
+                const db = await waitForFirebase();
+                if (!db || !window.firebaseFns) return;
+                const r = window.firebaseFns.ref(db, 'madrasaData/whatsappStatus/' + mobile.replace(/[^0-9]/g, ''));
+                if (status === 'unknown') await window.firebaseFns.remove(r);
+                else await window.firebaseFns.set(r, status);
+            } catch (e) { console.warn('WhatsApp status save failed:', e); }
+        }
+        function waStatusBtn(mobile) {
+            const st = waStatusMap()[mobile.replace(/[^0-9]/g, '')] || waStatusMap()[mobile] || 'unknown';
+            const label = st === 'yes' ? '✅ WhatsApp আছে' : st === 'no' ? '❌ WhatsApp নেই' : '❓ WhatsApp জানা নেই';
+            const bg = st === 'yes' ? '#e6f4ea' : st === 'no' ? '#fdecea' : '#fff8e1';
+            const fg = st === 'yes' ? '#137333' : st === 'no' ? '#b3261e' : '#8a6d1a';
+            return `<button type="button" class="wa-status-btn" data-mobile="${escapeHtml(mobile)}" title="চাপ দিলে অবস্থা বদলাবে" style="display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;border:1px solid ${fg};background:${bg};color:${fg};font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap">${label}</button>`;
+        }
+
+        function waDueMessage(d) {
+            const monthsText = (d.months || []).map(m => m.name + (m.year ? ' ' + toBn(m.year) : '')).join(', ');
+            return 'আসসালামু আলাইকুম ওয়া রহমাতুল্লাহ 🌙\n\n' +
+                '*আল হামরা নূরানী মাদ্রাসা*, ধানুয়াখালী\n' +
+                'জামালগঞ্জ, সুনামগঞ্জ\n' +
+                '━━━━━━━━━━━━━━\n\n' +
+                'সম্মানিত অভিভাবক,\n' +
+                'আপনার সন্তান,\n' +
+                '    নামঃ *' + d.name + '*\n' +
+                (d.father ? '    পিতার নামঃ ' + d.father + '\n' : '') +
+                '    শ্রেণিঃ ' + (d.className || '') + '\n' +
+                (monthsText ? '    বকেয়া মাসঃ ' + monthsText + '\n' : '') +
+                'তার বেতন বাবদ মোট *' + fmtTaka(d.total) + '* বকেয়া আছে।\n\n' +
+                'অনুগ্রহ করে সুবিধামতো সময়ে পরিশোধ করার অনুরোধ রইল। 🤲\n\n' +
+                '_জাযাকাল্লাহু খাইরান_';
+        }
+        let waQueueIdx = 0;
+
         function updateDueStats() {
 
             const selected = document.querySelectorAll('.due-check:checked').length;
@@ -4290,7 +4349,9 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
         };
 
 
+        let waStatusLoadStarted = false;
         function renderDueTable() {
+            if (!waStatusLoadStarted) { waStatusLoadStarted = true; waStatusLoad(); }
 
             const wrap = document.getElementById('dueWrap');
 
@@ -4356,12 +4417,13 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
 
                         <td class="due-amt">${fmtTaka(d.total)}</td>
 
-                        <td>${d.mobile ? escapeHtml(d.mobile) : '<span class="unpaid-dash">নম্বর নেই</span>'}</td>
+                        <td>${d.mobile ? escapeHtml(d.mobile) + '<br>' + waStatusBtn(d.mobile) : '<span class="unpaid-dash">নম্বর নেই</span>'}</td>
 
                         <td>
                             <button type="button" class="btn btn-ghost btn-sm" onclick="showDueMessage(${i})">
                                 বার্তা
                             </button>
+                            ${d.mobile ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${d.mobile.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(waDueMessage(d))}">💬 WhatsApp</a>` : ''}
                         </td>
 
                     </tr>
@@ -4371,6 +4433,10 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             }).join('');
 
             wrap.innerHTML = `
+                <div style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <button type="button" id="waQueueBtn" class="btn btn-primary btn-sm">💬 একে একে WhatsApp-এ নিয়ে যাও</button>
+                    <span id="waQueueInfo" style="font-size:.82rem;color:#5b6b60">চাপ দিলে পরের অভিভাবকের WhatsApp খুলবে, পাঠাবেন আপনি নিজে</span>
+                </div>
 
                 <table class="due-table">
 
@@ -4410,6 +4476,30 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
 
             document.querySelectorAll('.due-check').forEach(cb => {
                 cb.addEventListener('change', updateDueStats);
+            });
+            document.querySelectorAll('.wa-status-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.mobile.replace(/[^0-9]/g, '');
+                    const map = waStatusMap();
+                    const cur = map[key] || map[btn.dataset.mobile] || 'unknown';
+                    const next = cur === 'unknown' ? 'yes' : cur === 'yes' ? 'no' : 'unknown';
+                    if (next === 'unknown') delete map[key]; else map[key] = next;
+                    try { localStorage.setItem('alhamra_wa_status_v1', JSON.stringify(map)); } catch (e) {}
+                    waStatusSave(key, next);
+                    renderDueTable();
+                });
+            });
+
+            const waBtn = document.getElementById('waQueueBtn');
+            if (waBtn) waBtn.addEventListener('click', () => {
+                const map = waStatusMap();
+                const queue = dueListCache.filter(d => d.mobile && map[d.mobile.replace(/[^0-9]/g, '')] !== 'no' && map[d.mobile] !== 'no');
+                if (!queue.length) { document.getElementById('waQueueInfo').textContent = 'WhatsApp পাঠানোর মতো কেউ নেই'; return; }
+                if (waQueueIdx >= queue.length) waQueueIdx = 0;
+                const d = queue[waQueueIdx];
+                waQueueIdx++;
+                document.getElementById('waQueueInfo').textContent = toBn(waQueueIdx) + '/' + toBn(queue.length) + ' — ' + d.name + ' (' + (d.className || '') + ')';
+                window.open('https://wa.me/' + d.mobile.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(waDueMessage(d)), '_blank', 'noopener');
             });
 
             updateDueStats();
