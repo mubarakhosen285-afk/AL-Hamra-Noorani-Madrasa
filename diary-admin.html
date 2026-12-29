@@ -55,9 +55,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
     <label>শ্রেণি বাছুন</label>
     <div class="tabs" id="classTabs"></div>
     <div class="field"><label for="fDate">তারিখ</label><input type="date" id="fDate"></div>
+    <div id="doneBox"></div>
+    <label>বিষয় বাছুন</label>
+    <div class="tabs" id="subjectBtns"></div>
     <div id="rows"></div>
-    <button type="button" class="btn btn-gold" id="addBtn">+ বিষয় যোগ করুন</button>
-    <p class="hint">প্রতিটি বিষয়ের আজকের পড়া/হোমওয়ার্ক লিখুন। লেখা খালি থাকলে সেই সারি সেভ হবে না।</p>
+    <button type="button" class="btn btn-gold" id="addBtn">+ আরেকটি বিষয় যোগ করুন</button>
+    <p class="hint">বিষয়ের বাটনে চাপ দিয়ে আজকের পড়া লিখুন। সংরক্ষণ হলে সেই বিষয় তালিকা থেকে সরে যাবে; বদলাতে চাইলে ✅ বিষয়ে চাপ দিন।</p>
   </div>
   <div class="sec-foot"><button type="button" class="btn btn-primary" id="saveBtn">সংরক্ষণ করুন</button><span class="msg" id="msg"></span></div>
   </section>
@@ -99,6 +102,8 @@ async function flushQueue(){
   else showQueue();
 }
 window.addEventListener("online", flushQueue);
+let savedItems=[];
+let prevHw={};
 function renderTabs(){
   const host=$("classTabs"); host.textContent="";
   for(const c of CLASSES){
@@ -107,50 +112,119 @@ function renderTabs(){
     host.appendChild(b);
   }
 }
+function remainingSubjects(){
+  const done=new Set(savedItems.map(i=>i.subject));
+  const editing=new Set([...$("rows").querySelectorAll(".d-subject")].map(x=>x.value));
+  return (SUBJECTS[curClass]||[]).filter(x=>!done.has(x)&&!editing.has(x));
+}
+function renderSubjectBtns(){
+  const host=$("subjectBtns"); host.textContent="";
+  const rem=remainingSubjects();
+  if(!rem.length){ const p=document.createElement("p"); p.className="hint"; p.textContent="সব বিষয়ের পড়া লেখা হয়ে গেছে।"; host.appendChild(p); }
+  for(const sub of rem){
+    const b=document.createElement("button"); b.type="button"; b.className="tab"; b.textContent=sub;
+    b.addEventListener("click",()=>{ addRow({subject:sub}); renderSubjectBtns(); });
+    host.appendChild(b);
+  }
+  $("addBtn").disabled=!rem.length;
+}
+function renderDone(){
+  const host=$("doneBox"); host.textContent="";
+  if(!savedItems.length) return;
+  const p=document.createElement("p"); p.className="hint"; p.style.marginBottom="6px";
+  p.textContent="লেখা হয়েছে (বদলাতে চাইলে চাপ দিন):";
+  host.appendChild(p);
+  const wrap=document.createElement("div"); wrap.className="tabs";
+  for(const it of savedItems){
+    const b=document.createElement("button"); b.type="button"; b.className="tab"; b.textContent="✅ "+it.subject;
+    b.addEventListener("click",()=>{ addRow(it); renderSubjectBtns(); });
+    wrap.appendChild(b);
+  }
+  host.appendChild(wrap);
+}
 function addRow(entry){
   entry=entry||{};
+  if(entry.subject && [...$("rows").querySelectorAll(".d-subject")].some(x=>x.value===entry.subject)) return;
   const wrap=document.createElement("div");
   wrap.className="field"; wrap.style.cssText="display:grid;grid-template-columns:1fr;gap:6px;border:1px solid #e5dfca;border-radius:12px;padding:10px";
   const sel=document.createElement("select"); sel.className="d-subject";
-  for(const s of (SUBJECTS[curClass]||[])){ const o=document.createElement("option"); o.value=s; o.textContent=s; sel.appendChild(o); }
-  if(entry.subject && [...sel.options].some(o=>o.value===entry.subject)) sel.value=entry.subject;
-  else if(entry.subject){ const o=document.createElement("option"); o.value=entry.subject; o.textContent=entry.subject; sel.appendChild(o); sel.value=entry.subject; }
+  const opts=[...new Set([entry.subject,...remainingSubjects()].filter(Boolean))];
+  for(const sub of opts){ const o=document.createElement("option"); o.value=sub; o.textContent=sub; sel.appendChild(o); }
+  if(entry.subject) sel.value=entry.subject;
+  sel.addEventListener("change",renderSubjectBtns);
   const txt=document.createElement("textarea"); txt.rows=2; txt.maxLength=500; txt.placeholder="আজকের পড়া / হোমওয়ার্ক লিখুন"; txt.className="d-text"; txt.value=entry.text||"";
+  const hwLabel=document.createElement("label");
+  hwLabel.style.cssText="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer";
+  const hwCheck=document.createElement("input"); hwCheck.type="checkbox"; hwCheck.className="d-hw-check";
+  hwCheck.style.cssText="width:20px;height:20px;flex:0 0 auto";
+  hwCheck.checked=!!entry.handwriting;
+  hwLabel.append(hwCheck,document.createTextNode("✍️ হাতের লেখা আছে"));
+  const hwBox=document.createElement("input"); hwBox.type="text"; hwBox.maxLength=300; hwBox.className="d-hw-text";
+  const def=prevHw[sel.value]||"";
+  hwBox.placeholder=def?("কী লিখবে — খালি রাখলে আগের দিনেরটাই যাবে: "+def):"কী লিখবে";
+  hwBox.value=entry.handwritingText||"";
+  hwBox.hidden=!hwCheck.checked;
+  hwCheck.addEventListener("change",()=>{ hwBox.hidden=!hwCheck.checked; if(hwCheck.checked) hwBox.focus(); });
+  sel.addEventListener("change",()=>{
+    const d=prevHw[sel.value]||"";
+    hwBox.placeholder=d?("কী লিখবে — খালি রাখলে আগের দিনেরটাই যাবে: "+d):"কী লিখবে";
+  });
   const del=document.createElement("button"); del.type="button"; del.className="btn"; del.textContent="✕ বাদ দিন";
-  del.addEventListener("click",()=>wrap.remove());
-  wrap.append(sel,txt,del);
+  del.addEventListener("click",()=>{ wrap.remove(); renderSubjectBtns(); });
+  wrap.append(sel,txt,hwLabel,hwBox,del);
   $("rows").appendChild(wrap);
 }
 async function loadDay(){
-  $("rows").textContent="";
+  $("rows").textContent=""; savedItems=[]; prevHw={};
   const date=$("fDate").value||todayStr();
   try{
-    const snap=await get(ref(db,"publicSite/diary/"+curClass+"/"+date));
-    const v=snap.exists()?snap.val():null;
-    if(v && Array.isArray(v.items) && v.items.length){ v.items.forEach(addRow); return; }
+    const snap=await get(ref(db,"publicSite/diary/"+curClass));
+    const all=snap.exists()?(snap.val()||{}):{};
+    const v=all[date];
+    if(v && Array.isArray(v.items)) savedItems=v.items.filter(i=>i&&i.subject);
+    const prevDates=Object.keys(all).filter(d=>d<date).sort().reverse().slice(0,7);
+    for(const d of prevDates){
+      const items=(all[d]&&Array.isArray(all[d].items))?all[d].items:[];
+      for(const i of items){
+        if(i&&i.subject&&i.handwriting&&i.handwritingText&&!(i.subject in prevHw)) prevHw[i.subject]=i.handwritingText;
+      }
+    }
   }catch(e){}
-  addRow();
+  renderDone(); renderSubjectBtns();
 }
-$("addBtn").addEventListener("click",()=>addRow());
+$("addBtn").addEventListener("click",()=>{
+  const rem=remainingSubjects();
+  if(rem.length){ addRow({subject:rem[0]}); renderSubjectBtns(); }
+});
 $("fDate").addEventListener("change",loadDay);
 $("saveBtn").addEventListener("click",async()=>{
   if(!currentUser) return;
   const date=$("fDate").value||todayStr();
-  const items=[...$("rows").children].map(w=>({
-    subject:w.querySelector(".d-subject").value,
-    text:w.querySelector(".d-text").value.trim().slice(0,500)
-  })).filter(i=>i.text);
-  if(!items.length){ $("msg").className="msg bad"; $("msg").textContent="আগে অন্তত একটি বিষয়ের পড়া লিখুন।"; return; }
+  const rowItems=[...$("rows").children].map(w=>{
+    const subject=w.querySelector(".d-subject").value;
+    const hw=w.querySelector(".d-hw-check").checked;
+    let hwText=hw?w.querySelector(".d-hw-text").value.trim().slice(0,300):"";
+    if(hw&&!hwText) hwText=(prevHw[subject]||"").slice(0,300);
+    return {subject,text:w.querySelector(".d-text").value.trim().slice(0,500),handwriting:hw,handwritingText:hwText};
+  }).filter(i=>i.text||i.handwritingText);
+  const merged=[...savedItems];
+  for(const it of rowItems){
+    const idx=merged.findIndex(x=>x.subject===it.subject);
+    if(idx>=0) merged[idx]=it; else merged.push(it);
+  }
+  if(!merged.length){ $("msg").className="msg bad"; $("msg").textContent="আগে অন্তত একটি বিষয়ের পড়া লিখুন।"; return; }
   const cls=CLASSES.find(c=>c.code===curClass);
-  const data={date,className:cls?cls.name:"",items,updatedAt:Date.now(),updatedBy:currentUser.email||currentUser.uid};
+  const data={date,className:cls?cls.name:"",items:merged,updatedAt:Date.now(),updatedBy:currentUser.email||currentUser.uid};
   const path="publicSite/diary/"+curClass+"/"+date;
   $("saveBtn").disabled=true; $("msg").className="msg"; $("msg").textContent="সংরক্ষণ হচ্ছে...";
   try{
     if(navigator.onLine===false) throw new Error("offline");
     await set(ref(db,path),data);
+    savedItems=merged; $("rows").textContent=""; renderDone(); renderSubjectBtns();
     $("msg").className="msg good"; $("msg").textContent="✅ সংরক্ষণ হয়েছে। নিয়ন্ত্রণ কেন্দ্রে চালু থাকলে অভিভাবকরা দেখতে পাবেন।";
   }catch(e){
     const q=queue().filter(x=>x.path!==path); q.push({path,data}); setQueue(q);
+    savedItems=merged; $("rows").textContent=""; renderDone(); renderSubjectBtns();
     $("msg").className="msg"; $("msg").textContent="📴 নেট নেই — অফলাইনে জমা রাখা হলো। নেট পেলেই নিজে নিজে পাঠিয়ে দেবে।";
   }finally{ $("saveBtn").disabled=false; }
 });

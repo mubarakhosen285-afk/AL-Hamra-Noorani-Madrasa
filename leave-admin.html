@@ -52,13 +52,17 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 <main id="app" hidden>
   <div class="tip">অপেক্ষমাণ আবেদন সবার উপরে থাকবে। <b>মঞ্জুর</b> বা <b>নামঞ্জুর</b> করে <b>💬 WhatsApp-এ জানান</b> বাটনে চাপ দিলে অভিভাবককে বার্তা পাঠাতে পারবেন। অভিভাবকদের আবেদন করতে দিতে নিয়ন্ত্রণ কেন্দ্রে <b>📝 ছুটির আবেদন</b> চালু করতে হবে।</div>
   <section class="card open"><div class="sec-body">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <button type="button" class="btn btn-red" id="bulkBtn">🗑 মঞ্জুর/নামঞ্জুর করা পুরোনোগুলো মুছুন</button>
+      <span class="msg" id="msg"></span>
+    </div>
     <div id="list"><p class="hint">লোড হচ্ছে...</p></div>
   </div></section>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
-import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
 const app = initializeApp({
   apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
   authDomain: "madrasa-admission-system.firebaseapp.com",
@@ -84,12 +88,31 @@ function waMessage(a, approved){
     (approved ? "ছুটি শেষে নিয়মিত মাদ্রাসায় পাঠাবেন, ইনশাআল্লাহ। 🤲\n\n" : "প্রয়োজনে মাদ্রাসায় যোগাযোগ করুন। 🤲\n\n") +
     "_জাযাকাল্লাহু খাইরান_";
 }
+let allApps={};
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function showMsg(t,good){ const m=$("msg"); m.className="msg "+(good?"good":"bad"); m.textContent=t; }
+async function deleteApp(a){
+  if(!confirm((a.studentName||"এই")+"-এর ছুটির আবেদনটি মুছে ফেলবেন? মুছলে আর ফিরে পাওয়া যাবে না।")) return;
+  try{ await remove(ref(db,"leaveApplications/"+a.id)); showMsg("✅ আবেদনটি মুছে ফেলা হয়েছে।",true); }
+  catch(e){ showMsg("মোছা যায়নি। নেট দেখে আবার চেষ্টা করুন।",false); }
+}
+async function bulkDelete(){
+  const today=todayStr();
+  const old=Object.entries(allApps||{}).map(([id,v])=>({id,...(v||{})}))
+    .filter(a=>(a.status==="approved"||a.status==="rejected") && a.toDate && a.toDate<today);
+  if(!old.length){ showMsg("মোছার মতো পুরোনো মঞ্জুর/নামঞ্জুর আবেদন নেই।",true); return; }
+  if(!confirm("মঞ্জুর/নামঞ্জুর করা পুরোনো "+old.length+"টি আবেদন মুছে ফেলবেন? অপেক্ষমাণ আবেদন মোছা হবে না।")) return;
+  let done=0;
+  for(const a of old){ try{ await remove(ref(db,"leaveApplications/"+a.id)); done++; }catch(e){} }
+  showMsg("✅ "+done+"টি পুরোনো আবেদন মুছে ফেলা হয়েছে।",true);
+}
 function statusLabel(s){ return s==="approved"?"✅ মঞ্জুর":s==="rejected"?"❌ নামঞ্জুর":"⏳ অপেক্ষমাণ"; }
 async function setStatus(id, status){
   try{ await update(ref(db,"leaveApplications/"+id), {status, decidedAt:Date.now(), decidedBy:currentUser.email||currentUser.uid}); }
   catch(e){ alert("সংরক্ষণ করা যায়নি। নেট দেখে আবার চেষ্টা করুন।"); }
 }
 function render(all){
+  allApps=all||{};
   const host=$("list"); host.textContent="";
   const entries=Object.entries(all||{}).map(([id,v])=>({id,...(v||{})}))
     .sort((a,b)=>{ const rank=s=>s==="pending"?0:1; return rank(a.status)-rank(b.status) || (b.createdAt||0)-(a.createdAt||0); });
@@ -122,6 +145,9 @@ function render(all){
       wa.href="https://wa.me/"+String(a.mobile).replace(/[^0-9]/g,"")+"?text="+encodeURIComponent(waMessage(a, a.status==="approved"));
       foot.appendChild(wa);
     }
+    const del=document.createElement("button"); del.type="button"; del.className="btn btn-red"; del.textContent="🗑 মুছে ফেলুন";
+    del.addEventListener("click",()=>deleteApp(a));
+    foot.appendChild(del);
     card.appendChild(foot);
     host.appendChild(card);
   }
@@ -130,6 +156,7 @@ onAuthStateChanged(auth,(user)=>{
   currentUser=user;
   if(!user){ $("gateText").innerHTML="আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a class=\"btn btn-primary\" href=\"index.html\">অ্যাডমিন প্যানেলে যান</a>"; return; }
   $("gate").hidden=true; $("app").hidden=false;
+  $("bulkBtn").addEventListener("click",bulkDelete);
   onValue(ref(db,"leaveApplications"),(snap)=>render(snap.exists()?snap.val():{}),
     ()=>{ $("list").innerHTML=""; const p=document.createElement("p"); p.className="hint"; p.textContent="আবেদন লোড হয়নি। নেট দেখে পেজটি আবার খুলুন।"; $("list").appendChild(p); });
 });

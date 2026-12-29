@@ -41,9 +41,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 #items{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
 #items .card{margin-bottom:0}
 #items .card.open{grid-column:1/-1}
-#items{grid-auto-rows:1fr}
-#items .card{height:100%;display:flex;flex-direction:column}
-#items .card.open{height:auto}
+#items .card{display:flex;flex-direction:column;min-height:118px}
+#items .card.open{min-height:0}
 #items .sec-head{flex:1;align-items:flex-start;align-content:space-between}
 #items .sec-head h2{min-height:2.6em}
 @media(max-width:760px){#items{grid-template-columns:repeat(2,1fr);gap:9px}#items .sec-head{padding:11px 10px}#items .sec-head h2{font-size:.98rem;flex:1 1 100%}#items .sec-head small{display:none}}
