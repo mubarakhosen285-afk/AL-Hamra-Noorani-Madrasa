@@ -43,7 +43,20 @@
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
     }
 
-    function todayStr() { return fmtDate(new Date()); }
+    /* আজকের তারিখ সবসময় বাংলাদেশের (Asia/Dhaka) সময়ে — মোবাইল/PC-র
+       ঘড়ি বা টাইমজোন আলাদা হলেও দুই ডিভাইসে একই তারিখ দেখাবে। */
+    function dhakaDateStr(d) {
+        try {
+            var parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(d || new Date());
+            var o = {};
+            parts.forEach(function (x) { o[x.type] = x.value; });
+            if (o.year && o.month && o.day) return o.year + '-' + o.month + '-' + o.day;
+        } catch (e) {}
+        return fmtDate(d || new Date());
+    }
+    function todayStr() { return dhakaDateStr(new Date()); }
 
     function isFuture(dateStr) { return dateStr > todayStr(); }
 
@@ -1020,6 +1033,7 @@
         open: openDB,
         classNames: CLASS_NAMES,
         todayStr: todayStr,
+        dhakaDateStr: dhakaDateStr,
         fmtDate: fmtDate,
         isFuture: isFuture,
         isBackdated: isBackdated,

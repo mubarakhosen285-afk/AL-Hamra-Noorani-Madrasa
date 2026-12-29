@@ -113,6 +113,14 @@
         if (!window.AttDB) return;
         buildOnce();
         refreshStatusBar();
+        /* পেজ খোলার সময়ই Pending থাকলে নিজে থেকে Sync — আগে শুধু নেট
+           ফিরলে বা অ্যাপ আবার সামনে আনলে Sync হতো, তাই মোবাইলে নেওয়া
+           হাজিরা PC-তে দেখাত না। */
+        if (window.AttDB.isOnline()) {
+            window.AttDB.countPending().then(function (n) {
+                if (n > 0) syncNow(false);
+            }).catch(function () {});
+        }
         showView(attView);
         if (attView === 'take') renderTakeArea();
         if (attView === 'pending') renderPendingList();
@@ -206,7 +214,7 @@
         window.AttDB.countPending().then(function (n) {
             var b = $('attPendingBadge');
             if (b) b.innerHTML = n > 0
-                ? '<span class="att-pill att-pill-orange">Pending: ' + bn(n) + 'টি</span>'
+                ? '<span class="att-pill att-pill-orange">⚠️ এই ডিভাইসে ' + bn(n) + 'টি হাজিরা এখনো Sync হয়নি — Sync না হলে অন্য ডিভাইসে দেখাবে না</span>'
                 : '<span class="att-pill att-pill-green">সব Sync করা আছে</span>';
             var navBadge = $('attBnavPending');
             if (navBadge) {
@@ -817,7 +825,20 @@
                 return out;
             });
         }
-        var chain = Promise.resolve();
+        /* সার্ভারের সাথে এই ডিভাইসের Pending/খসড়া হাজিরাও মেলানো হয় —
+           নইলে মোবাইলে নেওয়া কিন্তু Sync না হওয়া দিন রিপোর্টে থাকত না,
+           আর PC-র রিপোর্টের সাথে মিলত না। Pending দিনে চিহ্ন থাকে। */
+        var localP = window.AttDB.listLocalAttendance().then(function (all) {
+            all.forEach(function (r) {
+                if (r.classCode !== classCode) return;
+                if (r.date.indexOf(year + '-' + (month < 10 ? '0' : '') + month) !== 0) return;
+                if (['pending', 'failed', 'conflict', 'syncing', 'draft'].indexOf(r.syncStatus) >= 0) {
+                    r._pendingLocal = true;
+                    out[r.date] = r;
+                }
+            });
+        }).catch(function () {});
+        var chain = localP;
         var i = 0;
         var CHUNK = 8;
         function nextChunk() {
@@ -827,7 +848,7 @@
             if (onProgress) onProgress(i, dates.length);
             return Promise.all(slice.map(function (ds) {
                 return fbGet('attendance/' + ds + '/' + classCode)
-                    .then(function (snap) { if (snap.exists()) out[ds] = snap.val(); })
+                    .then(function (snap) { if (snap.exists() && !(out[ds] && out[ds]._pendingLocal)) out[ds] = snap.val(); })
                     .catch(function () { /* ওই দিনের রেকর্ড নেই/পড়া যায়নি */ });
             })).then(nextChunk);
         }
@@ -1057,6 +1078,8 @@
                 lastMonthly = buildMonthlyData(classCode, year, month, students, allRecords, holidays);
                 out.innerHTML = '<div id="attReportPrint"><h3>মাসিক হাজিরা খাতা — ' + MONTHS_BN[month - 1] + ' ' + bn(year) + ' · ' + attEsc(CLASS_NAMES[classCode]) + '</h3>' +
                     '<p class="att-note">কার্যদিবস: <b>' + bn(lastMonthly.working) + '</b> দিন · P = উপস্থিত, A = অনুপস্থিত, L = ছুটি। ধূসর কলাম = ছুটির দিন, ফাঁকা = হাজিরা নেওয়া হয়নি।' +
+                    (Object.keys(allRecords).filter(function (ds) { return allRecords[ds]._pendingLocal; }).length
+                        ? ' <b>⚠️ ' + bn(Object.keys(allRecords).filter(function (ds) { return allRecords[ds]._pendingLocal; }).length) + ' দিনের হাজিরা এই ডিভাইস থেকে এখনো Sync হয়নি।</b>' : '') +
                     (window.AttDB.isOnline() ? '' : ' <b>অফলাইন তথ্য।</b>') + '</p>' +
                     '<div class="att-grid-wrap">' + gridTableHtml(lastMonthly, 'att-grid') + '</div>' +
                     '<div class="att-actions"><button type="button" class="btn btn-gold" id="attPdfBtn">📄 A4 PDF নামান</button></div></div>';
@@ -1147,7 +1170,9 @@
     function bootAtt() {
         initAdminBottomNav();
         if (window.AttDB) {
-            window.AttDB.open().catch(function () {});
+            window.AttDB.open().then(function () {
+                if (window.AttDB.isOnline()) syncNow(false);
+            }).catch(function () {});
             window.addEventListener('online', function () {
                 refreshStatusBar();
                 if (window.AttDB) {

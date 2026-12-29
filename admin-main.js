@@ -979,7 +979,7 @@
     মাস: ${month}
     বেতন: ${fmtAmountPlain(amount)} টাকা
   ${month} মাসের বেতন পরিশোধ করা হয়েছে। ধন্যবাদ।
-  বিস্তারিত: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
+  বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             );
 
         }
@@ -995,7 +995,7 @@
  বকেয়া বেতন: ${fmtAmountPlain(amount)} টাকা
 ${month} মাসের বেতন এখনও বকেয়া রয়েছে।
  দয়া করে দ্রুত বেতন পরিশোধ করুন। ধন্যবাদ।
- বিস্তারিত: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
+ বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             );
 
         }
@@ -1030,7 +1030,7 @@ ${yearLine}বকেয়া মাস: ${toBn(months.length)} টি
 ${lines}
 মোট বকেয়া: ${fmtAmountPlain(total)} টাকা
 দয়া করে দ্রুত বেতন পরিশোধ করুন। ধন্যবাদ
-বিস্তারিত: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
+বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             );
 
         }
@@ -1054,7 +1054,7 @@ ${lines}
 শ্রেণি: ${student.className}
 রোল: ${toBn(student.roll)}
 ${feeLine}${dateLine}ধন্যবাদ
-বিস্তারিত: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
+বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             );
 
         }
@@ -4302,6 +4302,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 (monthsText ? '    বকেয়া মাসঃ ' + monthsText + '\n' : '') +
                 'তার বেতন বাবদ মোট *' + fmtTaka(d.total) + '* বকেয়া আছে।\n\n' +
                 'অনুগ্রহ করে সুবিধামতো সময়ে পরিশোধ করার অনুরোধ রইল। 🤲\n\n' +
+                'বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/\n\n' +
                 '_জাযাকাল্লাহু খাইরান_';
         }
         let waQueueIdx = 0;
@@ -5862,10 +5863,10 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             return String(status || '-');
         }
         function buildOnlineApprovedSmsMessage(req) {
-            return MADRASA_NAME + '\nশিক্ষার্থী: ' + req.studentName + '\nপিতা: ' + req.fatherName + '\nশ্রেণি: ' + req.className + ' (রোল ' + toBn(req.roll) + ')\nআপনার পাঠানো টাকার তথ্য সঠিক পাওয়া গেছে। কিছুক্ষণের মধ্যে মাদ্রাসার মূল বেতন খাতায় আপনার সন্তানের বেতন জমা সম্পন্ন করে SMS পাঠানো হবে।\nপরিমাণ: ' + fmtAmountPlain(req.amount) + ' টাকা';
+            return MADRASA_NAME + '\nশিক্ষার্থী: ' + req.studentName + '\nপিতা: ' + req.fatherName + '\nশ্রেণি: ' + req.className + ' (রোল ' + toBn(req.roll) + ')\nআপনার পাঠানো টাকার তথ্য সঠিক পাওয়া গেছে। কিছুক্ষণের মধ্যে মাদ্রাসার মূল বেতন খাতায় আপনার সন্তানের বেতন জমা সম্পন্ন করে SMS পাঠানো হবে।\nপরিমাণ: ' + fmtAmountPlain(req.amount) + ' টাকা\nবিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/';
         }
         function buildOnlineCompletedSmsMessage(req, remainingDue) {
-            return MADRASA_NAME + '\nশিক্ষার্থী: ' + req.studentName + '\nপিতা: ' + req.fatherName + '\nআপনার সন্তানের বেতন খাতায় ' + fmtAmountPlain(req.amount) + ' টাকা জমা হয়েছে। বর্তমানে বকেয়া রয়েছে ' + fmtAmountPlain(remainingDue) + ' টাকা।';
+            return MADRASA_NAME + '\nশিক্ষার্থী: ' + req.studentName + '\nপিতা: ' + req.fatherName + '\nআপনার সন্তানের বেতন খাতায় ' + fmtAmountPlain(req.amount) + ' টাকা জমা হয়েছে। বর্তমানে বকেয়া রয়েছে ' + fmtAmountPlain(remainingDue) + ' টাকা।\nবিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/';
         }
         async function opLoadSettings() {
             try {

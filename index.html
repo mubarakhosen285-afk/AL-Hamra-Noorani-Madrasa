@@ -3230,6 +3230,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                 <a class="control-menu-link" href="best-student-admin.html">🏆 সেরা ছাত্র</a>
                 <a class="control-menu-link" href="diary-admin.html">📒 পড়ার ডায়েরি</a>
                 <a class="control-menu-link" href="leave-admin.html">📝 ছুটির আবেদন</a>
+                <a class="control-menu-link" href="message-center.html">📨 বার্তা কেন্দ্র</a>
                 <button type="button" id="openSiteContentBtn">🌐 সাইট কনটেন্ট সম্পাদনা</button>
                 <button type="button" id="openVisitorRecordsBtn">👥 ভিজিটরদের তথ্য দেখুন</button>
                 <button  type="button" id="openFeedbackRecordsBtn">💬 মতামতগুলো দেখুন</button>
@@ -3298,6 +3299,8 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
         </div>
 
     </div>
+
+
 
     <div class="storage-banner" id="storageBanner">
         ⚠️ সতর্কতা: আপনার ব্রাউজারে স্থায়ী স্টোরেজ সক্রিয় নেই।
@@ -3628,6 +3631,16 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
             </div>
 
+    <section class="reminderCard" aria-label="আজকের স্মরণিকা" style="margin:14px 0 4px">
+      <div style="background:linear-gradient(135deg,#fffdf3,#fff);border:1.5px solid #e3c65a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(15,61,46,.08)">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h2 style="margin:0;font:700 1rem 'Noto Serif Bengali',serif;color:#0f3d2e">🔔 আজকের স্মরণিকা</h2>
+          <span class="reminderDate" style="font-size:.78rem;color:#5f6b62;font-weight:600"></span>
+          <button type="button" class="reminderRefresh" style="margin-left:auto;font:inherit;font-size:.76rem;font-weight:700;border:1px solid #cfd8cf;background:#fff;color:#0f3d2e;border-radius:999px;padding:5px 11px;cursor:pointer">🔄 হালনাগাদ</button>
+        </div>
+        <div class="reminderBody" style="font-size:.85rem;color:#5f6b62">স্মরণিকা আনা হচ্ছে...</div>
+      </div>
+    </section>
         </section>
 
         <!-- ================= SMS CENTRE (নোটিশ + তাগাদা) ================= -->
@@ -4043,9 +4056,19 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
             </div>
 
+    <section class="reminderCard" aria-label="আজকের স্মরণিকা" style="margin:14px 0 4px">
+      <div style="background:linear-gradient(135deg,#fffdf3,#fff);border:1.5px solid #e3c65a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(15,61,46,.08)">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h2 style="margin:0;font:700 1rem 'Noto Serif Bengali',serif;color:#0f3d2e">🔔 আজকের স্মরণিকা</h2>
+          <span class="reminderDate" style="font-size:.78rem;color:#5f6b62;font-weight:600"></span>
+          <button type="button" class="reminderRefresh" style="margin-left:auto;font:inherit;font-size:.76rem;font-weight:700;border:1px solid #cfd8cf;background:#fff;color:#0f3d2e;border-radius:999px;padding:5px 11px;cursor:pointer">🔄 হালনাগাদ</button>
+        </div>
+        <div class="reminderBody" style="font-size:.85rem;color:#5f6b62">স্মরণিকা আনা হচ্ছে...</div>
+      </div>
+    </section>
         </section>
 
-        <!-- ================= ONLINE PAYMENT REGISTER (নতুন) ================= -->
+                <!-- ================= ONLINE PAYMENT REGISTER (নতুন) ================= -->
         <!-- আলাদা খাতা। অনুমোদন করলেই মূল বেতন খাতায় টাকা জমা হয় না। -->
         <section class="panel" id="panel-online-payments">
             <div class="card">
@@ -4408,5 +4431,324 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
+
+<style id="reminder-css">
+.reminderCard .rem-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.reminderBody .rem-grid{display:grid;grid-template-columns:repeat(10,1fr);grid-auto-rows:1fr;gap:6px}
+.reminderBody .rem-box{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;height:100%;background:#fff;border:1.5px solid #e5dfca;border-radius:11px;padding:7px 6px 7px 10px;text-decoration:none;color:#1f2b24;box-shadow:0 3px 12px rgba(15,61,46,.06);cursor:pointer;font:inherit;text-align:left;width:100%;box-sizing:border-box}
+.reminderBody .rem-box::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:#c9a227}
+
+.reminderBody .rem-box:active{transform:scale(.98)}
+.reminderBody .rem-box b{font-size:.92rem;color:#0f3d2e;line-height:1.3}
+.reminderBody .rem-box span{font-size:.68rem;color:#5f6b62;font-weight:600;line-height:1.45}
+.reminderBody .rem-box.sev-urgent{border-color:#e5a3a3;background:linear-gradient(135deg,#fff5f5,#fff)}
+.reminderBody .rem-box.sev-urgent::before{background:#c0392b}
+.reminderBody .rem-box.sev-urgent b{color:#a12626}
+.reminderBody .rem-box.sev-warn{border-color:#ecc27a;background:linear-gradient(135deg,#fffaf0,#fff)}
+.reminderBody .rem-box.sev-warn::before{background:#e08a00}
+.reminderBody .rem-box.sev-warn b{color:#8a5a00}
+.reminderBody .rem-box.sev-info{border-color:#b6dfc6;background:linear-gradient(135deg,#f4faf5,#fff)}
+.reminderBody .rem-box.sev-info::before{background:#1b6848}
+.reminderBody .rem-allclear{background:linear-gradient(135deg,#e1f4e8,#f4faf5);border:1.5px solid #b6dfc6;color:#14573a;border-radius:11px;padding:8px;text-align:center;font-weight:700;font-size:.9rem;line-height:1.5;margin-bottom:6px}
+.reminderBody .rem-allclear small{display:block;font-weight:600;color:#5f6b62;font-size:.85rem}
+@media(max-width:1100px){.reminderBody .rem-grid{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:760px){.reminderBody .rem-grid{grid-template-columns:repeat(3,1fr);gap:6px}.reminderBody .rem-box{padding:7px 6px 7px 9px}.reminderBody .rem-box b{font-size:.88rem}.reminderBody .rem-box span{font-size:.66rem}}
+</style>
+<script id="reminder-js">
+(function () {
+  "use strict";
+  var CLASSES = [{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"}];
+  var BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  var BACKUP_KEY = "alhamra_last_backup_at";
+  function bn(n){ return String(n==null?"":n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];}); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function fmtTaka(n){ return "৳" + bn((Number(n)||0).toLocaleString("en-IN")); }
+  function dhakaToday(){
+    try { return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+    catch(e){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  }
+  function dhakaHour(){
+    try { return Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",hour:"2-digit",hour12:false}).format(new Date())) % 24; }
+    catch(e){ return new Date().getHours(); }
+  }
+  function daysSince(ts, todayStr){
+    var t=Number(ts)||0; if(!t) return 0;
+    var then=new Date(t), now=new Date(todayStr+"T12:00:00");
+    var d=Math.floor((now - new Date(then.getFullYear(),then.getMonth(),then.getDate(),12))/86400000);
+    return d>0?d:0;
+  }
+  function classCodeOf(name){ for (var i=0;i<CLASSES.length;i++) if (CLASSES[i].name===name) return CLASSES[i].code; return "legacy"; }
+
+  /* বকেয়া হিসাব — বার্তা কেন্দ্রের একই নিয়ম + সবচেয়ে বেশি বকেয়া মাস + এই মাসের আদায় */
+  function computeDues(data, todayStr){
+    var students=[], feesByKey={};
+    Object.keys(data||{}).forEach(function(k){
+      if (k.indexOf("student:")===0){ try{students.push(JSON.parse(data[k]));}catch(e){} }
+      else if (k.indexOf("fee:")===0){ try{feesByKey[k]=JSON.parse(data[k])||[];}catch(e){feesByKey[k]=[];} }
+    });
+    var tp=(todayStr||dhakaToday()).split("-"), endYear=Number(tp[0]), endMonth=Number(tp[1])-1;
+    var count=0, total=0, longest=0, collected=0;
+    Object.keys(feesByKey).forEach(function(k){
+      (feesByKey[k]||[]).forEach(function(f){
+        if (f.month===BN_MONTHS[endMonth] && Number(f.year)===endYear) collected += Number(f.amount)||0;
+      });
+    });
+    students.forEach(function(s){
+      var monthlyFee=Number(s.monthlyFee)||0; if (monthlyFee<=0) return;
+      var fees=feesByKey["fee:"+classCodeOf(s.className)+":"+s.roll]||[];
+      var start={year:endYear,month:0}, got=false;
+      if (s.admissionDate){ var d=new Date(s.admissionDate); if(!isNaN(d.getTime())){ start={year:d.getFullYear(),month:d.getMonth()}; got=true; } }
+      if (!got) fees.forEach(function(f){ var y=Number(f.year); if(y&&y<start.year) start={year:y,month:0}; });
+      if (start.year<endYear-6) start={year:endYear-6,month:0};
+      if (start.year>endYear||(start.year===endYear&&start.month>endMonth)) return;
+      var dueTotal=0, dueMonths=0;
+      for (var y=start.year;y<=endYear;y++){
+        var from=y===start.year?start.month:0, to=y===endYear?endMonth:11;
+        for (var m=from;m<=to;m++){
+          var paid=fees.filter(function(f){return f.month===BN_MONTHS[m]&&Number(f.year)===y;})
+            .reduce(function(sum,f){return sum+(Number(f.amount)||0);},0);
+          var due=monthlyFee-paid; if (due>0){ dueTotal+=due; dueMonths++; }
+        }
+      }
+      if (dueTotal>0){ count++; total+=dueTotal; if(dueMonths>longest) longest=dueMonths; }
+    });
+    return {count:count,total:total,longest:longest,collected:collected};
+  }
+
+  /* গুরুত্ব অনুযায়ী সাজানো বাক্স — pri যত ছোট, তত আগে */
+  function buildItems(info){
+    var items=[];
+    function add(pri,sev,icon,big,label,extra){
+      var it={pri:pri,sev:sev,icon:icon,big:big,label:label};
+      if(extra) for(var k in extra) it[k]=extra[k];
+      items.push(it);
+    }
+    if (info.pendingLeave>0)
+      add(info.leaveOldestDays>=2?10:30, info.leaveOldestDays>=2?"urgent":"warn","🚨",bn(info.pendingLeave)+"টি",
+        "ছুটির আবেদন সিদ্ধান্তের অপেক্ষায়"+(info.leaveOldestDays>0?" · সবচেয়ে পুরোনোটি "+bn(info.leaveOldestDays)+" দিন ধরে":""),
+        {href:"leave-admin.html"});
+    if (info.pendingSync>0)
+      add(20,"urgent","📴",bn(info.pendingSync)+"টি","হাজিরা এই ডিভাইসে Sync হয়নি — নেট পেলেই পাঠান",{go:"attendance"});
+    if (info.payPending>0)
+      add(25,"urgent","💳",bn(info.payPending)+"টি","অনলাইন পেমেন্ট যাচাই বাকি"+(info.payApproved>0?" · আরও "+bn(info.payApproved)+"টি মূল খাতায় জমা বাকি":""),{go:"online-payments"});
+    else if (info.payApproved>0)
+      add(45,"warn","💳",bn(info.payApproved)+"টি","অনলাইন পেমেন্ট মূল খাতায় জমা বাকি",{go:"online-payments"});
+    if (info.admPending>0)
+      add(info.admOldestDays>=3?35:55, info.admOldestDays>=3?"warn":"normal","📝",bn(info.admPending)+"টি",
+        "নতুন ভর্তির আবেদন অপেক্ষায়"+(info.admOldestDays>0?" · সবচেয়ে পুরোনোটি "+bn(info.admOldestDays)+" দিন ধরে":""),
+        {go:"admission-apps"});
+    if (!info.holidayToday){
+      if (!info.attendanceTaken)
+        add(info.hour>=9?15:60, info.hour>=9?"urgent":"warn","🏫","হাজিরা বাকি",
+          info.hour>=9?"সকাল পেরিয়ে গেছে, আজ হাজিরা নেওয়া হয়নি":"আজ হাজিরা নেওয়া হয়নি",{go:"attendance"});
+    }
+    if (info.diaryMissing && info.diaryMissing.length && !info.holidayToday)
+      add(70,"normal","📒",bn(info.diaryMissing.length)+" শ্রেণি","আজ ডায়েরি লেখা হয়নি: "+info.diaryMissing.join(", "),{href:"diary-admin.html"});
+    if (info.examDaysLeft!=null && info.examDaysLeft>=0 && info.examDaysLeft<=30)
+      add(info.examDaysLeft<=3?28:(info.examDaysLeft<=7?48:80),
+        info.examDaysLeft<=3?"urgent":(info.examDaysLeft<=7?"warn":"info"),"📅",
+        info.examDaysLeft===0?"আজই পরীক্ষা":bn(info.examDaysLeft)+" দিন বাকি",
+        (info.examName||"পরীক্ষা")+" শুরু হতে"+(info.examDateLabel?" · "+info.examDateLabel:""),{go:"routine"});
+    if (info.monthEndDays!=null && info.monthEndDays<=3)
+      add(75,"info","🏆","মাস শেষের পথে","পূর্ণ হাজিরার তালিকা তৈরি করে সেরা ছাত্র বাছাই করুন",{href:"message-center.html"});
+    if (info.bestEmpty)
+      add(85,"info","⭐","সেরা ছাত্র ফাঁকা","সেরা ছাত্রদের তালিকায় কেউ নেই — নাম যোগ করুন",{href:"best-student-admin.html"});
+    else if (info.bestOldDays>35)
+      add(88,"info","⭐",bn(info.bestOldDays)+" দিন","সেরা ছাত্রের তালিকা হালনাগাদ হয়নি",{href:"best-student-admin.html"});
+    if (info.noticeOn>0)
+      add(90,"info","📢",bn(info.noticeOn)+" পেজে","বিশেষ বার্তা চালু আছে"+(info.noticeTitle?" · “"+info.noticeTitle+"”":"")+" — দরকার শেষ হলে বন্ধ করুন",{href:"notice-admin.html"});
+    if (info.backupDays==null)
+      add(95,"info","💾","ব্যাকআপ নিন","তথ্যের ব্যাকআপ কখনো নেওয়া হয়নি — চাপ দিলেই ডাউনলোড হবে",{action:"backup"});
+    else if (info.backupDays>7)
+      add(95,"info","💾",bn(info.backupDays)+" দিন","শেষ ব্যাকআপের পর পেরিয়েছে — আবার ব্যাকআপ নিন",{action:"backup"});
+    if (info.totalStudents!=null) add(101,"info","👦",bn(info.totalStudents)+" জন","মোট শিক্ষার্থী",{go:"students"});
+    if (info.presentToday!=null && info.attendanceTaken) add(102,"info","✅",bn(info.presentToday)+" জন","আজ উপস্থিত",{go:"attendance"});
+    if (info.absentToday!=null && info.attendanceTaken) add(103,info.absentToday>0?"warn":"info","🏫",bn(info.absentToday)+" জন","আজ অনুপস্থিত",{href:"message-center.html"});
+    if (info.duesCount!=null) add(104,info.duesCount>0?"warn":"info","💰",bn(info.duesCount)+" জন","বেতন বাকি",{href:"message-center.html"});
+    if (info.duesTotal!=null) add(105,info.duesTotal>0?"warn":"info","🧾",fmtTaka(info.duesTotal),"মোট বকেয়া টাকা",{href:"message-center.html"});
+    if (info.duesLongest!=null) add(106,info.duesLongest>=3?"warn":"info","⏳",bn(info.duesLongest)+" মাস","সবচেয়ে বেশি বকেয়া",{href:"message-center.html"});
+    if (info.collected!=null) add(107,"info","💵",fmtTaka(info.collected),"এই মাসে আদায়",{go:"fees"});
+    if (info.pendingLeave===0) add(108,info.pendingLeave>0?"warn":"info","📝",bn(info.pendingLeave)+"টি","ছুটির আবেদন অপেক্ষায়",{href:"leave-admin.html"});
+    if (info.admPending===0) add(109,info.admPending>0?"warn":"info","🎓",bn(info.admPending)+"টি","ভর্তির আবেদন অপেক্ষায়",{go:"admission-apps"});
+    if (info.payPending===0) add(110,info.payPending>0?"warn":"info","💳",bn(info.payPending)+"টি","পেমেন্ট যাচাই বাকি",{go:"online-payments"});
+    if (info.payPendingAmount!=null && info.payPending>0) add(111,"info","🏦",fmtTaka(info.payPendingAmount),"যাচাই বাকি পেমেন্টের টাকা",{go:"online-payments"});
+    if (info.diaryWritten!=null) add(112,"info","📒",bn(info.diaryWritten)+"/"+bn(CLASSES.length)+" শ্রেণি","আজ ডায়েরি লেখা",{href:"diary-admin.html"});
+    if (info.examDaysLeft!=null && info.examDaysLeft>30) add(113,"info","📅",bn(info.examDaysLeft)+" দিন","পরীক্ষা বাকি",{go:"routine"});
+    if (info.noticeOn===0) add(114,"info","📢",bn(info.noticeOn)+" পেজে","বিশেষ বার্তা চালু",{href:"notice-admin.html"});
+    if (info.bestCount!=null) add(115,"info","⭐",bn(info.bestCount)+" জন","সেরা ছাত্র তালিকায়",{href:"best-student-admin.html"});
+    if (info.monthEndDays!=null && info.monthEndDays>3) add(116,"info","🏆",bn(info.monthEndDays)+" দিন","মাস শেষ হতে বাকি",{href:"message-center.html"});
+    if (info.backupDays!=null && info.backupDays<=7) add(117,info.backupDays>7?"warn":"info","💾",bn(info.backupDays)+" দিন আগে","শেষ ব্যাকআপ",{action:"backup"});
+    if (info.pendingSync===0) add(118,info.pendingSync>0?"urgent":"info","📴",bn(info.pendingSync)+"টি","হাজিরা Sync বাকি",{go:"attendance"});
+    items.sort(function(a,b){ return a.pri-b.pri; });
+    return items;
+  }
+  window.__reminderCompute = { computeDues: computeDues, buildItems: buildItems, dhakaToday: dhakaToday };
+
+  function render(items){
+    var bodies=document.querySelectorAll(".reminderBody"); if(!bodies.length) return;
+    var actionItems=items.filter(function(it){return it.pri<100;});
+    var clearHtml=actionItems.length?"":'<div class="rem-allclear">✅ সব ঠিক আছে — আজ আর কিছু বাকি নেই।</div>';
+    if (!items.length){ bodies.forEach(function(body){ body.innerHTML=clearHtml; }); return; }
+    var html=clearHtml+'<div class="rem-grid">'+items.map(function(it){
+      var inner="<b>"+it.icon+" "+esc(it.big)+"</b><span>"+esc(it.label)+"</span>";
+      var cls="rem-box sev-"+it.sev;
+      if (it.href) return '<a class="'+cls+'" href="'+it.href+'">'+inner+"</a>";
+      if (it.action) return '<button type="button" class="'+cls+'" data-action="'+esc(it.action)+'">'+inner+"</button>";
+      return '<button type="button" class="'+cls+'" data-go="'+esc(it.go||"")+'">'+inner+"</button>";
+    }).join("")+"</div>";
+    bodies.forEach(function(body){
+    body.innerHTML=html;
+    body.querySelectorAll("[data-go]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var t=document.querySelector('.tab-btn[data-tab="'+b.getAttribute("data-go")+'"]');
+        if (t){ t.click(); window.scrollTo({top:0,behavior:"smooth"}); }
+      });
+    });
+    body.querySelectorAll('[data-action="backup"]').forEach(function(b){
+      b.addEventListener("click",function(){ downloadBackup(b); });
+    });
+    });
+  }
+
+  function getVal(db,F,path){
+    return F.get(F.ref(db,path)).then(function(s){ return s.exists()?s.val():null; }).catch(function(){ return null; });
+  }
+
+  /* তথ্যের ব্যাকআপ ডাউনলোড — শুধু এই ডিভাইসে ফাইল নামবে */
+  function downloadBackup(btn){
+    var db=window.firebaseDb, F=window.firebaseFns;
+    if (!db||!F){ alert("ইন্টারনেট সংযোগ পাওয়া যায়নি। নেট চালু করে আবার চেষ্টা করুন।"); return; }
+    if (btn) btn.disabled=true;
+    var paths=["madrasaData","leaveApplications","admissionApplications","onlinePayments","attendance","attendanceHolidays","publicSite"];
+    Promise.all(paths.map(function(p){ return getVal(db,F,p); })).then(function(vals){
+      var out={ madrasa:"আল হামরা নূরানী মাদ্রাসা", exportedAt:new Date().toISOString() };
+      paths.forEach(function(p,i){ out[p]=vals[i]; });
+      var blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="madrasa-backup-"+dhakaToday()+".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+      try{ localStorage.setItem(BACKUP_KEY,String(Date.now())); }catch(e){}
+      load();
+    }).catch(function(){ alert("ব্যাকআপ ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।"); })
+    .then(function(){ if(btn) btn.disabled=false; });
+  }
+
+  function load(){
+    var db=window.firebaseDb, F=window.firebaseFns;
+    var bodies=document.querySelectorAll(".reminderBody");
+    if (!db||!F){ bodies.forEach(function(body){body.textContent="স্মরণিকা আনা যায়নি। ইন্টারনেট দেখে হালনাগাদ করুন।";}); return; }
+    var today=dhakaToday(), tp=today.split("-");
+    document.querySelectorAll(".reminderDate").forEach(function(dateEl){ dateEl.textContent="· "+bn(Number(tp[2]))+" "+BN_MONTHS[Number(tp[1])-1]+" "+bn(tp[0]); });
+    var pendingP=(window.AttDB&&window.AttDB.countPending)?window.AttDB.countPending().catch(function(){return 0;}):Promise.resolve(0);
+    Promise.all([
+      getVal(db,F,"leaveApplications"),
+      getVal(db,F,"madrasaData"),
+      getVal(db,F,"attendance/"+today),
+      getVal(db,F,"attendanceHolidays/"+today),
+      getVal(db,F,"publicSite/control/items"),
+      Promise.all(CLASSES.map(function(c){ return getVal(db,F,"publicSite/diary/"+c.code+"/"+today); })),
+      pendingP,
+      getVal(db,F,"admissionApplications"),
+      getVal(db,F,"onlinePayments"),
+      getVal(db,F,"publicExamRoutine"),
+      getVal(db,F,"publicSite/features/bestStudent")
+    ]).then(function(parts){
+      var leave=parts[0]||{}, data=parts[1]||{}, att=parts[2], holiday=parts[3], items=parts[4]||{},
+          diary=parts[5], pendingSync=parts[6]||0, adm=parts[7]||{}, pay=parts[8]||{},
+          routine=parts[9], best=parts[10];
+
+      var pendingLeave=0, leaveOldest=0;
+      Object.keys(leave).forEach(function(k){
+        if (leave[k]&&leave[k].status==="pending"){ pendingLeave++; var d=daysSince(leave[k].createdAt,today); if(d>leaveOldest) leaveOldest=d; }
+      });
+      var admPending=0, admOldest=0;
+      Object.keys(adm).forEach(function(k){
+        if (adm[k]&&adm[k].status==="pending"){ admPending++; var d=daysSince(adm[k].createdAt,today); if(d>admOldest) admOldest=d; }
+      });
+      var payPending=0, payApproved=0, payPendingAmount=0;
+      Object.keys(pay).forEach(function(k){
+        if (!pay[k]) return;
+        if (pay[k].status==="pending"){ payPending++; payPendingAmount+=Number(pay[k].amount)||0; }
+        else if (pay[k].status==="approved") payApproved++;
+      });
+      var dues=computeDues(data,today);
+      var absentToday=0, presentToday=0, taken=false;
+      if (att) CLASSES.forEach(function(c){
+        var rec=att[c.code]; if(!rec||!rec.records) return; taken=true;
+        Object.keys(rec.records).forEach(function(id){ if(!rec.records[id]) return; if(rec.records[id].status==="absent") absentToday++; else if(rec.records[id].status==="present") presentToday++; });
+      });
+      var holidayToday=!!holiday && (!holiday.classes || !(Array.isArray(holiday.classes)?holiday.classes:Object.keys(holiday.classes)).length);
+      var noticeOn=0, noticeTitle="";
+      Object.keys(items).forEach(function(k){
+        if (items[k]&&items[k].noticeOn===true){ noticeOn++; if(!noticeTitle&&items[k].noticeTitle) noticeTitle=items[k].noticeTitle; }
+      });
+      var diaryMissing=[];
+      if (items.feature_diary&&items.feature_diary.mode==="on") CLASSES.forEach(function(c,i){
+        var v=diary[i];
+        if (!v||!Array.isArray(v.items)||!v.items.length) diaryMissing.push(c.name);
+      });
+      /* পরীক্ষার কাউন্টডাউন */
+      var examDaysLeft=null, examName="", examDateLabel="";
+      if (routine && Array.isArray(routine.rows)){
+        var future=routine.rows.map(function(r){return r&&r.date;}).filter(function(d){return d&&d>=today;}).sort();
+        if (future.length){
+          examDaysLeft=Math.round((new Date(future[0]+"T12:00:00")-new Date(today+"T12:00:00"))/86400000);
+          examName=routine.examName||routine.title||"পরীক্ষা";
+          var ep=future[0].split("-");
+          examDateLabel=bn(Number(ep[2]))+" "+BN_MONTHS[Number(ep[1])-1];
+        }
+      }
+      /* মাসের শেষ */
+      var lastDay=new Date(Number(tp[0]),Number(tp[1]),0).getDate();
+      var monthEndDays=lastDay-Number(tp[2]);
+      /* সেরা ছাত্র */
+      var bestEntries=(best&&Array.isArray(best.entries))?best.entries.filter(function(e){return e&&e.name;}):[];
+      var bestOn=items.feature_best_student&&items.feature_best_student.mode==="on";
+      /* ব্যাকআপ */
+      var backupDays=null;
+      try{ var bt=Number(localStorage.getItem(BACKUP_KEY))||0; if(bt) backupDays=daysSince(bt,today); }catch(e){}
+
+      var totalStudents=Object.keys(data).filter(function(k){return k.indexOf("student:")===0;}).length;
+      var diaryWritten=diary.filter(function(v){return v&&Array.isArray(v.items)&&v.items.length;}).length;
+      render(buildItems({
+        totalStudents:totalStudents, presentToday:presentToday, payPendingAmount:payPendingAmount,
+        diaryWritten:diaryWritten, bestCount:bestEntries.length,
+        pendingLeave:pendingLeave, leaveOldestDays:leaveOldest,
+        duesCount:dues.count, duesTotal:dues.total, duesLongest:dues.longest, collected:dues.collected,
+        attendanceTaken:taken, absentToday:absentToday, holidayToday:holidayToday, hour:dhakaHour(),
+        pendingSync:pendingSync, diaryMissing:diaryMissing,
+        noticeOn:noticeOn, noticeTitle:noticeTitle,
+        admPending:admPending, admOldestDays:admOldest,
+        payPending:payPending, payApproved:payApproved,
+        examDaysLeft:examDaysLeft, examName:examName, examDateLabel:examDateLabel,
+        monthEndDays:monthEndDays,
+        bestEmpty:bestOn&&!bestEntries.length,
+        bestOldDays:(bestOn&&best&&best.updatedAt)?daysSince(best.updatedAt,today):0,
+        backupDays:backupDays
+      }));
+    }).catch(function(){
+      document.querySelectorAll(".reminderBody").forEach(function(body){body.textContent="স্মরণিকা আনা যায়নি। ইন্টারনেট দেখে হালনাগাদ করুন।";});
+    });
+  }
+
+  function waitReady(tries){
+    var auth=window.firebaseAuth;
+    if (window.firebaseDb&&window.firebaseFns&&auth){
+      if (auth.currentUser){ load(); }
+      else if (auth.onAuthStateChanged){ auth.onAuthStateChanged(function(u){ if(u) load(); }); }
+      else load();
+      return;
+    }
+    if (tries>60) return;
+    setTimeout(function(){ waitReady(tries+1); },500);
+  }
+  document.querySelectorAll(".reminderRefresh").forEach(function(btn){ btn.addEventListener("click",load); });
+  if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){waitReady(0);});
+  else waitReady(0);
+})();
+</script>
+
 </body>
 </html>

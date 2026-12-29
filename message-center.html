@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>বার্তা কেন্দ্র — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.55}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif;line-height:1.3}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:14px 12px 130px}
+.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:11px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.tab{border:2px solid #cfd8cf;background:#fff;color:var(--deep);border-radius:14px;padding:11px 8px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;min-height:50px}
+.tab.active{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.stat b{font-size:1.25rem;color:var(--deep);line-height:1.2}.stat span{font-size:.72rem;color:var(--mut);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input[type=date],.tools input[type=month],.tools input[type=search]{padding:9px 11px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.tools input[type=search]{flex:1 1 150px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid #cfd8cf;background:#fff;color:var(--deep);border-radius:999px;padding:6px 13px;font:inherit;font-size:.83rem;font-weight:700;cursor:pointer}
+.chip.active{background:var(--deep);color:#fff;border-color:var(--gold)}
+.selbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:.88rem;font-weight:600}
+.btn{font:inherit;font-weight:700;font-size:.88rem;border:1px solid transparent;border-radius:11px;padding:9px 14px;cursor:pointer;min-height:42px;touch-action:manipulation}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:#fff;border-color:#cfd8cf;color:var(--deep)}
+.btn-wa{background:#25d366;color:#08351b}
+.btn-sms{background:linear-gradient(145deg,#f0d878,var(--gold));color:var(--deep)}
+.row{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px 12px;margin-bottom:9px;align-items:flex-start;box-shadow:0 3px 12px rgba(15,61,46,.05)}
+.row.sent{opacity:.72;background:#f4faf5}
+.row input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;margin-top:3px;accent-color:var(--green);cursor:pointer}
+.row .who{flex:1 1 auto;min-width:0}
+.row .name{font-weight:700;font-size:1rem;color:var(--deep)}
+.row .sub{font-size:.83rem;color:var(--mut)}
+.row .due{font-size:.86rem;font-weight:700;color:#8a5a00}
+.badge{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.badge-sent{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}
+.wa-btn{font:inherit;font-size:.74rem;font-weight:700;border-radius:999px;border:1px solid;padding:3px 10px;cursor:pointer;white-space:nowrap;margin-top:4px}
+.wa-yes{background:#e6f4ea;color:#137333;border-color:#137333}
+.wa-no{background:#fdecea;color:#b3261e;border-color:#b3261e}
+.wa-unknown{background:#fff8e1;color:#8a6d1a;border-color:#8a6d1a}
+.preview{display:none;white-space:pre-wrap;background:#f6faf6;border:1px dashed #b6dfc6;border-radius:11px;padding:10px 12px;font-size:.86rem;margin-top:8px}
+.empty{text-align:center;background:#fff;border:1px dashed #cfd8cf;border-radius:16px;padding:30px 16px;color:var(--mut);font-size:.95rem}
+.empty .big{font-size:2rem;display:block;margin-bottom:6px}
+.note{background:#fff8e1;border:1px solid #e0d096;border-radius:13px;padding:10px 13px;font-size:.87rem;color:#6b5510;margin-bottom:11px}
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,253,246,.97);border-top:2px solid var(--gold);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px rgba(15,61,46,.14)}
+.actions-in{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.actions .btn{min-height:52px;font-size:.9rem;border-radius:13px}
+#queueInfo{max-width:900px;margin:0 auto 7px;font-size:.86rem;font-weight:700;color:var(--deep);text-align:center;display:none}
+.group-head{font:700 1rem 'Noto Serif Bengali',serif;color:var(--deep);margin:14px 2px 8px;display:flex;align-items:center;gap:8px}.group-head::after{content:'';flex:1;border-top:2px solid var(--line)}
+.btn-best{background:linear-gradient(145deg,#f0d878,var(--gold));color:var(--deep)}
+.badge-best{background:#fff4d6;color:#7a5b00;border-color:#e3c65a}
+.msg{font-size:.88rem;font-weight:600;margin:8px 0}.msg.good{color:#14573a}.msg.bad{color:var(--red)}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}
+#gate a{display:inline-block;margin-top:12px;text-decoration:none;color:#fff;background:var(--deep);padding:9px 16px;border-radius:10px;font-weight:700}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stat{min-height:58px}.back{padding:7px 10px}
+ .tools input[type=date],.tools input[type=month],.tools input[type=search]{font-size:16px}.actions-in{grid-template-columns:1fr 1fr}.actions .btn{font-size:.83rem;padding:8px 6px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>📨 বার্তা কেন্দ্র</h1><p>অনুপস্থিত ও বেতন তাগাদার বার্তা এক জায়গা থেকে</p></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+<main id="app" hidden>
+  <div class="tip">যাদের বার্তা পাঠাবেন, তাদের নামের পাশে <b>টিক</b> দিন। WhatsApp আছে (✅) বা জানা নেই (❓) — তাদের WhatsApp-এ একে একে নিয়ে যাওয়া হবে, পাঠাবেন আপনি নিজে। WhatsApp নেই (❌) — তাদের <b>SMS</b> যাবে। পাঠানো হলে ✅ চিহ্ন থাকবে, মোবাইল ও কম্পিউটার দুটোতেই দেখাবে।</div>
+  <div class="tabs">
+    <button type="button" class="tab active" id="tabAbsent">🏫 আজকের অনুপস্থিত</button>
+    <button type="button" class="tab" id="tabFee">💰 বেতন তাগাদা</button>
+    <button type="button" class="tab" id="tabFull">🏆 পূর্ণ হাজিরা</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <input type="date" id="fDate">
+    <input type="month" id="fMonth" style="display:none">
+    <input type="search" id="fSearch" placeholder="🔎 নাম খুঁজুন">
+  </div>
+  <div class="chips" id="classChips"></div>
+  <div class="selbar">
+    <button type="button" class="btn btn-ghost" id="selAll">☑️ সবাইকে বাছুন</button>
+    <button type="button" class="btn btn-ghost" id="selNone">⬜ বাছাই তুলুন</button>
+    <span id="selCount"></span>
+  </div>
+  <div id="noteBox"></div>
+  <div id="list"></div>
+  <p class="msg" id="msg"></p>
+</main>
+<div class="actions" id="actions" hidden>
+  <div id="queueInfo"></div>
+  <div class="actions-in">
+    <button type="button" class="btn btn-wa" id="waBtn">💬 নির্বাচিতদের WhatsApp-এ একে একে নিয়ে যাও</button>
+    <button type="button" class="btn btn-sms" id="smsBtn">📱 নির্বাচিত ❌ দের SMS পাঠান</button>
+    <button type="button" class="btn btn-best" id="bestBtn" style="display:none;grid-column:1/-1">⭐ বাছাই করাদের সেরা ছাত্রদের তালিকায় পাঠান</button>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set, query, orderByKey, startAt, endAt } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const $ = (id) => document.getElementById(id);
+const CLASSES = [{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"}];
+const CLASS_NAME = {}; CLASSES.forEach(c => CLASS_NAME[c.code] = c.name);
+const BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const SMS_API_URL = "https://al-hamra-backend.mubarakhosen285.workers.dev/send-sms";
+let currentUser = null;
+let tab = "absent";               // absent | fee | full
+let classFilter = "ALL";
+let students = [], feesByKey = {}, waStatus = {}, sentMap = {};
+let absentRows = [], feeRows = [], fullRows = [], attendanceFound = false, dataLoaded = false;
+let fullWorking = {}, bestEntries = [], fullLoadedMonth = "";
+let queue = [], queueTotal = 0, queueDone = 0;
+
+const bn = (n) => String(n ?? "").replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtTaka = (n) => "৳" + bn((Number(n)||0).toLocaleString("en-IN"));
+const pad2 = (n) => (n < 10 ? "0" : "") + n;
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); };
+const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth()+1); };
+function dateBn(ds) { const p = String(ds).split("-"); return bn(Number(p[2])) + " " + BN_MONTHS[Number(p[1])-1] + " " + bn(p[0]); }
+function normalizeMobile(input) {
+  if (!input) return "";
+  let s = String(input).trim().replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
+  s = s.replace(/[\s\-.()]+/g, "").replace(/[^0-9+]/g, "");
+  if (/^\+8801[3-9]\d{8}$/.test(s)) return s;
+  if (/^8801[3-9]\d{8}$/.test(s)) return "+" + s;
+  if (/^01[3-9]\d{8}$/.test(s)) return "+880" + s.substring(1);
+  return "";
+}
+const digits = (m) => String(m || "").replace(/[^0-9]/g, "");
+const classCodeOf = (name) => (CLASSES.find(c => c.name === name) || {}).code || "legacy";
+const markOf = (mobile) => waStatus[digits(mobile)] || "unknown";
+const sentKey = () => tab === "absent" ? $("fDate").value : tab === "full" ? ($("fMonth").value || monthKey()) : monthKey();
+const isSent = (row) => tab !== "full" && !!(sentMap[tab] && sentMap[tab][sentKey()] && sentMap[tab][sentKey()][digits(row.mobile)]);
+
+/* ---------- বার্তা ---------- */
+function absentMessage(r) {
+  return "আসসালামু আলাইকুম ওয়া রহমাতুল্লাহ 🌙\n\n" +
+    "*আল হামরা নূরানী মাদ্রাসা*, ধানুয়াখালী\n" +
+    "জামালগঞ্জ, সুনামগঞ্জ\n" +
+    "━━━━━━━━━━━━━━\n\n" +
+    "সম্মানিত অভিভাবক,\n" +
+    "আপনার সন্তান,\n" +
+    "    নামঃ *" + r.name + "*\n" +
+    (r.father ? "    পিতার নামঃ " + r.father + "\n" : "") +
+    "    শ্রেণিঃ " + (r.className || "") + "\n" +
+    "আজ *" + dateBn($("fDate").value) + "* তারিখে মাদ্রাসায় আসেনি।\n\n" +
+    "অনুগ্রহ করে অনুপস্থিতির কারণ জানালে ভালো হয়। 🤲\n\n" +
+    "বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/\n\n" +
+    "_জাযাকাল্লাহু খাইরান_";
+}
+function feeMessage(r) {
+  const monthsText = (r.months || []).map(m => m.name + " " + bn(m.year)).join(", ");
+  return "আসসালামু আলাইকুম ওয়া রহমাতুল্লাহ 🌙\n\n" +
+    "*আল হামরা নূরানী মাদ্রাসা*, ধানুয়াখালী\n" +
+    "জামালগঞ্জ, সুনামগঞ্জ\n" +
+    "━━━━━━━━━━━━━━\n\n" +
+    "সম্মানিত অভিভাবক,\n" +
+    "আপনার সন্তান,\n" +
+    "    নামঃ *" + r.name + "*\n" +
+    (r.father ? "    পিতার নামঃ " + r.father + "\n" : "") +
+    "    শ্রেণিঃ " + (r.className || "") + "\n" +
+    (monthsText ? "    বকেয়া মাসঃ " + monthsText + "\n" : "") +
+    "তার বেতন বাবদ মোট *" + fmtTaka(r.total) + "* বকেয়া আছে।\n\n" +
+    "অনুগ্রহ করে সুবিধামতো সময়ে পরিশোধ করার অনুরোধ রইল। 🤲\n\n" +
+    "বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/\n\n" +
+    "_জাযাকাল্লাহু খাইরান_";
+}
+function congratsMessage(r) {
+  const mk = $("fMonth").value || monthKey();
+  const monthName = BN_MONTHS[Number(mk.split("-")[1]) - 1] + " " + bn(mk.split("-")[0]);
+  return "আসসালামু আলাইকুম ওয়া রহমাতুল্লাহ 🌙\n\n" +
+    "*আল হামরা নূরানী মাদ্রাসা*, ধানুয়াখালী\n" +
+    "জামালগঞ্জ, সুনামগঞ্জ\n" +
+    "━━━━━━━━━━━━━━\n\n" +
+    "সম্মানিত অভিভাবক,\n" +
+    "আলহামদুলিল্লাহ! আপনার সন্তান,\n" +
+    "    নামঃ *" + r.name + "*\n" +
+    (r.father ? "    পিতার নামঃ " + r.father + "\n" : "") +
+    "    শ্রেণিঃ " + (r.className || "") + "\n" +
+    "*" + monthName + "* মাসে একদিনও অনুপস্থিত থাকেনি — পুরো মাস পূর্ণ হাজিরা দিয়েছে। 🏆\n\n" +
+    "আল্লাহ তাকে আরও মনোযোগী ও সফল করুন। 🤲\n\n" +
+    "বিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/\n\n" +
+    "_জাযাকাল্লাহু খাইরান_";
+}
+const messageOf = (r) => tab === "absent" ? absentMessage(r) : tab === "full" ? congratsMessage(r) : feeMessage(r);
+function smsMessageOf(r) {
+  if (tab === "absent")
+    return "আসসালামু আলাইকুম। আল হামরা নূরানী মাদ্রাসা: আপনার সন্তান " + r.name + " (" + (r.className||"") + ") আজ " + dateBn($("fDate").value) + " মাদ্রাসায় আসেনি। অনুগ্রহ করে কারণ জানাবেন। জাযাকাল্লাহু খাইরান।\nবিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/";
+  const monthsText = (r.months || []).map(m => m.name).join(", ");
+  return "আসসালামু আলাইকুম। আল হামরা নূরানী মাদ্রাসা: " + r.name + " (" + (r.className||"") + ")-এর " + monthsText + " মাসের বেতন বাবদ " + fmtTaka(r.total) + " বকেয়া আছে। অনুগ্রহ করে পরিশোধ করবেন। জাযাকাল্লাহু খাইরান।\nবিস্তারিত জানতেঃ https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/";
+}
+
+/* ---------- তথ্য আনা ---------- */
+async function loadAll() {
+  const snap = await get(ref(db, "madrasaData"));
+  const data = snap.exists() ? (snap.val() || {}) : {};
+  students = []; feesByKey = {};
+  Object.keys(data).forEach(k => {
+    if (k.indexOf("student:") === 0) { try { students.push(JSON.parse(data[k])); } catch (e) {} }
+    else if (k.indexOf("fee:") === 0) { try { feesByKey[k] = JSON.parse(data[k]) || []; } catch (e) { feesByKey[k] = []; } }
+  });
+  waStatus = (data.whatsappStatus && typeof data.whatsappStatus === "object") ? data.whatsappStatus : {};
+  try { const local = JSON.parse(localStorage.getItem("alhamra_wa_status_v1") || "{}"); waStatus = Object.assign({}, local, waStatus); } catch (e) {}
+  sentMap = (data.messageSent && typeof data.messageSent === "object") ? data.messageSent : {};
+  dataLoaded = true;
+  buildFeeRows();
+  await loadAbsent();
+}
+async function loadAbsent() {
+  absentRows = []; attendanceFound = false;
+  const date = $("fDate").value || todayStr();
+  let att = null;
+  try { const s = await get(ref(db, "attendance/" + date)); if (s.exists()) att = s.val(); } catch (e) {}
+  if (att) {
+    for (const c of CLASSES) {
+      const rec = att[c.code];
+      if (!rec || !rec.records) continue;
+      attendanceFound = true;
+      Object.keys(rec.records).forEach(id => {
+        const r = rec.records[id];
+        if (!r || r.status !== "absent") return;
+        const st = students.find(s => (s.studentUid && s.studentUid === (r.studentUid || id)) || s.id === id)
+          || students.find(s => classCodeOf(s.className) === c.code && String(s.roll) === String(r.roll) && s.name === r.name)
+          || students.find(s => classCodeOf(s.className) === c.code && String(s.roll) === String(r.roll));
+        absentRows.push({
+          name: (st && st.name) || r.name || "", father: (st && st.father) || "",
+          className: (st && st.className) || c.name, classCode: c.code,
+          roll: (st && st.roll) || r.roll || "", mobile: normalizeMobile(st && st.mobile)
+        });
+      });
+    }
+  }
+  absentRows.sort((a,b) => a.classCode.localeCompare(b.classCode) || (parseInt(a.roll)||0) - (parseInt(b.roll)||0));
+  restoreSelection(); render();
+}
+function buildFeeRows() {
+  feeRows = [];
+  const now = new Date(), endYear = now.getFullYear(), endMonth = now.getMonth();
+  for (const s of students) {
+    const monthlyFee = Number(s.monthlyFee) || 0;
+    if (monthlyFee <= 0) continue;
+    const fees = feesByKey["fee:" + classCodeOf(s.className) + ":" + s.roll] || [];
+    let start = { year: endYear, month: 0 }, got = false;
+    if (s.admissionDate) { const d = new Date(s.admissionDate); if (!isNaN(d.getTime())) { start = { year: d.getFullYear(), month: d.getMonth() }; got = true; } }
+    if (!got) fees.forEach(f => { const y = Number(f.year); if (y && y < start.year) start = { year: y, month: 0 }; });
+    if (start.year < endYear - 6) start = { year: endYear - 6, month: 0 };
+    if (start.year > endYear || (start.year === endYear && start.month > endMonth)) continue;
+    const months = []; let total = 0;
+    for (let y = start.year; y <= endYear; y++) {
+      const from = y === start.year ? start.month : 0, to = y === endYear ? endMonth : 11;
+      for (let m = from; m <= to; m++) {
+        const paid = fees.filter(f => f.month === BN_MONTHS[m] && Number(f.year) === y)
+          .reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+        const due = monthlyFee - paid;
+        if (due > 0) { months.push({ idx: m, year: y, name: BN_MONTHS[m], due }); total += due; }
+      }
+    }
+    if (!months.length) continue;
+    feeRows.push({ name: s.name, father: s.father || "", className: s.className, classCode: classCodeOf(s.className),
+      roll: s.roll, mobile: normalizeMobile(s.mobile), months, total });
+  }
+  feeRows.sort((a,b) => a.classCode.localeCompare(b.classCode) || (parseInt(a.roll)||0) - (parseInt(b.roll)||0));
+}
+
+
+/* ---------- 🏆 মাসিক পূর্ণ হাজিরা ---------- */
+function holidayApplies(h, classCode) {
+  if (!h) return false;
+  let c = h.classes;
+  if (c && !Array.isArray(c)) c = Object.keys(c).map(k => c[k]);
+  if (!c || !c.length) return true;
+  return c.includes(classCode);
+}
+function computeFullRows(attData, holidays, mk) {
+  const out = []; const working = {};
+  for (const c of CLASSES) {
+    const days = Object.keys(attData || {}).filter(ds => ds.indexOf(mk + "-") === 0).sort()
+      .filter(ds => {
+        if (holidayApplies((holidays || {})[ds], c.code)) return false;
+        const rec = attData[ds] && attData[ds][c.code];
+        return rec && rec.records && Object.keys(rec.records).length && rec.isCompleted !== false;
+      });
+    working[c.code] = days.length;
+    if (!days.length) continue;
+    for (const st of students.filter(x => classCodeOf(x.className) === c.code)) {
+      const id = st.studentUid || st.id;
+      let present = 0, absent = 0, leave = 0, expected = 0;
+      for (const ds of days) {
+        if (st.admissionDate && ds < String(st.admissionDate).slice(0, 10)) continue;
+        expected++;
+        const recs = attData[ds][c.code].records || {};
+        let r = id ? recs[id] : null;
+        if (!r) r = Object.values(recs).find(x => x && String(x.roll) === String(st.roll) && x.name === st.name)
+              || Object.values(recs).find(x => x && String(x.roll) === String(st.roll));
+        const status = r && r.status;
+        if (status === "present") present++;
+        else if (status === "absent") absent++;
+        else if (status === "leave") leave++;
+      }
+      if (expected > 0 && absent === 0 && leave === 0 && present === expected) {
+        out.push({ name: st.name, father: st.father || "", className: st.className, classCode: c.code,
+          roll: st.roll, mobile: normalizeMobile(st.mobile), presentDays: present, workingDays: expected });
+      }
+    }
+  }
+  out.sort((a,b) => a.classCode.localeCompare(b.classCode) || (parseInt(a.roll)||0) - (parseInt(b.roll)||0));
+  return { rows: out, working };
+}
+const inBestList = (r) => bestEntries.some(e => e.name === r.name && e.className === r.className);
+async function loadFull() {
+  const mk = $("fMonth").value || monthKey();
+  if (fullLoadedMonth === mk && fullRows.length) { restoreSelection(); render(); return; }
+  $("list").innerHTML = '<div class="empty">হাজিরা হিসাব করা হচ্ছে...</div>';
+  try {
+    const [attSnap, holSnap, bestSnap] = await Promise.all([
+      get(query(ref(db, "attendance"), orderByKey(), startAt(mk + "-01"), endAt(mk + "-31"))),
+      get(ref(db, "attendanceHolidays")),
+      get(ref(db, "publicSite/features/bestStudent"))
+    ]);
+    const attData = attSnap.exists() ? (attSnap.val() || {}) : {};
+    const holidays = holSnap.exists() ? (holSnap.val() || {}) : {};
+    const best = bestSnap.exists() ? (bestSnap.val() || {}) : {};
+    bestEntries = Array.isArray(best.entries) ? best.entries : [];
+    const res = computeFullRows(attData, holidays, mk);
+    fullRows = res.rows; fullWorking = res.working; fullLoadedMonth = mk;
+  } catch (e) {
+    fullRows = []; fullWorking = {};
+    showMsg("হাজিরা আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", false);
+  }
+  restoreSelection(); render();
+}
+$("bestBtn").addEventListener("click", async () => {
+  const sel = fullRows.filter(r => r._sel);
+  if (!sel.length) { showMsg("আগে নামের পাশে টিক দিয়ে বাছুন।", false); return; }
+  const mk = $("fMonth").value || monthKey();
+  const reason = "পূর্ণ হাজিরা — " + BN_MONTHS[Number(mk.split("-")[1]) - 1] + " " + bn(mk.split("-")[0]);
+  let entries = bestEntries.slice();
+  const fresh = sel.filter(r => !inBestList(r));
+  const dup = sel.length - fresh.length;
+  const room = Math.max(0, 12 - entries.length);
+  const adding = fresh.slice(0, room);
+  const over = fresh.length - adding.length;
+  if (!adding.length) {
+    showMsg(dup ? "বাছাই করা সবাই আগেই সেরা ছাত্রদের তালিকায় আছে।" : "সেরা ছাত্রদের তালিকা পূর্ণ (১২ জন)। আগে সেরা ছাত্র পেজ থেকে কিছু নাম বাদ দিন।", false);
+    return;
+  }
+  let ask = bn(adding.length) + " জনকে সেরা ছাত্রদের তালিকায় পাঠাবেন?\n\n" +
+    adding.map(r => r.name + " (" + r.className + ")").join("\n") + "\n\nকারণ লেখা হবে: " + reason;
+  if (dup) ask += "\n\n" + bn(dup) + " জন আগেই তালিকায় আছে, আবার যাবে না।";
+  if (over) ask += "\n\nতালিকায় জায়গা না থাকায় " + bn(over) + " জন যাবে না (সর্বোচ্চ ১২ জন)।";
+  if (!confirm(ask)) return;
+  adding.forEach(r => entries.push({ name: r.name.slice(0,80), className: r.className, note: reason.slice(0,120) }));
+  $("bestBtn").disabled = true;
+  try {
+    const snap = await get(ref(db, "publicSite/features/bestStudent"));
+    const cur = snap.exists() ? (snap.val() || {}) : {};
+    await set(ref(db, "publicSite/features/bestStudent"), {
+      title: cur.title || "🏆 সেরা ছাত্র", entries: entries.slice(0,12),
+      updatedAt: Date.now(), updatedBy: (currentUser && (currentUser.email || currentUser.uid)) || ""
+    });
+    bestEntries = entries.slice(0,12);
+    showMsg("✅ " + bn(adding.length) + " জন সেরা ছাত্রদের তালিকায় গেছে। নিয়ন্ত্রণ কেন্দ্রে সেরা ছাত্র চালু থাকলে হোম পেজে দেখাবে।", true);
+  } catch (e) {
+    showMsg("পাঠানো যায়নি। লগইন ও ইন্টারনেট দেখুন।", false);
+  } finally { $("bestBtn").disabled = false; render(); }
+});
+
+/* ---------- বাছাই মনে রাখা ---------- */
+const rows = () => tab === "absent" ? absentRows : tab === "full" ? fullRows : feeRows;
+const selStoreKey = () => "alhamra_msgcenter_sel_" + tab + "_" + sentKey();
+function saveSelection() {
+  const sel = rows().filter(r => r._sel).map(r => digits(r.mobile) + "|" + r.name);
+  try { localStorage.setItem(selStoreKey(), JSON.stringify(sel)); } catch (e) {}
+}
+function restoreSelection() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(selStoreKey()) || "null"); } catch (e) {}
+  rows().forEach(r => {
+    r._sel = saved ? saved.includes(digits(r.mobile) + "|" + r.name) : (tab === "full" ? true : (!!r.mobile && !isSent(r)));
+  });
+}
+
+/* ---------- দেখানো ---------- */
+function visibleRows() {
+  const q = $("fSearch").value.trim().toLowerCase();
+  return rows().filter(r =>
+    (classFilter === "ALL" || r.classCode === classFilter) &&
+    (!q || (r.name + " " + (r.father||"")).toLowerCase().includes(q)));
+}
+function renderStats() {
+  const all = rows();
+  if (tab === "full") {
+    const openDays = Math.max(0, ...CLASSES.map(c => fullWorking[c.code] || 0));
+    const inBest = all.filter(r => inBestList(r)).length;
+    $("stats").innerHTML =
+      '<div class="stat"><b>' + bn(all.length) + '</b><span>🏆 পূর্ণ হাজিরা</span></div>' +
+      '<div class="stat"><b>' + bn(openDays) + '</b><span>মাদ্রাসা খোলা দিন</span></div>' +
+      '<div class="stat"><b>' + bn(all.filter(r => r._sel).length) + '</b><span>বাছাই করা</span></div>' +
+      '<div class="stat"><b>' + bn(inBest) + '</b><span>সেরা তালিকায় আছে</span></div>';
+    return;
+  }
+  const yes = all.filter(r => markOf(r.mobile) === "yes").length;
+  const no = all.filter(r => markOf(r.mobile) === "no").length;
+  const sent = all.filter(r => isSent(r)).length;
+  const first = tab === "absent" ? "মোট অনুপস্থিত" : "মোট বকেয়া";
+  $("stats").innerHTML =
+    '<div class="stat"><b>' + bn(all.length) + '</b><span>' + first + '</span></div>' +
+    '<div class="stat"><b>' + bn(yes) + '</b><span>✅ WhatsApp আছে</span></div>' +
+    '<div class="stat"><b>' + bn(no) + '</b><span>❌ WhatsApp নেই</span></div>' +
+    '<div class="stat"><b>' + bn(sent) + '</b><span>পাঠানো হয়েছে</span></div>';
+}
+function renderChips() {
+  $("classChips").innerHTML = [{code:"ALL",name:"সব শ্রেণি"}].concat(CLASSES).map(c =>
+    '<button type="button" class="chip' + (classFilter === c.code ? " active" : "") + '" data-class="' + c.code + '">' + esc(c.name) + '</button>').join("");
+  $("classChips").querySelectorAll("[data-class]").forEach(b => b.addEventListener("click", () => { classFilter = b.dataset.class; render(); }));
+}
+function markBtn(r) {
+  if (!r.mobile) return '<span class="badge" style="background:#f1efe6;color:#6b6757;border-color:#ddd8c4">নম্বর নেই</span>';
+  const m = markOf(r.mobile);
+  const label = m === "yes" ? "✅ WhatsApp আছে" : m === "no" ? "❌ WhatsApp নেই" : "❓ WhatsApp জানা নেই";
+  return '<button type="button" class="wa-btn wa-' + m + '" data-mark="' + esc(r.mobile) + '" title="চাপ দিলে অবস্থা বদলাবে">' + label + '</button>';
+}
+function render() {
+  renderStats(); renderChips();
+  $("fDate").style.display = tab === "absent" ? "" : "none";
+  $("fMonth").style.display = tab === "full" ? "" : "none";
+  $("waBtn").style.display = tab === "full" ? "none" : "";
+  $("smsBtn").style.display = tab === "full" ? "none" : "";
+  $("bestBtn").style.display = tab === "full" ? "" : "none";
+  const note = $("noteBox");
+  if (tab === "full")
+    note.innerHTML = '<div class="note">🏆 যে মাস বাছবেন, সেই মাসে যারা একদিনও অনুপস্থিত বা ছুটিতে থাকেনি, তারাই এখানে আসবে। ছুটির দিন হিসাবের বাইরে। টিক দিয়ে <b>সেরা ছাত্রদের তালিকায়</b> পাঠাতে পারবেন, চাইলে অভিভাবককে অভিনন্দন বার্তাও পাঠাতে পারবেন।</div>';
+  else if (tab === "absent" && dataLoaded && !attendanceFound)
+    note.innerHTML = '<div class="note">📴 এই তারিখের হাজিরা এখনো পাওয়া যায়নি। মাদ্রাসায় নেট না থাকলে হাজিরা sync হওয়ার পর এখানে আসবে। হাজিরা নেওয়া না হলে আগে হাজিরা খাতায় হাজিরা নিন।</div>';
+  else if (!navigator.onLine)
+    note.innerHTML = '<div class="note">📴 ইন্টারনেট নেই। নেট পেলে আবার চেষ্টা করুন।</div>';
+  else note.innerHTML = "";
+  const vis = visibleRows();
+  if (!vis.length) {
+    $("list").innerHTML = '<div class="empty"><span class="big">' + (tab === "absent" ? "🎉" : "✅") + '</span>' +
+      (rows().length ? "খোঁজে কেউ মিলল না।" :
+        tab === "absent" ? (attendanceFound ? "আলহামদুলিল্লাহ, এই তারিখে কেউ অনুপস্থিত নেই।" : "এই তারিখের অনুপস্থিতের তালিকা এখনো তৈরি হয়নি।")
+        : tab === "full" ? "এই মাসে পূর্ণ হাজিরার কেউ পাওয়া যায়নি। হাজিরা sync হয়েছে কি না, আর মাস ঠিক বাছা হয়েছে কি না দেখুন।"
+                         : "আলহামদুলিল্লাহ, কারও বেতন বকেয়া নেই।") + '</div>';
+  } else {
+    let lastClass = "";
+    $("list").innerHTML = vis.map(r => {
+      const i = rows().indexOf(r), sent = isSent(r);
+      let head = "";
+      if (tab === "full" && r.classCode !== lastClass) {
+        lastClass = r.classCode;
+        head = '<div class="group-head">' + esc(r.className || "") + ' <span class="badge badge-best">' +
+          bn(vis.filter(x => x.classCode === r.classCode).length) + ' জন</span></div>';
+      }
+      return head + '<div class="row' + (sent ? " sent" : "") + '">' +
+        '<input type="checkbox" data-sel="' + i + '"' + (r._sel ? " checked" : "") + ((r.mobile || tab === "full") ? "" : " disabled") + ' aria-label="বাছুন">' +
+        '<div class="who"><div class="name">' + esc(r.name) + ' ' + (sent ? '<span class="badge badge-sent">✅ পাঠানো হয়েছে</span>' : "") +
+        (tab === "full" && inBestList(r) ? '<span class="badge badge-best">⭐ সেরা তালিকায় আছে</span>' : "") + '</div>' +
+        '<div class="sub">' + (r.father ? "পিতা: " + esc(r.father) + " · " : "") + esc(r.className || "") + " · রোল " + bn(r.roll) +
+        (r.mobile ? " · " + bn(r.mobile) : "") + '</div>' +
+        (tab === "fee" ? '<div class="due">বকেয়া: ' + esc(r.months.map(m => m.name).join(", ")) + " · মোট " + fmtTaka(r.total) + '</div>' : "") +
+        (tab === "full" ? '<div class="due">🏆 ' + bn(r.workingDays) + ' দিনের মধ্যে ' + bn(r.presentDays) + ' দিনই উপস্থিত</div>' : "") +
+        markBtn(r) +
+        (tab === "full" && r.mobile ? ' <button type="button" class="wa-btn wa-yes" data-congrats="' + i + '">💬 অভিনন্দন পাঠান</button>' : "") +
+        ' <button type="button" class="wa-btn" style="background:#fff;color:#0f3d2e;border-color:#cfd8cf" data-preview="' + i + '">👁 বার্তা দেখুন</button>' +
+        '<div class="preview" id="prev-' + i + '">' + esc(messageOf(r)) + '</div>' +
+        '</div></div>';
+    }).join("");
+  }
+  $("list").querySelectorAll("[data-sel]").forEach(cb => cb.addEventListener("change", () => {
+    rows()[Number(cb.dataset.sel)]._sel = cb.checked; saveSelection(); updateSelCount();
+  }));
+  $("list").querySelectorAll("[data-congrats]").forEach(b => b.addEventListener("click", () => {
+    const r = rows()[Number(b.dataset.congrats)];
+    window.open("https://wa.me/" + digits(r.mobile) + "?text=" + encodeURIComponent(congratsMessage(r)), "_blank");
+  }));
+  $("list").querySelectorAll("[data-mark]").forEach(b => b.addEventListener("click", () => cycleMark(b.dataset.mark)));
+  $("list").querySelectorAll("[data-preview]").forEach(b => b.addEventListener("click", () => {
+    const p = $("prev-" + b.dataset.preview);
+    p.style.display = p.style.display === "block" ? "none" : "block";
+  }));
+  updateSelCount();
+}
+function updateSelCount() {
+  if (tab === "full") {
+    const selF = fullRows.filter(r => r._sel);
+    $("selCount").textContent = "বাছাই করা: " + bn(selF.length) + " জন";
+    $("bestBtn").disabled = selF.length === 0;
+    return;
+  }
+  const sel = rows().filter(r => r._sel && r.mobile);
+  const wa = sel.filter(r => markOf(r.mobile) !== "no").length;
+  const sms = sel.filter(r => markOf(r.mobile) === "no").length;
+  $("selCount").textContent = "বাছাই করা: " + bn(sel.length) + " জন (WhatsApp " + bn(wa) + " · SMS " + bn(sms) + ")";
+  $("waBtn").disabled = wa === 0 && queue.length === 0;
+  $("smsBtn").disabled = sms === 0;
+}
+async function cycleMark(mobile) {
+  const cur = markOf(mobile);
+  const next = cur === "unknown" ? "yes" : cur === "yes" ? "no" : "unknown";
+  const key = digits(mobile);
+  if (next === "unknown") delete waStatus[key]; else waStatus[key] = next;
+  try { localStorage.setItem("alhamra_wa_status_v1", JSON.stringify(waStatus)); } catch (e) {}
+  render();
+  try {
+    if (next === "unknown") await set(ref(db, "madrasaData/whatsappStatus/" + key), null);
+    else await set(ref(db, "madrasaData/whatsappStatus/" + key), next);
+  } catch (e) { showMsg("চিহ্ন ডাটাবেসে সংরক্ষণ করা যায়নি, এই ডিভাইসে আছে।", false); }
+}
+function showMsg(text, good) { const m = $("msg"); m.textContent = text; m.className = "msg " + (good ? "good" : "bad"); }
+async function markSent(r) {
+  const key = digits(r.mobile), k = sentKey();
+  sentMap[tab] = sentMap[tab] || {}; sentMap[tab][k] = sentMap[tab][k] || {};
+  sentMap[tab][k][key] = Date.now();
+  try { await set(ref(db, "madrasaData/messageSent/" + tab + "/" + k + "/" + key), Date.now()); } catch (e) {}
+}
+
+/* ---------- WhatsApp একে একে ---------- */
+$("waBtn").addEventListener("click", async () => {
+  if (!queue.length) {
+    const sel = rows().filter(r => r._sel && r.mobile);
+    const excluded = sel.filter(r => markOf(r.mobile) === "no");
+    queue = sel.filter(r => markOf(r.mobile) !== "no");
+    if (!queue.length) { showMsg("WhatsApp-এর জন্য কেউ বাছাই করা নেই।", false); return; }
+    const already = queue.filter(r => isSent(r));
+    if (already.length && !confirm(bn(already.length) + " জনকে আগেই পাঠানো হয়েছে। আবার পাঠাবেন?")) {
+      queue = queue.filter(r => !isSent(r));
+      if (!queue.length) return;
+    }
+    queueTotal = queue.length; queueDone = 0;
+    if (excluded.length) showMsg("❌ চিহ্ন দেওয়া " + bn(excluded.length) + " জন WhatsApp তালিকায় যাবেন না — তাদের SMS বাটনে পাঠান।", true);
+  }
+  const r = queue.shift();
+  window.open("https://wa.me/" + digits(r.mobile) + "?text=" + encodeURIComponent(messageOf(r)), "_blank");
+  await markSent(r); queueDone++;
+  const info = $("queueInfo"); info.style.display = "block";
+  if (queue.length) {
+    info.textContent = "💬 " + bn(queueTotal) + " জনের মধ্যে " + bn(queueDone) + " জন পাঠানো হয়েছে — পরের জন: " + queue[0].name + "। আবার বাটনে চাপ দিন।";
+    $("waBtn").textContent = "💬 পরের জনকে WhatsApp-এ নিয়ে যাও (" + bn(queue.length) + " জন বাকি)";
+  } else {
+    info.textContent = "✅ সবাইকে WhatsApp-এ নিয়ে যাওয়া শেষ (" + bn(queueTotal) + " জন)।";
+    $("waBtn").textContent = "💬 নির্বাচিতদের WhatsApp-এ একে একে নিয়ে যাও";
+  }
+  render();
+});
+
+/* ---------- SMS (শুধু ❌) ---------- */
+async function sendOneSms(mobile, message) {
+  const user = auth.currentUser;
+  if (!user) return { success: false, error: "লগইন পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার লগইন করুন।" };
+  let idToken;
+  try { idToken = await user.getIdToken(); } catch (e) { return { success: false, error: "লগইন টোকেন পাওয়া যায়নি।" }; }
+  try {
+    const res = await fetch(SMS_API_URL, { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
+      body: JSON.stringify({ recipients: [mobile], message }) });
+    let data = {}; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || (data && data.success === false))
+      return { success: false, error: (data && (data.message || data.error)) || ("HTTP " + res.status) };
+    return { success: true };
+  } catch (e) { return { success: false, error: "SMS সার্ভারে পৌঁছানো যায়নি। নেট দেখুন।" }; }
+}
+$("smsBtn").addEventListener("click", async () => {
+  let targets = rows().filter(r => r._sel && r.mobile && markOf(r.mobile) === "no");
+  if (!targets.length) { showMsg("SMS-এর জন্য ❌ চিহ্ন দেওয়া কেউ বাছাই করা নেই।", false); return; }
+  const already = targets.filter(r => isSent(r));
+  if (already.length && !confirm(bn(already.length) + " জনকে আগেই পাঠানো হয়েছে। আবার SMS পাঠাবেন?")) {
+    targets = targets.filter(r => !isSent(r));
+    if (!targets.length) return;
+  }
+  const names = targets.map(r => r.name).join(", ");
+  if (!confirm(bn(targets.length) + " জনকে SMS পাঠাবেন?\n\n" + names + "\n\nSMS-এ খরচ হবে, পাঠালে ফেরত আসবে না।")) return;
+  $("smsBtn").disabled = true;
+  let ok = 0; const failed = [];
+  for (const r of targets) {
+    showMsg("SMS পাঠানো হচ্ছে... " + r.name, true);
+    const res = await sendOneSms(r.mobile, smsMessageOf(r));
+    if (res.success) { ok++; await markSent(r); } else failed.push(r.name + " (" + res.error + ")");
+  }
+  render();
+  if (failed.length) showMsg("✅ " + bn(ok) + " জনের SMS গেছে। ❌ যায়নি: " + failed.join("; "), false);
+  else showMsg("✅ " + bn(ok) + " জনের SMS পাঠানো হয়েছে।", true);
+});
+
+/* ---------- ট্যাব ও বাছাই ---------- */
+function setTab(next) {
+  tab = next; queue = [];
+  $("tabAbsent").classList.toggle("active", tab === "absent");
+  $("tabFee").classList.toggle("active", tab === "fee");
+  $("tabFull").classList.toggle("active", tab === "full");
+  if (tab === "full" && dataLoaded) { loadFull(); return; }
+  $("queueInfo").style.display = "none";
+  $("waBtn").textContent = "💬 নির্বাচিতদের WhatsApp-এ একে একে নিয়ে যাও";
+  restoreSelection(); render();
+}
+$("tabAbsent").addEventListener("click", () => setTab("absent"));
+$("tabFee").addEventListener("click", () => setTab("fee"));
+$("tabFull").addEventListener("click", () => setTab("full"));
+$("fMonth").addEventListener("change", () => { fullLoadedMonth = ""; loadFull(); });
+$("selAll").addEventListener("click", () => { visibleRows().forEach(r => { if (r.mobile || tab === "full") r._sel = true; }); saveSelection(); render(); });
+$("selNone").addEventListener("click", () => { rows().forEach(r => r._sel = false); saveSelection(); render(); });
+$("fSearch").addEventListener("input", render);
+$("fDate").addEventListener("change", () => { queue = []; loadAbsent(); });
+window.addEventListener("online", render);
+window.addEventListener("offline", render);
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  if (!user) { $("gateText").innerHTML = "আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a href=\"index.html\">অ্যাডমিন প্যানেলে যান</a>"; return; }
+  $("gate").hidden = true; $("app").hidden = false; $("actions").hidden = false;
+  $("fDate").value = todayStr();
+  $("fMonth").value = monthKey();
+  $("list").innerHTML = '<div class="empty">তালিকা আনা হচ্ছে...</div>';
+  try { await loadAll(); }
+  catch (e) { $("list").innerHTML = '<div class="empty"><span class="big">📴</span>তালিকা আনা যায়নি। ইন্টারনেট দেখে পেজ রিফ্রেশ করুন।</div>'; }
+});
+</script>
+</body>
+</html>
