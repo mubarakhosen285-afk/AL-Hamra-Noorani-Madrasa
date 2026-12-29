@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>পড়ার ডায়েরি — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif;line-height:1.3}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:14px 12px 60px}.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:12px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;box-shadow:0 6px 20px rgba(15,61,46,.06);overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:linear-gradient(135deg,#f6faf6,#fff);border-bottom:1px solid var(--line)}
+.sec-head h2{margin:0;font:700 1.12rem 'Noto Serif Bengali',serif;color:var(--deep);flex:1 1 180px}.sec-head small{color:var(--mut)}
+.pill{padding:3px 12px;border-radius:999px;font-size:.76rem;font-weight:800;border:1px solid}.pill.on{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}.pill.off{background:#fff1f1;color:var(--red);border-color:#efcaca}.pill.hidden{background:#f1efe6;color:#6b6757;border-color:#ddd8c4}
+.sec-body{padding:14px 16px}.sec-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fcfbf7;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+label{display:block;font-weight:600;font-size:.86rem;color:var(--deep);margin-bottom:4px}input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}textarea{resize:vertical}.field{margin-bottom:12px}.hint{font-size:.8rem;color:var(--mut);margin:0 0 8px}
+.btn{font:inherit;font-weight:700;font-size:.86rem;border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:38px;touch-action:manipulation}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--deep);color:#fff}.btn-gold{background:var(--gold);color:var(--deep)}.msg{font-size:.86rem;font-weight:600}.msg.good{color:#14573a}.msg.bad{color:var(--red)}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}#gate a{display:inline-block;margin-top:12px;text-decoration:none}
+.card{margin-bottom:10px}.sec-head{cursor:pointer;user-select:none}
+.chev{width:38px;height:38px;flex:0 0 38px;border:2px solid var(--gold);border-radius:50%;background:linear-gradient(145deg,var(--deep),var(--green));color:#fff;font-size:1.35rem;font-weight:800;cursor:pointer;line-height:1;display:grid;place-items:center;padding:0 0 5px;box-shadow:0 4px 12px rgba(15,61,46,.25),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+.chev:hover{background:linear-gradient(145deg,var(--green),var(--deep));box-shadow:0 6px 16px rgba(15,61,46,.32),inset 0 1px 0 rgba(255,255,255,.3)}
+.chev:active{transform:scale(.94)}
+.card.open .chev{transform:rotate(180deg);background:linear-gradient(145deg,var(--gold),#e3c65a);color:var(--deep)}
+.card.open .chev:active{transform:rotate(180deg) scale(.94)}
+.sec-head:hover .chev{box-shadow:0 6px 16px rgba(15,61,46,.32),inset 0 1px 0 rgba(255,255,255,.3)}
+.card .sec-body,.card .sec-foot{display:none}
+.card.open .sec-body,.card.open .sec-foot{display:flex}
+.card.open .sec-body{display:block}
+@media(max-width:640px){input[type=text],textarea,select{font-size:16px}.back{padding:7px 10px}}
+</style>
+<style>.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row2{grid-template-columns:1fr}}input[type=date]{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tab{border:1px solid #cfd8cf;background:#fff;color:#0f3d2e;border-radius:999px;padding:8px 13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.tab.active{background:#0f3d2e;color:#fff}.app-card{border:1px solid #e5dfca;border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fffdf6}.app-card p{margin:2px 0;font-size:.92rem}.st{font-size:.75rem;font-weight:800;padding:2px 10px;border-radius:999px;border:1px solid}.st-pending{background:#fff8e1;color:#8a6d1a;border-color:#e0d096}.st-approved{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}.st-rejected{background:#fff1f1;color:#a12626;border-color:#efcaca}.btn-wa{background:#25d366;color:#08351b;text-decoration:none;display:inline-block}.btn-red{background:#a12626;color:#fff}</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>📒 পড়ার ডায়েরি</h1><p>শ্রেণি অনুযায়ী আজকের পড়া লিখুন</p></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+<main id="app" hidden>
+  <div class="tip">শ্রেণি বেছে আজকের পড়া লিখে <b>সংরক্ষণ করুন</b> চাপুন। মাদ্রাসায় নেট না থাকলে অফলাইনে জমা থাকবে, নেট পেলেই নিজে নিজে পাঠিয়ে দেবে। অভিভাবকদের দেখাতে নিয়ন্ত্রণ কেন্দ্রে <b>📒 পড়ার ডায়েরি</b> চালু করতে হবে।</div>
+  <section class="card open"><div class="sec-body">
+    <label>শ্রেণি বাছুন</label>
+    <div class="tabs" id="classTabs"></div>
+    <div class="field"><label for="fDate">তারিখ</label><input type="date" id="fDate"></div>
+    <div id="rows"></div>
+    <button type="button" class="btn btn-gold" id="addBtn">+ বিষয় যোগ করুন</button>
+    <p class="hint">প্রতিটি বিষয়ের আজকের পড়া/হোমওয়ার্ক লিখুন। লেখা খালি থাকলে সেই সারি সেভ হবে না।</p>
+  </div>
+  <div class="sec-foot"><button type="button" class="btn btn-primary" id="saveBtn">সংরক্ষণ করুন</button><span class="msg" id="msg"></span></div>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+const CLASSES=[{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"}];
+const SUBJECTS={c0:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা"],c1:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা","কায়দা"],c2:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা","কুরআন মাজীদ","উর্দু ও সাধারণ জ্ঞান"],c3:["বাংলা","ইংরেজি","গণিত","আরবি লিখা ও শিক্ষা","ইসলাম শিক্ষা","কুরআন মাজীদ ও তাজবীদ","উর্দু ও সাধারণ জ্ঞান"]};
+let curClass = "c0";
+const QUEUE_KEY = "alhamra_diary_queue_v1";
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function queue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY)||"[]"); }catch(e){ return []; } }
+function setQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }catch(e){} }
+function showQueue(){ const n=queue().length; if(n){ $("msg").className="msg"; $("msg").textContent="📴 অফলাইনে জমা আছে: "+n+"টি। নেট পেলেই নিজে নিজে পাঠিয়ে দেবে।"; } }
+async function flushQueue(){
+  let q=queue(); if(!q.length||!currentUser) return;
+  const rest=[];
+  for(const item of q){
+    try{ await set(ref(db, item.path), item.data); }
+    catch(e){ rest.push(item); }
+  }
+  setQueue(rest);
+  if(!rest.length){ $("msg").className="msg good"; $("msg").textContent="✅ অফলাইনে জমা থাকা ডায়েরি পাঠানো হয়েছে।"; }
+  else showQueue();
+}
+window.addEventListener("online", flushQueue);
+function renderTabs(){
+  const host=$("classTabs"); host.textContent="";
+  for(const c of CLASSES){
+    const b=document.createElement("button"); b.type="button"; b.className="tab"+(c.code===curClass?" active":""); b.textContent=c.name;
+    b.addEventListener("click",()=>{ curClass=c.code; renderTabs(); loadDay(); });
+    host.appendChild(b);
+  }
+}
+function addRow(entry){
+  entry=entry||{};
+  const wrap=document.createElement("div");
+  wrap.className="field"; wrap.style.cssText="display:grid;grid-template-columns:1fr;gap:6px;border:1px solid #e5dfca;border-radius:12px;padding:10px";
+  const sel=document.createElement("select"); sel.className="d-subject";
+  for(const s of (SUBJECTS[curClass]||[])){ const o=document.createElement("option"); o.value=s; o.textContent=s; sel.appendChild(o); }
+  if(entry.subject && [...sel.options].some(o=>o.value===entry.subject)) sel.value=entry.subject;
+  else if(entry.subject){ const o=document.createElement("option"); o.value=entry.subject; o.textContent=entry.subject; sel.appendChild(o); sel.value=entry.subject; }
+  const txt=document.createElement("textarea"); txt.rows=2; txt.maxLength=500; txt.placeholder="আজকের পড়া / হোমওয়ার্ক লিখুন"; txt.className="d-text"; txt.value=entry.text||"";
+  const del=document.createElement("button"); del.type="button"; del.className="btn"; del.textContent="✕ বাদ দিন";
+  del.addEventListener("click",()=>wrap.remove());
+  wrap.append(sel,txt,del);
+  $("rows").appendChild(wrap);
+}
+async function loadDay(){
+  $("rows").textContent="";
+  const date=$("fDate").value||todayStr();
+  try{
+    const snap=await get(ref(db,"publicSite/diary/"+curClass+"/"+date));
+    const v=snap.exists()?snap.val():null;
+    if(v && Array.isArray(v.items) && v.items.length){ v.items.forEach(addRow); return; }
+  }catch(e){}
+  addRow();
+}
+$("addBtn").addEventListener("click",()=>addRow());
+$("fDate").addEventListener("change",loadDay);
+$("saveBtn").addEventListener("click",async()=>{
+  if(!currentUser) return;
+  const date=$("fDate").value||todayStr();
+  const items=[...$("rows").children].map(w=>({
+    subject:w.querySelector(".d-subject").value,
+    text:w.querySelector(".d-text").value.trim().slice(0,500)
+  })).filter(i=>i.text);
+  if(!items.length){ $("msg").className="msg bad"; $("msg").textContent="আগে অন্তত একটি বিষয়ের পড়া লিখুন।"; return; }
+  const cls=CLASSES.find(c=>c.code===curClass);
+  const data={date,className:cls?cls.name:"",items,updatedAt:Date.now(),updatedBy:currentUser.email||currentUser.uid};
+  const path="publicSite/diary/"+curClass+"/"+date;
+  $("saveBtn").disabled=true; $("msg").className="msg"; $("msg").textContent="সংরক্ষণ হচ্ছে...";
+  try{
+    if(navigator.onLine===false) throw new Error("offline");
+    await set(ref(db,path),data);
+    $("msg").className="msg good"; $("msg").textContent="✅ সংরক্ষণ হয়েছে। নিয়ন্ত্রণ কেন্দ্রে চালু থাকলে অভিভাবকরা দেখতে পাবেন।";
+  }catch(e){
+    const q=queue().filter(x=>x.path!==path); q.push({path,data}); setQueue(q);
+    $("msg").className="msg"; $("msg").textContent="📴 নেট নেই — অফলাইনে জমা রাখা হলো। নেট পেলেই নিজে নিজে পাঠিয়ে দেবে।";
+  }finally{ $("saveBtn").disabled=false; }
+});
+onAuthStateChanged(auth,async(user)=>{
+  currentUser=user;
+  if(!user){ $("gateText").innerHTML="আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a class=\"btn btn-primary\" href=\"index.html\">অ্যাডমিন প্যানেলে যান</a>"; return; }
+  $("gate").hidden=true; $("app").hidden=false;
+  $("fDate").value=todayStr();
+  renderTabs(); loadDay(); flushQueue(); showQueue();
+});
+
+</script>
+</body>
+</html>

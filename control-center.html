@@ -111,6 +111,8 @@ const ITEMS = [
   { key: "fab_whatsapp", name: "ভাসমান WhatsApp বাটন", note: "হোম পেজের ভাসমান WhatsApp বাটন", section: true },
   { key: "feature_countdown", name: "⏳ পরীক্ষার কাউন্টডাউন", note: "হোম পেজে পরীক্ষার বাকি দিন; প্রথমে লুকানো থাকে, চালু করলেই দেখাবে", section: true, defaultHidden: true },
   { key: "feature_best_student", name: "🏆 সেরা ছাত্রের নাম", note: "হোম পেজে সেরা ছাত্রের তালিকা; প্রথমে লুকানো থাকে, চালু করলেই দেখাবে", section: true, defaultHidden: true },
+  { key: "feature_diary", name: "📒 পড়ার ডায়েরি", note: "অভিভাবকদের পড়ার ডায়েরি পেজ; প্রথমে লুকানো থাকে, চালু করলেই দেখাবে", section: true, defaultHidden: true },
+  { key: "feature_leave", name: "📝 ছুটির আবেদন", note: "অভিভাবকদের ছুটির আবেদন পেজ; প্রথমে লুকানো থাকে, চালু করলেই দেখাবে", section: true, defaultHidden: true },
   { key: "feature_fee_reminder", name: "💬 বেতনের মনে করিয়ে দেওয়া WhatsApp", note: "Admin-এর বকেয়া তালিকায় WhatsApp বাটন; পাবলিকে কিছু দেখায় না", section: true, defaultHidden: true }
 ];
 const DEFAULT_TITLE = "শ্রেণির তথ্য এখন বন্ধ আছে";
@@ -191,6 +193,18 @@ function render() {
     if (item.key === "feature_best_student") {
       const writeLink = el("a", "btn btn-gold", "🏆 সেরা ছাত্রের নাম লিখুন");
       writeLink.href = "best-student-admin.html";
+      writeLink.style.cssText = "display:inline-block;text-decoration:none;margin-bottom:12px";
+      body.appendChild(writeLink);
+    }
+    if (item.key === "feature_diary") {
+      const writeLink = el("a", "btn btn-gold", "📒 পড়ার ডায়েরি লিখুন");
+      writeLink.href = "diary-admin.html";
+      writeLink.style.cssText = "display:inline-block;text-decoration:none;margin-bottom:12px";
+      body.appendChild(writeLink);
+    }
+    if (item.key === "feature_leave") {
+      const writeLink = el("a", "btn btn-gold", "📝 ছুটির আবেদন দেখুন");
+      writeLink.href = "leave-admin.html";
       writeLink.style.cssText = "display:inline-block;text-decoration:none;margin-bottom:12px";
       body.appendChild(writeLink);
     }
