@@ -69,6 +69,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 </div></div>
 <div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
 <main id="app" hidden>
+  <div class="tip">এটা <b>অনুশীলনী</b> পরীক্ষা — আসল পরীক্ষার নম্বরের সঙ্গে মিশবে না। প্রশ্ন লিখে <b>চালু</b> করুন, তারপর নিয়ন্ত্রণ কেন্দ্রে <b>📝 অনলাইন অনুশীলনী পরীক্ষা</b> চালু করলেই অভিভাবকরা দেখতে পাবেন। ছাত্রদের ফল <b>📊 ফলাফল</b> ট্যাবে জমা হবে।</div>
   <div class="tabs">
     <button type="button" class="tab active" id="tabQ">❓ প্রশ্ন</button>
     <button type="button" class="tab" id="tabR">📊 ফলাফল</button>
@@ -94,7 +95,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
     </div></section>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px">
       <b id="qCount" style="color:var(--deep)"></b>
-      <button type="button" class="btn btn-gold" id="seedBtn" hidden>🌱 নমুনা ৫টি প্রশ্ন বসান</button>
+      <button type="button" class="btn btn-gold" id="seedBtn" hidden>📚 বইয়ের প্রশ্ন বসান (৩০টি)</button>
+      <span class="msg good" id="seedNote" hidden>📚 বইয়ের ৩০টি প্রশ্ন বসানো আছে</span>
     </div>
     <div id="qList"><p class="hint">লোড হচ্ছে...</p></div>
   </section>
@@ -134,13 +136,40 @@ const auth = getAuth(app);
 const $ = (id) => document.getElementById(id);
 const CLASSES=[{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"}];
 const SUBJECTS={c0:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা"],c1:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা","কায়দা"],c2:["বাংলা","ইংরেজি","গণিত","আরবি লিখা","ইসলাম শিক্ষা","কুরআন মাজীদ","উর্দু ও সাধারণ জ্ঞান"],c3:["বাংলা","ইংরেজি","গণিত","আরবি লিখা ও শিক্ষা","ইসলাম শিক্ষা","কুরআন মাজীদ ও তাজবীদ","উর্দু ও সাধারণ জ্ঞান"]};
-const SAMPLE=[
- {q:"স্বরবর্ণ কয়টি?",options:["৯টি","১০টি","১১টি","১২টি"],answer:2},
- {q:"কোনটি স্বরবর্ণ?",options:["ক","ই","ত","ম"],answer:1},
- {q:"স্বরচিহ্ন কয়টি?",options:["৮টি","৯টি","১০টি","১১টি"],answer:2},
- {q:"আকার কোনটি?",options:["ি","া","ু","ে"],answer:1},
- {q:"মাত্রাবিহীন বর্ণ কোনটি?",options:["অ","ক","এ","ত"],answer:2}
+/* প্রথম শ্রেণি নূরানী বাংলা শিক্ষা বইয়ের পাঠ থেকে বানানো ৩০টি প্রশ্ন */
+const BOOK_QUESTIONS=[
+ {q:"স্বরবর্ণ কয়টি?",options:["৯টি", "১০টি", "১১টি", "১২টি"],answer:2},
+ {q:"কোনটি স্বরবর্ণ?",options:["ক", "ই", "ত", "ম"],answer:1},
+ {q:"স্বরচিহ্ন কয়টি?",options:["৮টি", "৯টি", "১০টি", "১১টি"],answer:2},
+ {q:"আকার কোনটি?",options:["ি", "া", "ু", "ে"],answer:1},
+ {q:"মাত্রাবিহীন বর্ণ কোনটি?",options:["অ", "ক", "এ", "ত"],answer:2},
+ {q:"অর্ধ মাত্রাযুক্ত বর্ণ কয়টি?",options:["৮টি", "১০টি", "১১টি", "৩২টি"],answer:0},
+ {q:"“মিথ্যা কথা ___।” শূন্যস্থানে কী হবে?",options:["বলবো", "বলবো না", "শুনবো", "লিখবো"],answer:1},
+ {q:"ইকার কোনটি?",options:["া", "ী", "ি", "ু"],answer:2},
+ {q:"“ী” কোন স্বরচিহ্ন?",options:["ইকার", "ঈকার", "উকার", "একার"],answer:1},
+ {q:"ক + আ = ?",options:["কি", "কু", "কে", "কা"],answer:3},
+ {q:"“আযান দাও, ___ পড়ো।” শূন্যস্থানে কী হবে?",options:["নামাজ", "খেলা", "ঘুম", "বাজার"],answer:0},
+ {q:"“শাপলা আছে ___ জলে।” শূন্যস্থানে কী হবে?",options:["নদীর", "বিলের", "পুকুরের", "সাগরের"],answer:1},
+ {q:"“নৌকা” শব্দে কোন কার আছে?",options:["আকার", "ইকার", "ঔকার", "একার"],answer:2},
+ {q:"“কৃষক” শব্দে কোন কার আছে?",options:["ঋকার", "উকার", "ওকার", "ঐকার"],answer:0},
+ {q:"অ দিয়ে কোন শব্দটি হয়?",options:["কলা", "অজু", "খাতা", "গাছ"],answer:1},
+ {q:"ঈ দিয়ে কোন শব্দটি হয়?",options:["ইট", "আম", "ঈদ", "উট"],answer:2},
+ {q:"ক দিয়ে কোন শব্দটি হয়?",options:["কলম", "খাতা", "গরম", "ঘর"],answer:0},
+ {q:"আমাদের জাতীয় পাখি কোনটি?",options:["শালিক", "দোয়েল", "কবুতর", "ময়ূর"],answer:1},
+ {q:"আমাদের জাতীয় ফুল কোনটি?",options:["গোলাপ", "জবা", "শাপলা", "বকুল"],answer:2},
+ {q:"আমাদের জাতীয় মাছ কোনটি?",options:["রুই", "কাতলা", "পুঁটি", "ইলিশ"],answer:3},
+ {q:"ধান থেকে কী হয়?",options:["চাল", "আটা", "তেল", "চিনি"],answer:0},
+ {q:"পাট দেশের কোন ফসল?",options:["সবুজ", "সোনালী", "লাল", "সাদা"],answer:1},
+ {q:"আমাদের দেশের নাম কী?",options:["ভারত", "পাকিস্তান", "বাংলাদেশ", "নেপাল"],answer:2},
+ {q:"বাংলাদেশের রাজধানী কোনটি?",options:["খুলনা", "ঢাকা", "রাজশাহী", "সিলেট"],answer:1},
+ {q:"আমাদের জাতীয় কবির নাম কী?",options:["জসীম উদ্দীন", "রবীন্দ্রনাথ", "কাজী নজরুল ইসলাম", "ফররুখ আহমদ"],answer:2},
+ {q:"বাংলাদেশ কত সালে স্বাধীনতা লাভ করে?",options:["১৯৫২ সালে", "১৯৭১ সালে", "১৯৪৭ সালে", "২০০০ সালে"],answer:1},
+ {q:"প্রথম নবী কে?",options:["হযরত মুহাম্মদ (সা.)", "হযরত আদম (আ.)", "হযরত ইব্রাহিম (আ.)", "হযরত মুসা (আ.)"],answer:1},
+ {q:"সর্বশেষ নবী কে?",options:["হযরত আদম (আ.)", "হযরত ঈসা (আ.)", "হযরত মুহাম্মদ (সা.)", "হযরত নূহ (আ.)"],answer:2},
+ {q:"আমাদের নবীজির পিতার নাম কী?",options:["আব্দুল্লাহ", "আবু তালিব", "হামজা", "আব্বাস"],answer:0},
+ {q:"“মামার বাড়ি” কবিতাটি কার লেখা?",options:["কাজী নজরুল ইসলাম", "জসীম উদ্দীন", "রবীন্দ্রনাথ", "ফররুখ আহমদ"],answer:1}
 ];
+const SAMPLE=BOOK_QUESTIONS;
 function bn(s){ return String(s).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[d]); }
 let curClass="c1", curSubject="বাংলা", node={published:false,questions:[]}, editIdx=-1, allResults={};
 function nodePath(){ return "publicSite/practiceExam/"+curClass+"/"+curSubject; }
@@ -201,7 +230,10 @@ function renderNode(){
   $("pubState").textContent=(node.published?"🟢 চালু আছে":"🔒 বন্ধ আছে")+" — "+className(curClass)+" · "+curSubject+" ("+bn(qs.length)+"টি প্রশ্ন)";
   $("pubBtn").textContent=node.published?"বন্ধ করুন":"চালু করুন";
   $("qCount").textContent="প্রশ্নের তালিকা ("+bn(qs.length)+"টি)";
-  $("seedBtn").hidden=!(curClass==="c1"&&curSubject==="বাংলা"&&qs.length===0);
+  const bookMissing=BOOK_QUESTIONS.filter(b=>!qs.some(x=>x.q===b.q)).length;
+  $("seedBtn").hidden=!(curClass==="c1"&&curSubject==="বাংলা"&&bookMissing>0);
+  $("seedBtn").textContent="📚 বইয়ের প্রশ্ন বসান ("+bn(bookMissing)+"টি বাকি)";
+  $("seedNote").hidden=!(curClass==="c1"&&curSubject==="বাংলা"&&bookMissing===0);
   const host=$("qList"); host.textContent="";
   if(!qs.length){
     const p=document.createElement("p"); p.className="hint";
@@ -280,12 +312,39 @@ async function togglePublish(){
   renderNode();
 }
 async function seedSample(){
-  node.questions=SAMPLE.map(s=>({q:s.q,options:[...s.options],answer:s.answer}));
-  node.published=false;
+  const existing=node.questions||[];
+  const fresh=BOOK_QUESTIONS.filter(b=>!existing.some(x=>x.q===b.q))
+    .map(b=>({q:b.q,options:[...b.options],answer:b.answer}));
+  if(!fresh.length){ showMsg("qMsg","বইয়ের ৩০টি প্রশ্নই আগেই বসানো আছে।",true); return; }
+  const wasEmpty=existing.length===0;
+  node.questions=existing.concat(fresh);
+  node.published=true;
   try{ await saveNode(); }
-  catch(e){ showMsg("qMsg","নমুনা প্রশ্ন বসানো যায়নি। নেট দেখে আবার চেষ্টা করুন।",false); await loadNode(); return; }
-  showMsg("qMsg","✅ নমুনা ৫টি প্রশ্ন বসেছে (বন্ধ অবস্থায়)। দেখে বদলে বা মুছে, তারপর চালু করুন।",true);
+  catch(e){ showMsg("qMsg","বইয়ের প্রশ্ন বসানো যায়নি। নেট দেখে আবার চেষ্টা করুন।",false); await loadNode(); return; }
+  showMsg("qMsg","✅ বইয়ের "+bn(fresh.length)+"টি প্রশ্ন বসেছে ও চালু হয়েছে।",true);
   renderNode();
+}
+
+/* বইয়ের প্রশ্ন নিজে নিজে বসানো: Admin খুললেই প্রথম শ্রেণির বাংলায়
+   ৩০টি প্রশ্ন না থাকলে বসিয়ে চালু করে দেওয়া হয়, বাটনে চাপ লাগে না।
+   নিজের লেখা প্রশ্ন মুছে না, একই প্রশ্ন দুইবার বসে না। */
+let autoSeedDone=false;
+async function autoSeedBook(){
+  if(autoSeedDone) return; autoSeedDone=true;
+  const path="publicSite/practiceExam/c1/বাংলা";
+  try{
+    const snap=await get(ref(db,path));
+    const v=snap.exists()?snap.val():null;
+    const existing=(v&&Array.isArray(v.questions))?v.questions:[];
+    const fresh=BOOK_QUESTIONS.filter(b=>!existing.some(x=>x.q===b.q))
+      .map(b=>({q:b.q,options:[...b.options],answer:b.answer}));
+    if(!fresh.length && v && v.published) return;
+    await set(ref(db,path),{
+      published:true, subject:"বাংলা",
+      questions:existing.concat(fresh), updatedAt:Date.now()
+    });
+    if(curClass==="c1"&&curSubject==="বাংলা") await loadNode();
+  }catch(e){ /* নেট না থাকলে পাবলিক পেজের তৈরি প্রশ্নেই পরীক্ষা চলবে */ }
 }
 
 /* ---------- ফলাফল ---------- */
@@ -358,13 +417,13 @@ function showPane(which){
   $("tabQ").classList.toggle("active",which==="q");
   $("tabR").classList.toggle("active",which==="r");
 }
-window.__practiceAdmin={validateQuestion,SAMPLE,prettyTime,
+window.__practiceAdmin={validateQuestion,SAMPLE,BOOK_QUESTIONS,seedSample,autoSeedBook,prettyTime,
   setNode:(n)=>{node=n;},getNode:()=>node,setResults:(r)=>{allResults=r;},
   resultEntries,filteredResults,renderNode,renderResults,readForm,resetForm,renderOptInputs};
 onAuthStateChanged(auth,(user)=>{
   if(!user){ $("gateText").innerHTML="আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a class=\"btn btn-primary\" href=\"index.html\">অ্যাডমিন প্যানেলে যান</a>"; return; }
   $("gate").hidden=true; $("app").hidden=false;
-  renderCls(); renderSubjects(); resetForm(); loadNode(); fillResultFilters();
+  renderCls(); renderSubjects(); resetForm(); loadNode(); autoSeedBook(); fillResultFilters();
   $("subjectSel").addEventListener("change",()=>{ curSubject=$("subjectSel").value; editIdx=-1; loadNode(); });
   $("saveQBtn").addEventListener("click",saveQuestion);
   $("cancelEditBtn").addEventListener("click",resetForm);
