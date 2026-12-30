@@ -2686,7 +2686,20 @@ table.due-table td.name-cell {
 
 }
 
-    </style>
+    
+        /* ভর্তি আবেদন উপরের সারিতে (রুটিনের পরে) — মোবাইলে দুই সারিই ফিট */
+        .new-update .admission-apps-top{font-family:'Hind Siliguri',sans-serif;color:#f123c5;font-size:20px;cursor:pointer;white-space:nowrap}
+        .new-update .admission-apps-top.active{background:var(--gold);border-color:var(--gold);color:var(--green-deep);font-weight:700}
+        @media (max-width:768px){
+            .new-update{overflow-x:visible !important;align-items:stretch !important}
+            .new-update > div{flex:1 1 0 !important;min-width:0}
+            .new-update .ay-bay{width:100%;height:100%;text-align:center;padding:4px 2px !important;display:flex;align-items:center;justify-content:center;margin:0}
+            .new-update .ay-bay a{font-size:.60rem !important;white-space:normal;line-height:1.15;display:block}
+            .new-update .admission-apps-top{font-size:.60rem !important;white-space:normal;line-height:1.15;min-height:0}
+            .tabs{overflow-x:visible !important;flex-wrap:nowrap}
+            .tabs .tab-btn{flex:1 1 0;min-width:0;padding:6px 4px;font-size:.70rem}
+        }
+</style>
 
     <style>
       body.auth-locked > :not(#login-screen) { display: none !important; }
@@ -3231,6 +3244,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                 <a class="control-menu-link" href="diary-admin.html">📒 পড়ার ডায়েরি</a>
                 <a class="control-menu-link" href="leave-admin.html">📝 ছুটির আবেদন</a>
                 <a class="control-menu-link" href="message-center.html">📨 বার্তা কেন্দ্র</a>
+                <a class="control-menu-link" href="practice-admin.html">📝 অনুশীলনী পরীক্ষা</a>
                 <button type="button" id="openSiteContentBtn">🌐 সাইট কনটেন্ট সম্পাদনা</button>
                 <button type="button" id="openVisitorRecordsBtn">👥 ভিজিটরদের তথ্য দেখুন</button>
                 <button  type="button" id="openFeedbackRecordsBtn">💬 মতামতগুলো দেখুন</button>
@@ -3260,13 +3274,20 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                 <div>
                     <h1 class="ay-bay"><a href="#" onclick="document.querySelector('.tab-btn[data-tab=\'routine\']').click(); return false;">পরীক্ষার রুটিন</a></h1>
                 </div>
+                <div>
+                    <button class="tab-btn ay-bay admission-apps-top" data-tab="admission-apps" type="button">📨 ভর্তি আবেদন <span id="admAppBadge" style="display:none;background:#c0392b;color:#fff;border-radius:10px;padding:0 7px;font-size:.8em;margin-left:4px"></span></button>
+                </div>
               
             </div>
         </div>
 
         <div class="tabs">
 
-            <button class="tab-btn active" data-tab="fees">
+            <button class="tab-btn active" data-tab="home">
+                🏠 হোম
+            </button>
+
+            <button class="tab-btn" data-tab="fees">
                 বেতন খাতা
             </button>
 
@@ -3280,10 +3301,6 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
             <button class="tab-btn" data-tab="online-payments">
                 অনলাইন পেমেন্ট খাতা
-            </button>
-
-            <button class="tab-btn" data-tab="admission-apps">
-                📨 ভর্তি আবেদন <span id="admAppBadge" style="display:none;background:#c0392b;color:#fff;border-radius:10px;padding:0 7px;font-size:.8em;margin-left:4px"></span>
             </button>
 
             <button class="tab-btn" data-tab="attendance">
@@ -3310,6 +3327,20 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
     <button class="tab-btn" data-tab="results" hidden style="display:none" tabindex="-1" aria-hidden="true">পরীক্ষার ফলাফল</button>
 
     <main>
+
+        <!-- ================= HOME (শুধু স্মরণিকা) ================= -->
+        <section class="panel active" id="panel-home">
+    <section class="reminderCard" aria-label="আজকের স্মরণিকা" style="margin:14px 0 4px">
+      <div style="background:linear-gradient(135deg,#fffdf3,#fff);border:1.5px solid #e3c65a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(15,61,46,.08)">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h2 style="margin:0;font:700 1rem 'Noto Serif Bengali',serif;color:#0f3d2e">🔔 আজকের স্মরণিকা</h2>
+          <span class="reminderDate" style="font-size:.78rem;color:#5f6b62;font-weight:600"></span>
+          <button type="button" class="reminderRefresh" style="margin-left:auto;font:inherit;font-size:.76rem;font-weight:700;border:1px solid #cfd8cf;background:#fff;color:#0f3d2e;border-radius:999px;padding:5px 11px;cursor:pointer">🔄 হালনাগাদ</button>
+        </div>
+        <div class="reminderBody" style="font-size:.85rem;color:#5f6b62">স্মরণিকা আনা হচ্ছে...</div>
+      </div>
+    </section>
+        </section>
 
         <!-- ================= EXAM RESULTS (Result Builder V2) ================= -->
         <section class="panel" id="panel-results">
@@ -3631,16 +3662,6 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
             </div>
 
-    <section class="reminderCard" aria-label="আজকের স্মরণিকা" style="margin:14px 0 4px">
-      <div style="background:linear-gradient(135deg,#fffdf3,#fff);border:1.5px solid #e3c65a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(15,61,46,.08)">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <h2 style="margin:0;font:700 1rem 'Noto Serif Bengali',serif;color:#0f3d2e">🔔 আজকের স্মরণিকা</h2>
-          <span class="reminderDate" style="font-size:.78rem;color:#5f6b62;font-weight:600"></span>
-          <button type="button" class="reminderRefresh" style="margin-left:auto;font:inherit;font-size:.76rem;font-weight:700;border:1px solid #cfd8cf;background:#fff;color:#0f3d2e;border-radius:999px;padding:5px 11px;cursor:pointer">🔄 হালনাগাদ</button>
-        </div>
-        <div class="reminderBody" style="font-size:.85rem;color:#5f6b62">স্মরণিকা আনা হচ্ছে...</div>
-      </div>
-    </section>
         </section>
 
         <!-- ================= SMS CENTRE (নোটিশ + তাগাদা) ================= -->
@@ -3998,7 +4019,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
         <!-- ================= FEE REGISTER ================= -->
 
-        <section class="panel active" id="panel-fees">
+        <section class="panel" id="panel-fees">
             <div class="ledger-backrow">
                 <button type="button" class="ledger-back" id="ledgerBackBtn" aria-label="সব শ্রেণিতে ফিরুন" title="সব শ্রেণিতে ফিরুন">← সব শ্রেণিতে ফিরুন</button>
                 <nav class="ledger-switch" id="ledgerSwitch" aria-label="শ্রেণি পরিবর্তন"></nav>
@@ -4056,16 +4077,6 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
             </div>
 
-    <section class="reminderCard" aria-label="আজকের স্মরণিকা" style="margin:14px 0 4px">
-      <div style="background:linear-gradient(135deg,#fffdf3,#fff);border:1.5px solid #e3c65a;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(15,61,46,.08)">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <h2 style="margin:0;font:700 1rem 'Noto Serif Bengali',serif;color:#0f3d2e">🔔 আজকের স্মরণিকা</h2>
-          <span class="reminderDate" style="font-size:.78rem;color:#5f6b62;font-weight:600"></span>
-          <button type="button" class="reminderRefresh" style="margin-left:auto;font:inherit;font-size:.76rem;font-weight:700;border:1px solid #cfd8cf;background:#fff;color:#0f3d2e;border-radius:999px;padding:5px 11px;cursor:pointer">🔄 হালনাগাদ</button>
-        </div>
-        <div class="reminderBody" style="font-size:.85rem;color:#5f6b62">স্মরণিকা আনা হচ্ছে...</div>
-      </div>
-    </section>
         </section>
 
                 <!-- ================= ONLINE PAYMENT REGISTER (নতুন) ================= -->
@@ -4745,6 +4756,15 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
     setTimeout(function(){ waitReady(tries+1); },500);
   }
   document.querySelectorAll(".reminderRefresh").forEach(function(btn){ btn.addEventListener("click",load); });
+  /* নিচের 🏠 হোম বাটন এখন স্মরণিকার হোম পেজেই নেবে (আগে বেতন খাতায় যেত) */
+  document.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest('[data-bnav="home"]'):null;
+    if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var t=document.querySelector('.tab-btn[data-tab="home"]'); if(t) t.click();
+    document.querySelectorAll("[data-bnav]").forEach(function(x){ x.classList.toggle("on",x===b); });
+    window.scrollTo({top:0,behavior:"smooth"});
+  },true);
   if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){waitReady(0);});
   else waitReady(0);
 })();
