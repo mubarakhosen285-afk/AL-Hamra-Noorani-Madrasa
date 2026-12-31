@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>সিস্টেম টেস্ট — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif;line-height:1.3}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:14px 12px 60px}
+.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:12px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:14px}
+.bigbtn{display:block;width:100%;font:inherit;font-weight:800;font-size:1.1rem;background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;border:2px solid var(--gold);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 6px 18px rgba(15,61,46,.25)}
+.bigbtn:disabled{opacity:.6;cursor:wait}
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.sumbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.sumbox b{font-size:1.35rem;color:var(--deep)}.sumbox span{font-size:.78rem;color:var(--mut)}
+#summary{display:none;border-radius:14px;padding:14px;font-weight:700;margin-bottom:14px;font-size:1rem}
+#summary.good{display:block;background:#e1f4e8;border:1px solid #b6dfc6;color:#14573a}
+#summary.bad{display:block;background:#fff1f1;border:1px solid #efcaca;color:var(--red)}
+#summary.warn{display:block;background:#fff8e1;border:1px solid #e8d9a0;color:#5b4e14}
+.group{font:700 1rem 'Noto Serif Bengali',serif;color:var(--deep);margin:18px 0 8px}
+.chk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;min-height:56px}
+.chk .ic{font-size:1.15rem;flex:0 0 28px;text-align:center}
+.chk b{display:block;font-size:.93rem;color:var(--deep)}
+.chk p{margin:0;font-size:.83rem;color:var(--mut)}
+.chk.fail{border-color:#efcaca;background:#fff8f8}.chk.warn{border-color:#e8d9a0;background:#fffdf3}
+.btn{font:inherit;font-weight:700;font-size:.88rem;border:1px solid #cfd8cf;background:#fff;color:var(--deep);border-radius:10px;padding:10px 16px;cursor:pointer}
+.manual{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:20px}
+.manual h2{margin:0 0 8px;font:700 1.05rem 'Noto Serif Bengali',serif;color:var(--deep)}
+.manual ol{margin:6px 0;padding-left:22px}.manual li{margin-bottom:8px;font-size:.9rem}
+.manual a{color:var(--green);font-weight:700}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}#gate a{display:inline-block;margin-top:12px;text-decoration:none;color:var(--deep);background:var(--gold);padding:9px 16px;border-radius:10px;font-weight:700}
+.spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:560px){.back{padding:7px 10px}.sumbox b{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>🩺 সিস্টেম টেস্ট</h1><p>এক ক্লিকে সব ঠিক আছে কিনা দেখুন</p></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+<main id="app" hidden>
+  <div class="tip">এই পরীক্ষা শুধু <b>পড়ে</b> দেখে — কোনো তথ্য বদলায় না, নতুন তথ্যও জমা দেয় না। তাই নিশ্চিন্তে যতবার খুশি চালাতে পারবেন।</div>
+  <button type="button" class="bigbtn" id="runBtn">🩺 সব পরীক্ষা করো</button>
+  <div class="sumgrid">
+    <div class="sumbox"><b id="cntOk">—</b><span>✅ ঠিক আছে</span></div>
+    <div class="sumbox"><b id="cntWarn">—</b><span>⚠️ খেয়াল করুন</span></div>
+    <div class="sumbox"><b id="cntFail">—</b><span>❌ সমস্যা</span></div>
+  </div>
+  <div id="summary"></div>
+  <div id="results"></div>
+  <p><button type="button" class="btn" id="copyBtn" hidden>📋 রিপোর্ট কপি করুন (AHNM-কে পাঠাতে)</button> <span id="copyMsg" style="font-size:.85rem;font-weight:600"></span></p>
+
+  <section class="manual">
+    <h2>✋ হাতে করে ৩টা পরীক্ষা</h2>
+    <p style="font-size:.9rem;margin:4px 0">ফর্ম জমা দেওয়ার পরীক্ষা নিজে নিজে করা যায় না, করলে ভুয়া তথ্য জমা হয়ে যাবে। তাই এই ৩টা মাঝে মাঝে নিজে করে দেখবেন:</p>
+    <ol>
+      <li>পাবলিক সাইট থেকে <a href="https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/leave.html" target="_blank" rel="noopener">ছুটির আবেদন</a> একটা পাঠান → Admin-এর ছুটির আবেদনে এসেছে কিনা দেখুন, তারপর মুছে দিন।</li>
+      <li>পাবলিক সাইটে <a href="https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/practice.html" target="_blank" rel="noopener">অনুশীলনী পরীক্ষা</a> দিয়ে দেখুন → Admin-এর অনুশীলনী ফলে এসেছে কিনা দেখুন।</li>
+      <li>পাবলিক সাইট খুলে হোম পেজ, ফলাফল আর রুটিন চোখে দেখে নিন ঠিকমতো দেখাচ্ছে কিনা।</li>
+    </ol>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+const $ = (id) => document.getElementById(id);
+const PUBLIC_BASE = "https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/";
+const TIMEOUT = 8000;
+let currentUser = null;
+let report = [];
+
+function bn(n){ return String(n).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+function withTimeout(p, ms){
+  return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), ms||TIMEOUT))]);
+}
+async function readPath(path){
+  const snap = await withTimeout(get(ref(db, path)));
+  return snap.exists() ? snap.val() : null;
+}
+function countOf(v){ return v && typeof v === "object" ? Object.keys(v).length : 0; }
+function dhakaToday(){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+
+const PUBLIC_PAGES = [
+  ["index.html","হোম পেজ"],["results.html","ফলাফল পেজ"],["routine.html","রুটিন পেজ"],
+  ["silebas.html","সিলেবাস পেজ"],["diary.html","পড়ার ডায়েরি পেজ"],["leave.html","ছুটির আবেদন পেজ"],
+  ["practice.html","অনুশীলনী পরীক্ষা পেজ"],["chat.html","AI চ্যাট পেজ"],["apply.html","ভর্তি আবেদন পেজ"],
+  ["payment.html","অনলাইন পেমেন্ট পেজ"],["hajira.html","হাজিরা পেজ"],["fee.html","বেতন পেজ"]
+];
+
+function makeChecks(){
+  const checks = [];
+  const add = (group, name, fn) => checks.push({group, name, fn});
+
+  add("🔐 লগইন ও মূল তথ্য", "Admin লগইন", async () => {
+    if(!currentUser) return {st:"fail", msg:"লগইন নেই। আগে অ্যাডমিন প্যানেলে লগইন করুন।"};
+    return {st:"ok", msg:"লগইন ঠিক আছে (" + (currentUser.email||"Admin") + ")।"};
+  });
+  add("🔐 লগইন ও মূল তথ্য", "ছাত্রদের মূল তথ্য (madrasaData)", async () => {
+    const v = await readPath("madrasaData");
+    if(!v) return {st:"fail", msg:"তথ্য পাওয়া যায়নি। Rules বা ডাটাবেজে সমস্যা হতে পারে।"};
+    const students = Object.keys(v).filter(k=>k.indexOf("student:")===0).length;
+    if(students===0) return {st:"warn", msg:"তথ্য আছে, কিন্তু ছাত্রের রেকর্ড পাওয়া যায়নি।"};
+    return {st:"ok", msg:"মোট " + bn(students) + " জন ছাত্রের তথ্য পড়া যাচ্ছে।"};
+  });
+
+  for(const [file,label] of PUBLIC_PAGES){
+    add("🌐 পাবলিক পেজ", label, async () => {
+      try{
+        await withTimeout(fetch(PUBLIC_BASE+file, {mode:"no-cors", cache:"no-store"}));
+        return {st:"ok", msg:"পেজে পৌঁছানো যাচ্ছে। (ভেতরের লেখা এই পরীক্ষায় দেখা যায় না, মাঝে মাঝে চোখে দেখে নেবেন।)"};
+      }catch(e){
+        return {st:"fail", msg:"পেজে পৌঁছানো যাচ্ছে না। ইন্টারনেট বা GitHub-এ সমস্যা হতে পারে।"};
+      }
+    });
+  }
+
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "নিয়ন্ত্রণ কেন্দ্রের সেটিং", async () => {
+    const v = await readPath("publicSite/control");
+    if(!v) return {st:"warn", msg:"সেটিং পাওয়া যায়নি। সবকিছু সাধারণ অবস্থায় চলবে।"};
+    const items = (v.items && typeof v.items==="object") ? v.items : {};
+    let on=0, off=0, hidden=0;
+    for(const k of Object.keys(items)){
+      const m = items[k] && items[k].mode;
+      if(m==="on") on++; else if(m==="off") off++; else if(m==="hidden") hidden++;
+    }
+    const notice = v.noticeOn ? "বিশেষ বার্তা চালু আছে।" : "বিশেষ বার্তা বন্ধ আছে।";
+    return {st:"ok", msg:"চালু " + bn(on) + "টি, বন্ধ " + bn(off) + "টি, লুকানো " + bn(hidden) + "টি। " + notice};
+  });
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "ফলাফলের তথ্য", async () => {
+    const v = await readPath("publicResultsMeta");
+    return v ? {st:"ok", msg:"ফলাফলের তথ্য পড়া যাচ্ছে।"} : {st:"warn", msg:"ফলাফল এখনো প্রকাশ করা হয়নি বা তথ্য নেই।"};
+  });
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "পরীক্ষার রুটিন", async () => {
+    const v = await readPath("publicExamRoutine");
+    return v ? {st:"ok", msg:"রুটিনের তথ্য পড়া যাচ্ছে।"} : {st:"warn", msg:"রুটিন এখনো দেওয়া হয়নি বা তথ্য নেই।"};
+  });
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "নোটিস", async () => {
+    const v = await readPath("publicNotices");
+    return {st:"ok", msg: v ? ("মোট " + bn(countOf(v)) + "টি নোটিস আছে।") : "কোনো নোটিস নেই, এটা স্বাভাবিক হতে পারে।"};
+  });
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "সিলেবাস", async () => {
+    const v = await readPath("publicSite/syllabus");
+    if(!v) return {st:"warn", msg:"সিলেবাসের তথ্য নেই।"};
+    let pub=0;
+    for(const k of Object.keys(v)){ if(v[k] && v[k].published) pub++; }
+    return {st:"ok", msg: bn(countOf(v)) + " শ্রেণির সিলেবাস আছে, প্রকাশিত " + bn(pub) + "টি।"};
+  });
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "পাবলিক হাজিরা", async () => {
+    const v = await readPath("publicAttendance/" + dhakaToday());
+    return v ? {st:"ok", msg:"আজকের হাজিরা পাবলিকে প্রকাশিত আছে।"} : {st:"warn", msg:"আজকের হাজিরা পাবলিকে প্রকাশিত নেই। হাজিরা নেওয়ার পর প্রকাশ করলে দেখাবে।"};
+  });
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "AI শেখানো পাঠ", async () => {
+    const v = await readPath("aiLessons");
+    if(!v) return {st:"warn", msg:"কোনো AI পাঠ শেখানো হয়নি।"};
+    let en=0; for(const k of Object.keys(v)){ if(v[k] && v[k].enabled) en++; }
+    return {st: en>0?"ok":"warn", msg:"মোট " + bn(countOf(v)) + "টি পাঠ, চালু " + bn(en) + "টি।"};
+  });
+  add("📡 পাবলিক তথ্য (ডাটাবেজ)", "অনলাইন পেমেন্ট সেটিং", async () => {
+    const v = await readPath("onlinePaymentSettings");
+    if(!v) return {st:"warn", msg:"পেমেন্ট সেটিং পাওয়া যায়নি।"};
+    return v.enabled ? {st:"ok", msg:"অনলাইন পেমেন্ট চালু আছে।"} : {st:"warn", msg:"অনলাইন পেমেন্ট বন্ধ রাখা আছে।"};
+  });
+
+  const adminReads = [
+    ["leaveApplications","ছুটির আবেদন (Admin অনুমতি)"],
+    ["practiceResults","অনুশীলনী ফল (Admin অনুমতি)"],
+    ["admissionApplications","ভর্তি আবেদন (Admin অনুমতি)"],
+    ["onlinePayments","অনলাইন পেমেন্ট আবেদন (Admin অনুমতি)"]
+  ];
+  for(const [path,label] of adminReads){
+    add("🛡️ Admin অনুমতি (Rules)", label, async () => {
+      const v = await readPath(path);
+      return {st:"ok", msg:"পড়া যাচ্ছে, মোট " + bn(countOf(v)) + "টি রেকর্ড আছে। Rules ঠিকমতো Admin-কে অনুমতি দিচ্ছে।"};
+    });
+  }
+
+  add("📅 আজকের অবস্থা", "আজকের হাজিরা নেওয়া হয়েছে কিনা", async () => {
+    const v = await readPath("attendance/" + dhakaToday());
+    return v ? {st:"ok", msg:"আজকের হাজিরা নেওয়া হয়েছে (" + bn(countOf(v)) + " শ্রেণি)।"}
+             : {st:"warn", msg:"আজকের হাজিরা এখনো নেওয়া হয়নি, বা আজ ছুটির দিন।"};
+  });
+  add("📅 আজকের অবস্থা", "আজকের পড়ার ডায়েরি", async () => {
+    const v = await readPath("publicSite/diary");
+    const today = dhakaToday();
+    let found = 0;
+    if(v) for(const c of Object.keys(v)){ if(v[c] && v[c][today]) found++; }
+    return found>0 ? {st:"ok", msg:"আজ " + bn(found) + " শ্রেণির ডায়েরি দেওয়া হয়েছে।"}
+                   : {st:"warn", msg:"আজকের ডায়েরি এখনো দেওয়া হয়নি।"};
+  });
+
+  add("📱 এই ডিভাইস", "ইন্টারনেট সংযোগ", async () => {
+    return navigator.onLine ? {st:"ok", msg:"ইন্টারনেট আছে।"} : {st:"fail", msg:"ইন্টারনেট নেই। সংযোগ এলে আবার পরীক্ষা করুন।"};
+  });
+  add("📱 এই ডিভাইস", "অ্যাপের সংস্করণ (Service Worker)", async () => {
+    if(!("serviceWorker" in navigator)) return {st:"warn", msg:"এই ব্রাউজারে Service Worker নেই।"};
+    const reg = await withTimeout(navigator.serviceWorker.getRegistration());
+    if(!reg) return {st:"warn", msg:"Service Worker চালু নেই। পেজ রিফ্রেশ করে দেখুন।"};
+    let keys = [];
+    try{ keys = await caches.keys(); }catch(e){}
+    const ver = keys.filter(k=>/v1\.12\./.test(k)).join(", ");
+    return {st:"ok", msg:"চালু আছে" + (ver ? " (" + ver + ")" : "") + "।"};
+  });
+
+  return checks;
+}
+
+async function runAll(){
+  const btn = $("runBtn");
+  btn.disabled = true;
+  btn.innerHTML = "<span class=\"spin\">⏳</span> পরীক্ষা চলছে...";
+  $("summary").className = ""; $("summary").textContent = "";
+  $("copyBtn").hidden = true; $("copyMsg").textContent = "";
+  report = [];
+  const box = $("results");
+  box.innerHTML = "";
+  const checks = makeChecks();
+  let ok=0, warn=0, fail=0, lastGroup = "";
+  const problems = [];
+  for(const c of checks){
+    if(c.group !== lastGroup){
+      lastGroup = c.group;
+      const h = document.createElement("div");
+      h.className = "group"; h.textContent = c.group;
+      box.appendChild(h);
+    }
+    const row = document.createElement("div");
+    row.className = "chk";
+    row.innerHTML = "<div class=\"ic\"><span class=\"spin\">⏳</span></div><div><b></b><p>পরীক্ষা চলছে...</p></div>";
+    row.querySelector("b").textContent = c.name;
+    box.appendChild(row);
+    let res;
+    try{ res = await c.fn(); }
+    catch(e){
+      const denied = e && /permission|denied/i.test(String(e.message||e.code||""));
+      res = {st:"fail", msg: denied
+        ? "অনুমতি পাওয়া যাচ্ছে না। Firebase Rules-এ সমস্যা হতে পারে।"
+        : (String(e && e.message)==="timeout" ? "সময় শেষ, উত্তর আসেনি। ইন্টারনেট ধীর হতে পারে, আবার চেষ্টা করুন।" : "পরীক্ষা করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।")};
+    }
+    const icon = res.st==="ok" ? "✅" : (res.st==="warn" ? "⚠️" : "❌");
+    row.querySelector(".ic").textContent = icon;
+    row.querySelector("p").textContent = res.msg;
+    if(res.st==="warn") row.classList.add("warn");
+    if(res.st==="fail"){ row.classList.add("fail"); problems.push(c.name); }
+    if(res.st==="ok") ok++; else if(res.st==="warn") warn++; else fail++;
+    $("cntOk").textContent = bn(ok); $("cntWarn").textContent = bn(warn); $("cntFail").textContent = bn(fail);
+    report.push(icon + " " + c.name + ": " + res.msg);
+  }
+  const sum = $("summary");
+  if(fail===0 && warn===0){ sum.className="good"; sum.textContent="🎉 সব ঠিক আছে! মোট " + bn(ok) + "টি পরীক্ষায় সব পাস।"; }
+  else if(fail===0){ sum.className="warn"; sum.textContent="✅ বড় কোনো সমস্যা নেই। " + bn(warn) + "টি জায়গায় খেয়াল করতে বলা হয়েছে (⚠️), সেগুলো স্বাভাবিকও হতে পারে।"; }
+  else{ sum.className="bad"; sum.textContent="❌ " + bn(fail) + "টি সমস্যা পাওয়া গেছে: " + problems.join(", ") + "। নিচের রিপোর্ট কপি করে AHNM-কে পাঠান।"; }
+  report.unshift("🩺 সিস্টেম টেস্ট রিপোর্ট — " + new Date().toLocaleString("bn-BD",{timeZone:"Asia/Dhaka"}),
+                 "সারসংক্ষেপ: ✅ " + bn(ok) + "টি, ⚠️ " + bn(warn) + "টি, ❌ " + bn(fail) + "টি");
+  $("copyBtn").hidden = false;
+  btn.disabled = false;
+  btn.textContent = "🩺 আবার পরীক্ষা করো";
+}
+
+$("copyBtn").addEventListener("click", async () => {
+  const text = report.join("\n");
+  try{ await navigator.clipboard.writeText(text); $("copyMsg").textContent = "✅ কপি হয়েছে"; }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); $("copyMsg").textContent = "✅ কপি হয়েছে"; }
+    catch(e2){ $("copyMsg").textContent = "কপি হয়নি, স্ক্রিনশট পাঠান"; }
+    ta.remove();
+  }
+});
+
+window.__systemTest = {makeChecks, runAll, bn, dhakaToday, countOf, PUBLIC_PAGES,
+  setUser:(u)=>{currentUser=u;}, getReport:()=>report};
+
+onAuthStateChanged(auth,(user)=>{
+  if(!user){ $("gateText").innerHTML = "আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a href=\"index.html\">অ্যাডমিন প্যানেলে যান</a>"; return; }
+  currentUser = user;
+  $("gate").hidden = true; $("app").hidden = false;
+  $("runBtn").addEventListener("click", runAll);
+});
+</script>
+</body>
+</html>

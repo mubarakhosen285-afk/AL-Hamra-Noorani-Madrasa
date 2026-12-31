@@ -3245,6 +3245,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                 <a class="control-menu-link" href="leave-admin.html">📝 ছুটির আবেদন</a>
                 <a class="control-menu-link" href="message-center.html">📨 বার্তা কেন্দ্র</a>
                 <a class="control-menu-link" href="practice-admin.html">📝 অনুশীলনী পরীক্ষা</a>
+                <a class="control-menu-link" href="system-test.html">🩺 সিস্টেম টেস্ট</a>
                 <button type="button" id="openSiteContentBtn">🌐 সাইট কনটেন্ট সম্পাদনা</button>
                 <button type="button" id="openVisitorRecordsBtn">👥 ভিজিটরদের তথ্য দেখুন</button>
                 <button  type="button" id="openFeedbackRecordsBtn">💬 মতামতগুলো দেখুন</button>
@@ -4472,7 +4473,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
   var BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
   var BACKUP_KEY = "alhamra_last_backup_at";
   function bn(n){ return String(n==null?"":n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];}); }
-  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
   function fmtTaka(n){ return "৳" + bn((Number(n)||0).toLocaleString("en-IN")); }
   function dhakaToday(){
     try { return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
@@ -4603,7 +4604,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
     var html=clearHtml+'<div class="rem-grid">'+items.map(function(it){
       var inner="<b>"+it.icon+" "+esc(it.big)+"</b><span>"+esc(it.label)+"</span>";
       var cls="rem-box sev-"+it.sev;
-      if (it.href) return '<a class="'+cls+'" href="'+it.href+'">'+inner+"</a>";
+      if (it.href) return '<a class="'+cls+'" href="'+esc(it.href)+'">'+inner+"</a>";
       if (it.action) return '<button type="button" class="'+cls+'" data-action="'+esc(it.action)+'">'+inner+"</button>";
       return '<button type="button" class="'+cls+'" data-go="'+esc(it.go||"")+'">'+inner+"</button>";
     }).join("")+"</div>";

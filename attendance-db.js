@@ -989,8 +989,17 @@
         return getDb().then(function (db) {
             var F = fbFns();
             if (!db || !F) return { ok: false, reason: 'no-firebase' };
-            return F.get(fbRef(db, 'attendanceHolidays')).then(function (snap) {
+            /* পাবলিক অবস্থার আসল উৎস Firebase-এর পাবলিক কপি (publicSite/holidays) —
+               ডিভাইসের নিজের চিহ্ন নয়। তাই মোবাইলে পাবলিক/সরানো হলে PC-তেও
+               একই অবস্থা দেখাবে। পাবলিক কপি পড়া ব্যর্থ হলে আগের ডিভাইস-চিহ্নই থাকবে।
+               রিফ্রেশে নিজে থেকে আবার পাবলিক করা হয় না (সরানো ছুটি ফিরে আসবে না)। */
+            return Promise.all([
+                F.get(fbRef(db, 'attendanceHolidays')),
+                F.get(fbRef(db, 'publicSite/holidays')).catch(function () { return null; })
+            ]).then(function (snaps) {
+                var snap = snaps[0], pubSnap = snaps[1];
                 var all = snap.exists() ? snap.val() : {};
+                var pub = pubSnap ? (pubSnap.exists() ? (pubSnap.val() || {}) : {}) : null;
                 var jobs = Object.keys(all || {}).map(function (d) {
                     var h = all[d] || {};
                     var rec = {
@@ -1001,25 +1010,16 @@
                     var cl = normalizeHolidayClasses(h.classes ? Object.keys(h.classes).map(function (k) { return h.classes[k]; }) : null);
                     if (cl) rec.classes = cl;
                     return getHoliday(d).then(function (local) {
-                        if (local) {
-                            if (!rec.classes && local.classes && local.classes.length) rec.classes = local.classes;
-                            if (typeof local.publicPublished === 'boolean') rec.publicPublished = local.publicPublished;
+                        if (local && !rec.classes && local.classes && local.classes.length) rec.classes = local.classes;
+                        if (pub) {
+                            rec.publicPublished = Object.prototype.hasOwnProperty.call(pub, d);
+                        } else if (local && typeof local.publicPublished === 'boolean') {
+                            rec.publicPublished = local.publicPublished;
                         }
                         return idbPut('holidays', rec);
                     });
                 });
-                return Promise.all(jobs).then(function () {
-                    var mchain = Promise.resolve();
-                    Object.keys(all || {}).forEach(function (d) {
-                        mchain = mchain.then(function () {
-                            return getHoliday(d).then(function (local) {
-                                if (!local || local.publicPublished === false) return;
-                                return mirrorHoliday(local);
-                            });
-                        });
-                    });
-                    return mchain;
-                }).then(function () { return { ok: true, count: jobs.length }; });
+                return Promise.all(jobs).then(function () { return { ok: true, count: jobs.length }; });
             });
         }).catch(function (e) {
             return { ok: false, reason: 'error', error: String(e && e.message || e) };

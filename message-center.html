@@ -76,6 +76,7 @@ main{max-width:900px;margin:0 auto;padding:14px 12px 130px}
 </div></div>
 <div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
 <main id="app" hidden>
+  <div class="tip">যাদের বার্তা পাঠাবেন, তাদের নামের পাশে <b>টিক</b> দিন। WhatsApp আছে (✅) বা জানা নেই (❓) — তাদের WhatsApp-এ একে একে নিয়ে যাওয়া হবে, পাঠাবেন আপনি নিজে। WhatsApp নেই (❌) — তাদের <b>SMS</b> যাবে। পাঠানো হলে ✅ চিহ্ন থাকবে, মোবাইল ও কম্পিউটার দুটোতেই দেখাবে।</div>
   <div class="tabs">
     <button type="button" class="tab active" id="tabAbsent">🏫 আজকের অনুপস্থিত</button>
     <button type="button" class="tab" id="tabFee">💰 বেতন তাগাদা</button>
@@ -151,7 +152,7 @@ function normalizeMobile(input) {
 }
 const digits = (m) => String(m || "").replace(/[^0-9]/g, "");
 const classCodeOf = (name) => (CLASSES.find(c => c.name === name) || {}).code || "legacy";
-const markOf = (mobile) => waStatus[digits(mobile)] || "unknown";
+const markOf = (mobile) => { const m = waStatus[digits(mobile)]; return (m === "yes" || m === "no") ? m : "unknown"; };
 const sentKey = () => tab === "absent" ? $("fDate").value : tab === "full" ? ($("fMonth").value || monthKey()) : monthKey();
 const isSent = (row) => tab !== "full" && !!(sentMap[tab] && sentMap[tab][sentKey()] && sentMap[tab][sentKey()][digits(row.mobile)]);
 
@@ -479,8 +480,8 @@ function render() {
         '<input type="checkbox" data-sel="' + i + '"' + (r._sel ? " checked" : "") + ((r.mobile || tab === "full") ? "" : " disabled") + ' aria-label="বাছুন">' +
         '<div class="who"><div class="name">' + esc(r.name) + ' ' + (sent ? '<span class="badge badge-sent">✅ পাঠানো হয়েছে</span>' : "") +
         (tab === "full" && inBestList(r) ? '<span class="badge badge-best">⭐ সেরা তালিকায় আছে</span>' : "") + '</div>' +
-        '<div class="sub">' + (r.father ? "পিতা: " + esc(r.father) + " · " : "") + esc(r.className || "") + " · রোল " + bn(r.roll) +
-        (r.mobile ? " · " + bn(r.mobile) : "") + '</div>' +
+        '<div class="sub">' + (r.father ? "পিতা: " + esc(r.father) + " · " : "") + esc(r.className || "") + " · রোল " + esc(bn(r.roll)) +
+        (r.mobile ? " · " + esc(bn(r.mobile)) : "") + '</div>' +
         (tab === "fee" ? '<div class="due">বকেয়া: ' + esc(r.months.map(m => m.name).join(", ")) + " · মোট " + fmtTaka(r.total) + '</div>' : "") +
         (tab === "full" ? '<div class="due">🏆 ' + bn(r.workingDays) + ' দিনের মধ্যে ' + bn(r.presentDays) + ' দিনই উপস্থিত</div>' : "") +
         markBtn(r) +

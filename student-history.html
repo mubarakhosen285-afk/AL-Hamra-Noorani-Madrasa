@@ -240,8 +240,8 @@
         ' <span class="hist-badge' + (e.status === 'current' ? '' : ' draft') + '">' + esc(statusTxt[e.status] || e.status) + '</span></h4>' +
         '<p>ভর্তির তারিখ: ' + esc(bn(snap.admissionDate || e.admissionDate || '—')) + ' • মাসিক ফি: ' + taka(snap.monthlyFee) + ' টাকা' +
         (e.leftAt ? ' • ছেড়েছে: ' + esc(dateText(e.leftAt)) : '') + (e.toRoll ? ' • পরের শ্রেণিতে রোল: ' + esc(bn(e.toRoll)) : '') + '</p>' +
-        (e.annualResult ? '<p>বার্ষিক ফলাফল (' + bn(e.annualResult.year) + '): ' + bn(e.annualResult.total) + '/' + bn(e.annualResult.fullMarks) + ', গ্রেড ' + esc(e.annualResult.grade) + ', স্ট্যাটাস ' + esc(statusLabel(finalStatus(e.annualResult))) + '</p>' : '') +
-        (rs.length ? '<p>সংরক্ষিত পরীক্ষার ফলাফল: ' + rs.map(function (x) { return esc(x.exam) + ' ' + bn(x.year) + ' (' + bn(x.total) + '/' + bn(x.fullMarks) + ')'; }).join('، ') + '</p>' : '') +
+        (e.annualResult ? '<p>বার্ষিক ফলাফল (' + esc(bn(e.annualResult.year)) + '): ' + esc(bn(e.annualResult.total)) + '/' + esc(bn(e.annualResult.fullMarks)) + ', গ্রেড ' + esc(e.annualResult.grade) + ', স্ট্যাটাস ' + esc(statusLabel(finalStatus(e.annualResult))) + '</p>' : '') +
+        (rs.length ? '<p>সংরক্ষিত পরীক্ষার ফলাফল: ' + rs.map(function (x) { return esc(x.exam) + ' ' + esc(bn(x.year)) + ' (' + esc(bn(x.total)) + '/' + esc(bn(x.fullMarks)) + ')'; }).join('، ') + '</p>' : '') +
         (Array.isArray(fees) ? '<p>ফি হিসাব: ' + bn(fees.length) + ' টি এন্ট্রি, মোট পরিশোধ ' + taka(e.feeSummary && e.feeSummary.totalPaid) + ' টাকা</p>' +
           (fees.length ? '<div class="hist-table-wrap"><table class="hist-table hist-mini"><thead><tr><th>মাস</th><th>বছর</th><th>টাকা</th><th>তারিখ</th></tr></thead><tbody>' +
             fees.map(function (f) { return '<tr><td data-label="মাস">' + esc(f.month) + '</td><td data-label="বছর">' + esc(bn(f.year)) + '</td><td data-label="টাকা">' + taka(f.amount) + '</td><td data-label="তারিখ">' + esc(bn(f.date)) + '</td></tr>'; }).join('') +

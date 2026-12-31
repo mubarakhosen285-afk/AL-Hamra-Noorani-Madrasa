@@ -1353,7 +1353,7 @@ ${feeLine}${dateLine}ধন্যবাদ
         function updateStudentPhotoPreview(src) {
             const wrap = document.getElementById('photoPreviewWrap');
             const img = document.getElementById('photoPreview');
-            if (src) {
+            if (src && /^(data:image\/|https?:\/\/|blob:)/i.test(String(src))) {
                 img.src = src;
                 wrap.style.display = 'block';
             } else {
@@ -1509,9 +1509,9 @@ ${feeLine}${dateLine}ধন্যবাদ
                 const dt = en.createdAt ? new Date(en.createdAt) : null;
                 let when = '';
                 try { when = dt ? dt.toLocaleDateString('bn-BD') + ' ' + dt.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : ''; } catch (e) { when = dt ? dt.toLocaleString() : ''; }
-                return '<div class="pending-adm-item"><div><b>' + admEsc(st.name || '(নাম নেই)') + '</b> · ' + admEsc(st.className || '') + ' · রোল ' + toBn(st.roll || '') +
+                return '<div class="pending-adm-item"><div><b>' + admEsc(st.name || '(নাম নেই)') + '</b> · ' + admEsc(st.className || '') + ' · রোল ' + admEsc(toBn(st.roll || '')) +
                     (en.isEditing ? ' · <span class="pending-adm-tag">সম্পাদনা</span>' : '') +
-                    '<div class="pending-adm-meta">নেওয়া হয়েছে: ' + admEsc(when) + (en.attempts ? ' · চেষ্টা: ' + toBn(en.attempts) + ' বার' : '') + '</div>' +
+                    '<div class="pending-adm-meta">নেওয়া হয়েছে: ' + admEsc(when) + (en.attempts ? ' · চেষ্টা: ' + admEsc(toBn(en.attempts)) + ' বার' : '') + '</div>' +
                     (en.error ? '<div class="pending-adm-err">⚠️ ' + admEsc(en.error) + '</div>' : '') +
                     '</div><button type="button" class="btn btn-ghost btn-sm" data-adm-cancel="' + admEsc(en.id) + '">✕ বাতিল</button></div>';
             }).join('');
@@ -1930,14 +1930,14 @@ ${feeLine}${dateLine}ধন্যবাদ
                 return `
                     <div
                         class="class-card ${activeCls}"
-                        onclick="selectStudentClass('${escapeHtml(c.key)}')">
+                        onclick="selectStudentClass(${escapeHtml(JSON.stringify(String(c.key)))})">
 
                         <span class="cls-icon-wrap">
                             ${classIconSvg}
-                            <span class="cls-badge">${c.badge}</span>
+                            <span class="cls-badge">${escapeHtml(c.badge)}</span>
                         </span>
 
-                        <span class="cls-label">${c.key}</span>
+                        <span class="cls-label">${escapeHtml(c.key)}</span>
 
                         <span class="cls-count">${toBn(count)} জন শিক্ষার্থী</span>
 
@@ -2047,13 +2047,13 @@ ${feeLine}${dateLine}ধন্যবাদ
 
                             <button
                                 class="btn btn-ghost btn-sm"
-                                onclick="editStudentByRoll('${escapeHtml(s.roll)}','${escapeHtml(s.className || '')}')">
+                                onclick="editStudentByRoll(${escapeHtml(JSON.stringify(String(s.roll ?? '')))},${escapeHtml(JSON.stringify(String(s.className || '')))})">
                                 সম্পাদনা
                             </button>
 
                             <button
                                 class="btn btn-danger btn-sm"
-                                onclick="removeStudent('${escapeHtml(s.roll)}','${escapeHtml(s.className || '')}')">
+                                onclick="removeStudent(${escapeHtml(JSON.stringify(String(s.roll ?? '')))},${escapeHtml(JSON.stringify(String(s.className || '')))})">
                                 মুছুন
                             </button>
 
@@ -2213,14 +2213,14 @@ ${feeLine}${dateLine}ধন্যবাদ
                 return `
                     <div
                         class="class-card ${activeCls}"
-                        onclick="openClassLedgerPage('${escapeHtml(c.key)}')">
+                        onclick="openClassLedgerPage(${escapeHtml(JSON.stringify(String(c.key)))})">
 
                         <span class="cls-icon-wrap">
                             ${classIconSvg}
-                            <span class="cls-badge">${c.badge}</span>
+                            <span class="cls-badge">${escapeHtml(c.badge)}</span>
                         </span>
 
-                        <span class="cls-label">${c.key}</span>
+                        <span class="cls-label">${escapeHtml(c.key)}</span>
 
                         <span class="cls-count">${toBn(count)} জন শিক্ষার্থী</span>
 
@@ -2513,7 +2513,7 @@ ${feeLine}${dateLine}ধন্যবাদ
                     return `
                         <td
                             class="month-cell"
-                            onclick="openMonthModal('${escapeHtml(s.roll)}', ${idx}, ${ledgerYear})">
+                            onclick="openMonthModal(${escapeHtml(JSON.stringify(String(s.roll ?? '')))}, ${idx}, ${ledgerYear})">
                             ${cellContent}
                         </td>
                     `;
@@ -2527,7 +2527,7 @@ ${feeLine}${dateLine}ধন্যবাদ
                     <tr>
 
                         <td class="col-roll">
-                            <span class="roll-chip">${toBn(s.roll)}</span>
+                            <span class="roll-chip">${escapeHtml(toBn(s.roll))}</span>
                         </td>
 
                         <td class="col-name">${escapeHtml(s.name)}</td>
@@ -2656,13 +2656,13 @@ ${feeLine}${dateLine}ধন্যবাদ
 
                     <span>
                         ${fmtTaka(f.amount)}
-                        ${f.date ? ' · ' + toBn(f.date) : ''}
+                        ${f.date ? ' · ' + escapeHtml(toBn(f.date)) : ''}
                     </span>
 
                     <button
                         type="button"
                         class="btn btn-danger btn-sm"
-                        onclick="deleteModalPayment('${f.id}')">
+                        onclick="deleteModalPayment(${escapeHtml(JSON.stringify(String(f.id ?? '')))})">
                         মুছুন
                     </button>
 
@@ -3523,7 +3523,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             sel.innerHTML =
                 `<option value="ALL">সকল শ্রেণি (সবাই)</option>` +
                 classDefs.map(c =>
-                    `<option value="${escapeHtml(c.key)}">${c.key}</option>`
+                    `<option value="${escapeHtml(c.key)}">${escapeHtml(c.key)}</option>`
                 ).join('');
 
         }
@@ -4368,7 +4368,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 wrap.innerHTML = `
                     <div class="empty-state">
                         <div>
-                            ${escapeHtml(bnMonths[dueContext.monthIdx])} ${toBn(dueContext.year)}
+                            ${escapeHtml(bnMonths[dueContext.monthIdx])} ${escapeHtml(toBn(dueContext.year))}
                             পর্যন্ত কারও বেতন বকেয়া নেই।
                         </div>
                     </div>
@@ -4390,8 +4390,8 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
 
                 const chips = d.months
                     .map(m =>
-                        `<span class="month-chip">${m.name}${
-                            multiYear ? ' ' + toBn(m.year) : ''
+                        `<span class="month-chip">${escapeHtml(m.name)}${
+                            multiYear ? ' ' + escapeHtml(toBn(m.year)) : ''
                         } · ${fmtTaka(m.due)}</span>`
                     )
                     .join('');
@@ -4404,7 +4404,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                             <input type="checkbox" class="due-check" data-idx="${i}" ${d.mobile ? 'checked' : 'disabled'}>
                         </td>
 
-                        <td><span class="roll-chip">${toBn(d.roll)}</span></td>
+                        <td><span class="roll-chip">${escapeHtml(toBn(d.roll))}</span></td>
 
                         <td class="name-cell">${escapeHtml(d.name)}</td>
 
@@ -5060,7 +5060,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
         const rbEl = id => document.getElementById(id);
         const rbTaka = n => resultBn(Number(n || 0).toLocaleString('en-US'));
         function rbDate(ts){ try { return resultBn(new Date(ts).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})); } catch (_) { return ''; } }
-        function rbBadge(st){ return `<span class="rb-badge rb-st-${st}">${resultEsc(rbStatusLabel(st))}</span>`; }
+        function rbBadge(st){ return `<span class="rb-badge rb-st-${resultEsc(st)}">${resultEsc(rbStatusLabel(st))}</span>`; }
         function rbModeSelect(mode, attrs){
             mode = mode || 'auto';
             return `<select class="rb-select" ${attrs || ''}>
@@ -5410,8 +5410,8 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                     return `<tr data-row-id="${resultEsc(x.id)}"><td data-label="রোল" class="rb-c-roll">${resultEsc(resultBn(r.roll))}</td><td data-label="নাম" class="rb-name rb-c-name">${resultEsc(r.studentName)}</td>
                         ${subjects.map(sub => { const m = (r.marks || []).find(k => k.subject === sub); return `<td class="rb-subj rb-subj-td" data-label="${resultEsc(sub)}" data-editable-mark="${resultEsc(x.id)}" data-subject="${resultEsc(sub)}" title="নম্বর বদলাতে ক্লিক করুন">${!m ? '—' : m.absent ? '<span class="rb-subj-abs">অনুপস্থিত</span>' : resultEsc(resultBn(m.mark))}</td>`; }).join('')}
                         <td class="rb-ms-cell" data-label="মার্কশিট"><button type="button" class="btn btn-sm btn-ghost rb-ms-btn" data-marksheet="${resultEsc(x.id)}">📄 মার্কশিট দেখুন</button></td>
-                        <td data-label="মোট">${r.status === 'অনুপস্থিত' ? '—' : `${resultBn(r.total)}/${resultBn(r.fullMarks)}`}</td><td data-label="গ্রেড">${resultEsc(r.grade)}</td>
-                        <td data-label="মেধাস্থান">${resultBn(pos.get(String(r.roll)))}</td>
+                        <td data-label="মোট">${r.status === 'অনুপস্থিত' ? '—' : `${resultEsc(resultBn(r.total))}/${resultEsc(resultBn(r.fullMarks))}`}</td><td data-label="গ্রেড">${resultEsc(r.grade)}</td>
+                        <td data-label="মেধাস্থান">${resultEsc(resultBn(pos.get(String(r.roll))))}</td>
                         <td data-label="ফলাফল">${rbBadge(fin)}${manual ? '<small class="rb-manual">(ম্যানুয়াল)</small>' : ''}</td>
                         <td data-label="স্ট্যাটাস">${rbModeSelect(r.statusMode, `data-status-id="${resultEsc(x.id)}"`)}</td>
                         <td data-label="অবস্থা">${x.isPublished ? '<span class="rb-badge rb-pub">প্রকাশিত</span>' : '<span class="rb-badge rb-draft">খসড়া</span>'}</td>
@@ -5615,7 +5615,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
               ${rbPromoRows.map(r => `<tr class="${r.disabled ? 'rb-disabled' : ''}"><td data-label="নির্বাচন"><input type="checkbox" class="rb-check" data-pid="${resultEsc(r.rec.id)}" ${r.disabled ? 'disabled' : ''}></td>
                 <td data-label="নাম" class="rb-name">${resultEsc(r.rec.studentName)}${r.note ? `<small class="rb-note">${resultEsc(r.note)}</small>` : ''}</td>
                 <td data-label="বর্তমান শ্রেণি">${resultEsc(RB_CLASS_LABEL[code])}</td><td data-label="রোল">${resultEsc(resultBn(r.rec.roll))}</td>
-                <td data-label="ফলাফল">${r.rec.status === 'অনুপস্থিত' ? '—' : resultBn(r.rec.total) + '/' + resultBn(r.rec.fullMarks) + ' (' + resultEsc(r.rec.grade) + ')'}</td>
+                <td data-label="ফলাফল">${r.rec.status === 'অনুপস্থিত' ? '—' : resultEsc(resultBn(r.rec.total)) + '/' + resultEsc(resultBn(r.rec.fullMarks)) + ' (' + resultEsc(r.rec.grade) + ')'}</td>
                 <td data-label="স্ট্যাটাস">${rbBadge(r.finalStatus)}</td>
                 <td data-label="পরবর্তী শ্রেণি">${isGrad ? '<span class="rb-badge rb-grad">সমাপনী (Graduated)</span>' : resultEsc(RB_CLASS_LABEL[nextCode])}</td>
                 ${isGrad ? '' : `<td data-label="নতুন রোল"><input class="rb-roll" data-newroll="${resultEsc(r.rec.id)}" inputmode="numeric" placeholder="নতুন রোল" disabled></td>`}</tr>`).join('')}</tbody></table></div>`;
@@ -5686,7 +5686,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 const list = Object.entries(all).filter(([,b]) => b && b.meta).sort((a, b) => b[1].meta.createdAt - a[1].meta.createdAt).slice(0, 15);
                 box.innerHTML = list.length ? list.map(([bid, b]) => {
                     const items = Object.values(b.items || {}), active = items.filter(x => !x.undone);
-                    return `<details class="rb-batch"><summary><span class="rb-batch-title">${resultEsc(rbDate(b.meta.createdAt))} — ${resultEsc(RB_CLASS_LABEL[b.meta.fromCode])} ${b.meta.kind === 'graduate' ? '→ সমাপনী' : '→ ' + resultEsc(RB_CLASS_LABEL[b.meta.toCode])} (${resultBn(b.meta.year)}) • ${resultBn(active.length)}/${resultBn(items.length)} জন সক্রিয়</span><button type="button" class="rb-batch-del" data-del-batch="${resultEsc(bid)}">ডিলিট</button></summary>
+                    return `<details class="rb-batch"><summary><span class="rb-batch-title">${resultEsc(rbDate(b.meta.createdAt))} — ${resultEsc(RB_CLASS_LABEL[b.meta.fromCode])} ${b.meta.kind === 'graduate' ? '→ সমাপনী' : '→ ' + resultEsc(RB_CLASS_LABEL[b.meta.toCode])} (${resultEsc(resultBn(b.meta.year))}) • ${resultBn(active.length)}/${resultBn(items.length)} জন সক্রিয়</span><button type="button" class="rb-batch-del" data-del-batch="${resultEsc(bid)}">ডিলিট</button></summary>
                         <div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>নাম</th><th>পুরোনো রোল</th><th>নতুন রোল</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${items.map(x => `<tr><td data-label="নাম" class="rb-name">${resultEsc(x.name)}</td><td data-label="পুরোনো রোল">${resultEsc(resultBn(x.fromRoll))}</td><td data-label="নতুন রোল">${x.toRoll ? resultEsc(resultBn(x.toRoll)) : '—'}</td><td data-label="অবস্থা">${x.undone ? '<span class="rb-badge rb-draft">Undo হয়েছে</span>' : '<span class="rb-badge rb-pub">সক্রিয়</span>'}</td><td data-label="কাজ">${x.undone ? '' : `<button type="button" class="btn btn-sm btn-alert" data-undo-batch="${resultEsc(bid)}" data-undo-uid="${resultEsc(x.uid)}">Undo</button>`}</td></tr>`).join('')}</tbody></table></div></details>`;
                 }).join('') : '<p class="rb-hint">এখনো কোনো উন্নীতকরণ হয়নি।</p>';
                 box.querySelectorAll('[data-del-batch]').forEach(b => b.addEventListener('click', e => {
@@ -5754,8 +5754,8 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                     .filter((r, i, arr) => r.classCode === e.classCode && String(r.roll) === String(e.roll) && arr.findIndex(x => x.exam === r.exam && x.year === r.year && x.classCode === r.classCode && String(x.roll) === String(r.roll)) === i);
                 return `<div class="rb-hist-card"><h4>${resultEsc(e.className)} — রোল ${resultEsc(resultBn(e.roll))} <span class="rb-badge ${e.status === 'current' ? 'rb-pub' : 'rb-draft'}">${resultEsc(statusTxt[e.status] || e.status)}</span></h4>
                   <p>ভর্তির তারিখ: ${resultEsc(resultBn(snap.admissionDate || e.admissionDate || '—'))} • মাসিক ফি: ${rbTaka(snap.monthlyFee)} টাকা${e.leftAt ? ' • ছেড়েছে: ' + resultEsc(rbDate(e.leftAt)) : ''}${e.toRoll ? ' • পরের শ্রেণিতে রোল: ' + resultEsc(resultBn(e.toRoll)) : ''}</p>
-                  ${e.annualResult ? `<p>বার্ষিক ফলাফল (${resultBn(e.annualResult.year)}): ${resultBn(e.annualResult.total)}/${resultBn(e.annualResult.fullMarks)}, গ্রেড ${resultEsc(e.annualResult.grade)}, স্ট্যাটাস ${resultEsc(rbStatusLabel(e.annualResult.finalStatus))}</p>` : ''}
-                  ${rs.length ? `<p>সংরক্ষিত পরীক্ষার ফলাফল: ${rs.map(r => resultEsc(r.exam) + ' ' + resultBn(r.year) + ' (' + resultBn(r.total) + '/' + resultBn(r.fullMarks) + ')').join('، ')}</p>` : ''}
+                  ${e.annualResult ? `<p>বার্ষিক ফলাফল (${resultEsc(resultBn(e.annualResult.year))}): ${resultEsc(resultBn(e.annualResult.total))}/${resultEsc(resultBn(e.annualResult.fullMarks))}, গ্রেড ${resultEsc(e.annualResult.grade)}, স্ট্যাটাস ${resultEsc(rbStatusLabel(e.annualResult.finalStatus))}</p>` : ''}
+                  ${rs.length ? `<p>সংরক্ষিত পরীক্ষার ফলাফল: ${rs.map(r => resultEsc(r.exam) + ' ' + resultEsc(resultBn(r.year)) + ' (' + resultEsc(resultBn(r.total)) + '/' + resultEsc(resultBn(r.fullMarks)) + ')').join('، ')}</p>` : ''}
                   ${Array.isArray(fees) ? `<p>ফি হিসাব: ${resultBn(fees.length)} টি এন্ট্রি, মোট পরিশোধ ${rbTaka(e.feeSummary && e.feeSummary.totalPaid)} টাকা</p>
                     ${fees.length ? `<div class="rb-table-wrap"><table class="rb-table rb-mini"><thead><tr><th>মাস</th><th>বছর</th><th>টাকা</th><th>তারিখ</th></tr></thead><tbody>${fees.map(f => `<tr><td data-label="মাস">${resultEsc(f.month)}</td><td data-label="বছর">${resultEsc(resultBn(f.year))}</td><td data-label="টাকা">${rbTaka(f.amount)}</td><td data-label="তারিখ">${resultEsc(resultBn(f.date))}</td></tr>`).join('')}</tbody></table></div>` : ''}` : '<p>ফি রেকর্ড নেই।</p>'}</div>`;
             }).join('');
@@ -5895,7 +5895,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 var f = window.firebaseFns;
                 var snap = await f.get(f.ref(db, OP_PATH));
                 var val = snap.exists() ? (snap.val() || {}) : {};
-                opListCache = Object.keys(val).map(function (k) { var r = val[k] || {}; r.id = r.id || k; return r; })
+                opListCache = Object.keys(val).map(function (k) { var r = val[k] || {}; r.id = k; return r; })
                     .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
             } catch (e) {
                 console.error('Online payments load failed:', e);
@@ -5919,7 +5919,7 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 return;
             }
             listEl.innerHTML = items.map(function (r) {
-                var safeId = escapeHtml(r.id);
+                var safeId = escapeHtml(JSON.stringify(String(r.id ?? '')));
                 var sms1 = r.sms1Status ? ('১ম SMS: ' + (r.sms1Status === 'sent' ? 'পাঠানো হয়েছে' : r.sms1Status === 'failed' ? 'পাঠানো যায়নি' : 'বাকি')) : '';
                 var sms2 = r.sms2Status ? ('২য় SMS: ' + (r.sms2Status === 'sent' ? 'পাঠানো হয়েছে' : r.sms2Status === 'failed' ? 'পাঠানো যায়নি' : 'বাকি')) : '';
                 var hist = [];
@@ -5928,21 +5928,21 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 if (r.rejectedAt) hist.push('বাতিল: ' + opFmtDate(r.rejectedAt) + (r.rejectedReason ? ' — কারণ: ' + r.rejectedReason : ''));
                 var actions = '';
                 if (r.status === 'pending') {
-                    actions += '<button type="button" class="btn btn-primary btn-sm" onclick="opApprove(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>অনুমোদন করুন</button> ';
-                    actions += '<button type="button" class="btn btn-alert btn-sm" onclick="opReject(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>বাতিল করুন</button> ';
+                    actions += '<button type="button" class="btn btn-primary btn-sm" onclick="opApprove(' + safeId + ')" ' + (opBusy ? 'disabled' : '') + '>অনুমোদন করুন</button> ';
+                    actions += '<button type="button" class="btn btn-alert btn-sm" onclick="opReject(' + safeId + ')" ' + (opBusy ? 'disabled' : '') + '>বাতিল করুন</button> ';
                 }
                 if (r.status === 'approved') {
                     actions += '<button type="button" class="btn btn-ghost btn-sm" disabled>মূল খাতায় জমা বাকি</button> ';
-                    actions += '<button type="button" class="btn btn-primary btn-sm" style="background:var(--green,#1B5E42);border-color:var(--green,#1B5E42)" onclick="opComplete(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>মূল খাতায় জমা সম্পূর্ণ</button> ';
-                    if (r.sms1Status === 'failed') actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opResendSms(\'' + safeId + '\',1)">১ম SMS আবার পাঠান</button> ';
+                    actions += '<button type="button" class="btn btn-primary btn-sm" style="background:var(--green,#1B5E42);border-color:var(--green,#1B5E42)" onclick="opComplete(' + safeId + ')" ' + (opBusy ? 'disabled' : '') + '>মূল খাতায় জমা সম্পূর্ণ</button> ';
+                    if (r.sms1Status === 'failed') actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opResendSms(' + safeId + ',1)">১ম SMS আবার পাঠান</button> ';
                 }
                 if (r.status === 'completed') {
                     actions += '<button type="button" class="btn btn-ghost btn-sm" disabled>মূল খাতায় জমা বাকি</button> ';
                     actions += '<button type="button" class="btn btn-primary btn-sm" style="background:var(--green,#1B5E42);border-color:var(--green,#1B5E42)" disabled>✓ মূল খাতায় জমা সম্পূর্ণ</button> ';
-                    if (r.sms2Status === 'failed') actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opResendSms(\'' + safeId + '\',2)">২য় SMS আবার পাঠান</button> ';
+                    if (r.sms2Status === 'failed') actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opResendSms(' + safeId + ',2)">২য় SMS আবার পাঠান</button> ';
                 }
-                actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opOpenLedger(\'' + safeId + '\')">মূল খাতা দেখুন</button>';
-                actions += ' <button type="button" class="btn btn-ghost btn-sm" style="color:#b3261e;border-color:#d33" onclick="opDeleteRequest(\'' + safeId + '\')" ' + (opBusy ? 'disabled' : '') + '>🗑 মুছুন</button>';
+                actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="opOpenLedger(' + safeId + ')">মূল খাতা দেখুন</button>';
+                actions += ' <button type="button" class="btn btn-ghost btn-sm" style="color:#b3261e;border-color:#d33" onclick="opDeleteRequest(' + safeId + ')" ' + (opBusy ? 'disabled' : '') + '>🗑 মুছুন</button>';
                 return '<div class="card" style="margin:12px 0">'
                     + '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + escapeHtml(r.studentName) + '</b><span>' + escapeHtml(opStatusLabel(r.status)) + '</span></div>'
                     + '<p class="sub">পিতা: ' + escapeHtml(r.fatherName) + ' • ' + escapeHtml(r.className) + ' • রোল ' + escapeHtml(r.roll) + '</p>'
@@ -6201,7 +6201,7 @@ window.opDeleteRequest = async function (id) {
                 const f = window.firebaseFns;
                 const snap = await f.get(f.ref(db, ADMAPP_PATH));
                 const val = snap.exists() ? (snap.val() || {}) : {};
-                admAppCache = Object.keys(val).map(function (k) { const r = val[k] || {}; r.id = r.id || k; return r; })
+                admAppCache = Object.keys(val).map(function (k) { const r = val[k] || {}; r.id = k; return r; })
                     .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
             } catch (e) {
                 if (!quiet) {
@@ -6249,23 +6249,24 @@ window.opDeleteRequest = async function (id) {
             if (!items.length) { listEl.innerHTML = '<div class="loading">এই তালিকায় কোনো আবেদন নেই।</div>'; return; }
             listEl.innerHTML = items.map(function (r) {
                 const id = escapeHtml(r.id);
+                const jsId = escapeHtml(JSON.stringify(String(r.id ?? '')));
                 const sig = String(r.name || '').trim() + '|' + String(r.mobile || '');
                 const dup = r.status !== 'rejected' && sigCount[sig] > 1;
                 let actions = '';
                 if (r.status === 'pending') {
-                    actions += '<button type="button" class="btn btn-primary btn-sm" onclick="admAppAdmit(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>✅ ভর্তি করুন</button> ';
-                    actions += '<button type="button" class="btn btn-alert btn-sm" onclick="admAppReject(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>বাতিল করুন</button> ';
+                    actions += '<button type="button" class="btn btn-primary btn-sm" onclick="admAppAdmit(' + jsId + ')" ' + (admAppBusy ? 'disabled' : '') + '>✅ ভর্তি করুন</button> ';
+                    actions += '<button type="button" class="btn btn-alert btn-sm" onclick="admAppReject(' + jsId + ')" ' + (admAppBusy ? 'disabled' : '') + '>বাতিল করুন</button> ';
                 }
                 if (r.status === 'rejected') {
-                    actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="admAppRestore(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>↩ আবার নতুন করুন</button> ';
+                    actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="admAppRestore(' + jsId + ')" ' + (admAppBusy ? 'disabled' : '') + '>↩ আবার নতুন করুন</button> ';
                 }
-                actions += '<button type="button" class="btn btn-ghost btn-sm" style="color:#b3261e;border-color:#d33" onclick="admAppDelete(\'' + id + '\')" ' + (admAppBusy ? 'disabled' : '') + '>🗑 মুছুন</button>';
+                actions += '<button type="button" class="btn btn-ghost btn-sm" style="color:#b3261e;border-color:#d33" onclick="admAppDelete(' + jsId + ')" ' + (admAppBusy ? 'disabled' : '') + '>🗑 মুছুন</button>';
                 const hist = [];
                 if (r.status === 'admitted') hist.push('ভর্তি: ' + opFmtDate(r.admittedAt) + (r.admittedRoll ? ' — রোল ' + toBn(r.admittedRoll) : '') + (r.admittedClass ? ' (' + r.admittedClass + ')' : ''));
                 if (r.status === 'rejected') hist.push('বাতিল: ' + opFmtDate(r.rejectedAt) + (r.rejectedReason ? ' — কারণ: ' + r.rejectedReason : ''));
                 if (r.editedAt) hist.push('✏️ আবেদনকারী তথ্য সম্পাদনা করেছেন: ' + opFmtDate(r.editedAt));
                 const photoBox = r.hasPhoto
-                    ? '<div id="admAppPh_' + id + '" style="width:64px;height:64px;border-radius:10px;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;text-align:center;flex:none;overflow:hidden" onclick="admAppShowPhoto(\'' + id + '\')">📷<br>ছবি দেখুন</div>'
+                    ? '<div id="admAppPh_' + id + '" style="width:64px;height:64px;border-radius:10px;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;text-align:center;flex:none;overflow:hidden" onclick="admAppShowPhoto(' + jsId + ')">📷<br>ছবি দেখুন</div>'
                     : '<div style="width:64px;height:64px;border-radius:10px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;flex:none">ছবি নেই</div>';
                 return '<div class="card" style="margin:12px 0">'
                     + '<div style="display:flex;gap:12px;align-items:flex-start">' + photoBox

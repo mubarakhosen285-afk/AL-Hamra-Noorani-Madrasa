@@ -57,7 +57,14 @@
             ? window.waitForFirebase() : Promise.resolve(window.firebaseDb || null);
         return getDb.then(function (db) {
             if (!db) throw new Error('Firebase সংযোগ পাওয়া যায়নি।');
-            return F.get(F.ref(db, path));
+            /* আটকে থাকা সংযোগে অনির্দিষ্টকাল ঝুলে না থেকে ১৫ সেকেন্ডে ব্যর্থ ধরা হয়,
+               যাতে রিপোর্ট নীরবে ফাঁকা না দেখিয়ে আবার চেষ্টা/বার্তা দিতে পারে। */
+            return Promise.race([
+                F.get(F.ref(db, path)),
+                new Promise(function (_, reject) {
+                    setTimeout(function () { reject(new Error('সময় শেষ — সংযোগ ধীর।')); }, 15000);
+                })
+            ]);
         });
     }
 
@@ -379,7 +386,7 @@
                 if (holiday && window.AttDB.holidayAppliesTo(holiday, attClass)) {
                     var partialNote = (holiday.classes && holiday.classes.length)
                         ? ' · <b>' + attEsc(CLASS_NAMES[attClass] || '') + '</b> বন্ধ (অন্য শ্রেণির হাজিরা নেওয়া যাবে)' : '';
-                    area.innerHTML = '<div class="att-warn">🏖️ <b>' + fmtDateBn(attDate) + ' — ছুটির দিন</b> (' +
+                    area.innerHTML = '<div class="att-warn">🏖️ <b>' + attEsc(fmtDateBn(attDate)) + ' — ছুটির দিন</b> (' +
                         attEsc(holiday.type) + (holiday.note ? ' — ' + attEsc(holiday.note) : '') + ')' + partialNote + '<br>' +
                         'এই দিনে এই শ্রেণির হাজিরা নেওয়া যাবে না। ছুটি বদলাতে "ছুটির দিন" ট্যাব দেখুন।</div>';
                     return;
@@ -413,7 +420,7 @@
         var scrollY = window.scrollY || 0;
 
         var head = '<div class="att-take-head2">' +
-            '<div class="att-th-title"><b>' + fmtDateBn(attDate) + '</b> · ' + attEsc(rec.className) + '</div>' +
+            '<div class="att-th-title"><b>' + attEsc(fmtDateBn(attDate)) + '</b> · ' + attEsc(rec.className) + '</div>' +
             '<div class="att-th-pills">' +
             (rec.isBackdated ? '<span class="att-pill att-pill-orange">পূর্বের তারিখ</span>' : '') +
             (locked ? '<span class="att-pill att-pill-green">🔒 সম্পূর্ণ</span>' : '') +
@@ -438,9 +445,10 @@
         var rows = attStudents.map(function (st) {
             var id = studentId(st);
             var r = rec.records[id];
-            var cur = r ? r.status : '';
-            var photo = st.photo
-                ? '<img class="att-photo" src="' + attEsc(st.photo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+            var cur = (r && (r.status === 'present' || r.status === 'absent' || r.status === 'leave')) ? r.status : '';
+            var photoUrl = /^(data:image\/|https?:\/\/|blob:)/i.test(String(st.photo || '')) ? st.photo : '';
+            var photo = photoUrl
+                ? '<img class="att-photo" src="' + attEsc(photoUrl) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
                 : '<span class="att-photo att-photo-fallback">' + attEsc((st.name || '?').charAt(0)) + '</span>';
             var btns = [['present', 'P'], ['absent', 'A'], ['leave', 'L']].map(function (x) {
                 return '<button type="button" class="att-st-btn att-st-' + x[0] + (cur === x[0] ? ' on' : '') + '"' +
@@ -645,7 +653,7 @@
                     ? '<button type="button" class="btn btn-primary btn-sm" data-sync-one="' + attEsc(r.key) + '">Sync করুন</button> ' : '';
                 var openBtn = '<button type="button" class="btn btn-ghost btn-sm" data-open-rec="' + attEsc(r.date) + '|' + attEsc(r.classCode) + '">খুলুন</button>';
                 return '<div class="att-pending-card">' +
-                    '<div><b>' + fmtDateBn(r.date) + '</b> · ' + attEsc(r.className) +
+                    '<div><b>' + attEsc(fmtDateBn(r.date)) + '</b> · ' + attEsc(r.className) +
                     (r.isCompleted ? ' <span class="att-pill att-pill-green">🔒 সম্পূর্ণ</span>' : ' <span class="att-pill att-pill-grey">খসড়া/অসম্পূর্ণ</span>') +
                     (r.isBackdated ? ' <span class="att-pill att-pill-orange">পূর্বের তারিখ</span>' : '') + '</div>' +
                     '<div class="att-counts">উপস্থিত ' + bn(r.counts.present) + ' · অনুপস্থিত ' + bn(r.counts.absent) + ' · ছুটি ' + bn(r.counts.leave) + ' · মোট ' + bn(r.counts.total) + '</div>' +
@@ -753,7 +761,15 @@
         box.innerHTML = '<div class="att-note">লোড হচ্ছে…</div>';
         var d = $('attHolDate');
         if (d && !d.value) d.value = window.AttDB.todayStr();
-        window.AttDB.listHolidays().then(function (all) {
+        /* ছুটির তালিকা শুধু এই ডিভাইসের ক্যাশ থেকে পড়া হতো — মোবাইলে দেওয়া
+           ছুটি তাই PC-তে দেখাত না। অনলাইনে থাকলে আগে Firebase
+           (attendanceHolidays) থেকে নতুন করে এনে তারপর তালিকা দেখানো হয়;
+           এই refresh পাবলিক কপি (publicSite/holidays)-ও মিলিয়ে দেয়।
+           ব্যর্থ/অফলাইন হলে আগের ক্যাশ দিয়েই চলবে। */
+        var freshHol = (window.AttDB.isOnline() && window.AttDB.refreshHolidaysFromServer)
+            ? window.AttDB.refreshHolidaysFromServer().catch(function () {})
+            : Promise.resolve();
+        freshHol.then(function () { return window.AttDB.listHolidays(); }).then(function (all) {
             if (!all.length) {
                 box.innerHTML = '<div class="att-note">কোনো ছুটির দিন নির্ধারণ করা হয়নি। শুক্রবার নিজে থেকে ছুটি ধরা হয় না — প্রয়োজন হলে এখানে যোগ করুন।</div>';
                 return;
@@ -762,7 +778,7 @@
                 var scope = (h.classes && h.classes.length)
                     ? ' <span class="att-pill att-pill-blue">বন্ধ: ' + h.classes.map(function (c) { return attEsc((CLASS_NAMES[c] || c).replace(' শ্রেণি', '')); }).join(', ') + '</span>'
                     : ' <span class="att-pill att-pill-grey">সব শ্রেণি বন্ধ</span>';
-                return '<div class="att-holiday-row"><div><b>' + fmtDateBn(h.date) + '</b> · ' + attEsc(h.type) +
+                return '<div class="att-holiday-row"><div><b>' + attEsc(fmtDateBn(h.date)) + '</b> · ' + attEsc(h.type) +
                     (h.note ? ' — ' + attEsc(h.note) : '') + scope +
                     (h.syncStatus === 'pending' ? ' <span class="att-pill att-pill-orange">🟠 Pending</span>' : '') +
                     (h.publicPublished ? ' <span class="att-pill att-pill-blue">✓ পাবলিক করা আছে</span>' : '') + '</div>' +
@@ -847,9 +863,14 @@
             if (!slice.length) return Promise.resolve(out);
             if (onProgress) onProgress(i, dates.length);
             return Promise.all(slice.map(function (ds) {
-                return fbGet('attendance/' + ds + '/' + classCode)
-                    .then(function (snap) { if (snap.exists() && !(out[ds] && out[ds]._pendingLocal)) out[ds] = snap.val(); })
-                    .catch(function () { /* ওই দিনের রেকর্ড নেই/পড়া যায়নি */ });
+                var read = function () {
+                    return fbGet('attendance/' + ds + '/' + classCode)
+                        .then(function (snap) { if (snap.exists() && !(out[ds] && out[ds]._pendingLocal)) out[ds] = snap.val(); });
+                };
+                /* একবার ব্যর্থ হলে আবার চেষ্টা; তবু ব্যর্থ হলে গুনে রাখা হয় —
+                   আগে নীরবে বাদ যেত, তাই PC-তে রিপোর্ট ফাঁকা দেখাত, কারণ বোঝা যেত না। */
+                return read().catch(function () { return read(); })
+                    .catch(function () { out._failedDays = (out._failedDays || 0) + 1; });
             })).then(nextChunk);
         }
         return nextChunk();
@@ -1030,8 +1051,20 @@
             month = parseInt(parts[1], 10);
         }
         out.innerHTML = '<div class="att-note">রিপোর্ট তৈরি হচ্ছে…</div>';
-        var holidaysP = window.AttDB.listHolidays();
-        var studentsP = window.AttDB.getStudentsByClass(classCode);
+        /* ছাত্র তালিকা ও ছুটি শুধু এই ডিভাইসের ক্যাশ থেকে নিলে যে ডিভাইসে
+           হাজিরা নেওয়া হয়নি (যেমন PC) সেখানে তালিকা খালি/পুরোনো থাকতে পারে,
+           ফলে রিপোর্ট আসে না। অনলাইনে থাকলে আগে Firebase থেকে নতুন করে
+           এনে তারপর রিপোর্ট; ব্যর্থ হলে ক্যাশ দিয়েই চলবে (অফলাইন সুবিধা অক্ষত)। */
+        var freshP = window.AttDB.isOnline()
+            ? Promise.all([
+                window.AttDB.syncStudents().catch(function () {}),
+                (window.AttDB.refreshHolidaysFromServer
+                    ? window.AttDB.refreshHolidaysFromServer().catch(function () {})
+                    : Promise.resolve())
+              ])
+            : Promise.resolve();
+        var holidaysP = freshP.then(function () { return window.AttDB.listHolidays(); });
+        var studentsP = freshP.then(function () { return window.AttDB.getStudentsByClass(classCode); });
         var monthsToLoad = type === 'yearly'
             ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
             : [month];
@@ -1042,7 +1075,10 @@
                 return loadMonthRecords(classCode, year, m, function (done, total) {
                     out.innerHTML = '<div class="att-note">রিপোর্ট তৈরি হচ্ছে… (' + bn(done) + '/' + bn(total) + ' দিন)</div>';
                 }).then(function (recs) {
-                    Object.keys(recs).forEach(function (ds) { allRecords[ds] = recs[ds]; });
+                    Object.keys(recs).forEach(function (ds) {
+                        if (ds === '_failedDays') allRecords._failedDays = (allRecords._failedDays || 0) + recs[ds];
+                        else allRecords[ds] = recs[ds];
+                    });
                 });
             });
         });
@@ -1080,7 +1116,8 @@
                     '<p class="att-note">কার্যদিবস: <b>' + bn(lastMonthly.working) + '</b> দিন · P = উপস্থিত, A = অনুপস্থিত, L = ছুটি। ধূসর কলাম = ছুটির দিন, ফাঁকা = হাজিরা নেওয়া হয়নি।' +
                     (Object.keys(allRecords).filter(function (ds) { return allRecords[ds]._pendingLocal; }).length
                         ? ' <b>⚠️ ' + bn(Object.keys(allRecords).filter(function (ds) { return allRecords[ds]._pendingLocal; }).length) + ' দিনের হাজিরা এই ডিভাইস থেকে এখনো Sync হয়নি।</b>' : '') +
-                    (window.AttDB.isOnline() ? '' : ' <b>অফলাইন তথ্য।</b>') + '</p>' +
+                    (window.AttDB.isOnline() ? '' : ' <b>অফলাইন তথ্য।</b>') +
+                    (allRecords._failedDays ? ' <b>⚠️ ' + bn(allRecords._failedDays) + ' দিনের তথ্য Firebase থেকে আনা যায়নি — ইন্টারনেট দেখে আবার \'রিপোর্ট দেখুন\' চাপুন।</b>' : '') + '</p>' +
                     '<div class="att-grid-wrap">' + gridTableHtml(lastMonthly, 'att-grid') + '</div>' +
                     '<div class="att-actions"><button type="button" class="btn btn-gold" id="attPdfBtn">📄 A4 PDF নামান</button></div></div>';
                 var pb = $('attPdfBtn');
@@ -1095,7 +1132,8 @@
             var html = '<div id="attReportPrint"><h3>' + title + '</h3>' +
                 '<p class="att-note">কার্যদিবস: ' + bn(workingDates.length) + ' দিন (সম্পূর্ণ হাজিরা আছে এমন দিন; ছুটির দিন বাদ)। ' +
                 'যে দিন হাজিরা নেওয়া হয়নি, সে দিন গণনায় আসেনি।' +
-                (window.AttDB.isOnline() ? '' : ' <b>অফলাইন তথ্য।</b>') + '</p>' +
+                (window.AttDB.isOnline() ? '' : ' <b>অফলাইন তথ্য।</b>') +
+                (allRecords._failedDays ? ' <b>⚠️ ' + bn(allRecords._failedDays) + ' দিনের তথ্য আনা যায়নি — আবার চেষ্টা করুন।</b>' : '') + '</p>' +
                 '<table class="att-report-table"><thead><tr><th>শিক্ষার্থী</th><th>কার্যদিবস</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>ছুটি</th><th>উপস্থিতির হার</th></tr></thead><tbody>' +
                 rows.map(function (r) {
                     return '<tr><td>' + attEsc(r.st.name) + ' (রোল ' + attEsc(r.st.roll) + ')</td>' +

@@ -16,7 +16,7 @@
      "alhamra-runtime-") থেকে সম্পূর্ণ আলাদা, তাই একে অপরের ক্যাশ মোছে না।
    - Scope শুধু এই ফোল্ডার, পাবলিক সাইটের Service Worker-এর সাথে সংঘর্ষ নেই।
    ===================================================================== */
-const VERSION = 'v1.12.37'; // v1.12.37: অনলাইন অনুশীলনী পরীক্ষা — প্রশ্ন ও ফল // v1.12.34: স্মরণিকা বেতন খাতার নিচে, গুরুত্ব অনুযায়ী সাজানো, আরও বার্তা + ব্যাকআপ ডাউনলোড // v1.12.20: অভিভাবক সুবিধা ধাপ ১ — কাউন্টডাউন, সেরা ছাত্র, WhatsApp মনে করিয়ে দেওয়া (প্রথমে লুকানো) // v1.12.19: আলাদা বিশেষ বার্তা পেজ // v1.12.18: বিশেষ বার্তার ঘর শুধু পেজ/শ্রেণির কার্ডে // v1.12.17: নিয়ন্ত্রণ কেন্দ্রে বিশেষ বার্তা // v1.12.16: প্রিভিউতে শুধু বর্তমান বিষয়
+const VERSION = 'v1.12.45'; // v1.12.45: ছুটির পাবলিক অবস্থা Firebase থেকে (মোবাইল/PC একই) // v1.12.44: হাজিরা রিপোর্ট+ছুটি মোবাইল/PC একই (Firebase থেকে নতুন তথ্য, পেজ/JS নেটওয়ার্ক-আগে) // v1.12.43: সিস্টেম টেস্ট পেজ (এক ক্লিকে সব যাচাই) // v1.12.42: নিরাপত্তা ঠিক (r.id, XSS যাচাই) // v1.12.41: বইয়ের প্রশ্ন নিজে নিজে বসে ও চালু হয় // v1.12.40: বইয়ের ৩০ প্রশ্ন এক চাপে বসানো // v1.12.39: ভর্তি আবেদন বাটন উপরের সারিতে, মোবাইল ট্যাব ফিট // v1.12.38: স্মরণিকা শুধু হোম পেজে, বেতন খাতা/শিক্ষার্থী তালিকা থেকে সরানো // v1.12.37: অনলাইন অনুশীলনী পরীক্ষা — প্রশ্ন ও ফল // v1.12.34: স্মরণিকা বেতন খাতার নিচে, গুরুত্ব অনুযায়ী সাজানো, আরও বার্তা + ব্যাকআপ ডাউনলোড // v1.12.20: অভিভাবক সুবিধা ধাপ ১ — কাউন্টডাউন, সেরা ছাত্র, WhatsApp মনে করিয়ে দেওয়া (প্রথমে লুকানো) // v1.12.19: আলাদা বিশেষ বার্তা পেজ // v1.12.18: বিশেষ বার্তার ঘর শুধু পেজ/শ্রেণির কার্ডে // v1.12.17: নিয়ন্ত্রণ কেন্দ্রে বিশেষ বার্তা // v1.12.16: প্রিভিউতে শুধু বর্তমান বিষয়
 // আগের সংস্করণ: v1.12.14 // v1.12.14: শ্রেণি+পরীক্ষা অনুযায়ী আলাদা প্রকাশ
 // আগের সংস্করণ: v1.12.13 // v1.12.13: প্রশ্ন টেবিল আকারে ও যোগফল যাচাই
 // আগের সংস্করণ: v1.12.12 // v1.12.12: প্রকাশ চেকবক্স উপরে, পরীক্ষার নাম ঠিক
@@ -60,6 +60,7 @@ const STATIC_FILES = [
   'leave-admin.html',
   'message-center.html',
   'practice-admin.html',
+  'system-test.html',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-192.png',
@@ -177,6 +178,24 @@ self.addEventListener('sync', function (event) {
   }
 });
 
+/* নেটওয়ার্ক আগে (৪ সেকেন্ড পর্যন্ত), না পেলে ক্যাশ — অনলাইনে থাকলে
+   পুরোনো পেজ/JS একবারের জন্যও দেখাবে না (মোবাইল/PC অমিলের এক কারণ),
+   অফলাইনে ক্যাশ দিয়েই চলবে। */
+function networkFirstShort(request, cacheName) {
+  var fetching = fetch(request.url, { cache: 'no-store' }).then(function (res) {
+    if (res && (res.ok || res.type === 'opaque')) {
+      var copy = res.clone();
+      caches.open(cacheName).then(function (c) { c.put(request, copy); });
+    }
+    return res;
+  });
+  var timeout = new Promise(function (_, reject) { setTimeout(reject, 4000); });
+  return Promise.race([fetching, timeout]).catch(function () {
+    return caches.match(request, { ignoreSearch: true, ignoreVary: true })
+      .then(function (hit) { return hit || fetching; });
+  });
+}
+
 function staleWhileRevalidate(request, cacheName) {
   return caches.open(cacheName).then(function (cache) {
     return cache.match(request, { ignoreSearch: true, ignoreVary: true }).then(function (hit) {
@@ -217,21 +236,19 @@ self.addEventListener('fetch', function (event) {
         rememberShell(request.url, res.clone());
         return res;
       });
+      var navTimeout = new Promise(function (_, reject) { setTimeout(reject, 4000); });
       event.respondWith(
-        caches.match(request, { ignoreSearch: true, ignoreVary: true }).then(function (hit) {
-          if (hit) {
-            var bg = netTry.catch(function () { return null; });
-            if (event.waitUntil) { try { event.waitUntil(bg); } catch (e) {} }
-            /* service-worker.js নিজে বদলালে নতুন SW দায়িত্ব নেবে, তখন পুরোনো ক্যাশ মুছে নতুন install হবে */
-            return hit;
-          }
-          return netTry.catch(cachedPage);
-        })
+        Promise.race([netTry, navTimeout]).catch(cachedPage)
       );
       return;
     }
     if (STATIC_PATHS.indexOf(url.pathname) !== -1 && !url.pathname.endsWith('/service-worker.js')) {
-      event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
+      /* HTML/JS/CSS নেটওয়ার্ক-আগে, ছবি/আইকন ক্যাশ-আগে */
+      if (/\.(html|js|css)$/i.test(url.pathname)) {
+        event.respondWith(networkFirstShort(request, STATIC_CACHE));
+      } else {
+        event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
+      }
     }
     /* তালিকার বাইরের সবকিছু সরাসরি নেটওয়ার্কে */
     return;
