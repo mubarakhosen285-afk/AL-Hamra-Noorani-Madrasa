@@ -23,7 +23,7 @@ main{max-width:900px;margin:0 auto;padding:14px 12px 60px}.tip{background:#fffdf
 .sec-head h2{margin:0;font:700 1.12rem 'Noto Serif Bengali',serif;color:var(--deep);flex:1 1 180px}.sec-head small{color:var(--mut)}
 .pill{padding:3px 12px;border-radius:999px;font-size:.76rem;font-weight:800;border:1px solid}.pill.on{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}.pill.off{background:#fff1f1;color:var(--red);border-color:#efcaca}.pill.hidden{background:#f1efe6;color:#6b6757;border-color:#ddd8c4}
 .sec-body{padding:14px 16px}.sec-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fcfbf7;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-label{display:block;font-weight:600;font-size:.86rem;color:var(--deep);margin-bottom:4px}input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+label{display:block;font-weight:600;font-size:.86rem;color:var(--deep);margin-bottom:4px}input[type=text],input[type=date],input[type=number],textarea,select{width:100%;padding:10px 12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}textarea{resize:vertical}.field{margin-bottom:12px}.hint{font-size:.8rem;color:var(--mut);margin:0 0 8px}
 .btn{font:inherit;font-weight:700;font-size:.86rem;border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:38px;touch-action:manipulation}.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn-primary{background:var(--deep);color:#fff}.btn-gold{background:var(--gold);color:var(--deep)}.msg{font-size:.86rem;font-weight:600}.msg.good{color:#14573a}.msg.bad{color:var(--red)}
@@ -38,7 +38,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 .card .sec-body,.card .sec-foot{display:none}
 .card.open .sec-body,.card.open .sec-foot{display:flex}
 .card.open .sec-body{display:block}
-@media(max-width:640px){input[type=text],textarea,select{font-size:16px}.back{padding:7px 10px}}
+@media(max-width:640px){input[type=text],input[type=number],textarea,select{font-size:16px}.back{padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -52,6 +52,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 
 <main id="app" hidden>
   <div class="tip">যে পেজে বার্তা পাঠাবেন, সেই কার্ড খুলে বার্তা লিখে <b>চালু</b> করে <b>সংরক্ষণ করুন</b> চাপুন। বন্ধ করলে বার্তা দেখাবে না, লেখা সেভ থাকবে।</div>
+  <div id="greetingBox"></div>
   <div id="items"></div>
 </main>
 
@@ -89,13 +90,23 @@ const ITEMS = [
   { key: "page_student_details", name: "শিক্ষার্থীর বিস্তারিত পেজ" },
   { key: "page_chat", name: "AI সহকারী চ্যাট পেজ" }
 ];
+const GREETING_PATH = "publicSite/greeting";
+const GREETING_DEFAULT = {
+  enabled: true, emoji: "🎉",
+  title: "শুভ নববর্ষ ২০২৭!",
+  message: "আল হামরা নূরানী মাদ্রাসার পক্ষ থেকে সবাইকে নতুন বছরের শুভেচ্ছা। নতুন বছর সবার জন্য বরকতময় হোক।",
+  animation: "fireworks", startDate: "2027-01-01", endDate: "2027-01-01", oncePerDay: true,
+  durationSeconds: 12
+};
+function clampDuration(v){ const n=Math.round(Number(v)); if(!Number.isFinite(n)||n<=0) return 12; return Math.min(60,Math.max(3,n)); }
+let savedGreeting = null;
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
 let currentUser=null, saved={};
 function field(labelText,input){ const w=el("div","field"); w.append(el("label",null,labelText),input); return w; }
 function toggleCard(card,chev){
   const willOpen=!card.classList.contains("open");
-  document.querySelectorAll("#items .card.open").forEach(o=>{ if(o!==card){o.classList.remove("open"); const c=o.querySelector(".chev"); if(c)c.setAttribute("aria-expanded","false");} });
+  document.querySelectorAll("#items .card.open, #greetingBox .card.open").forEach(o=>{ if(o!==card){o.classList.remove("open"); const c=o.querySelector(".chev"); if(c)c.setAttribute("aria-expanded","false");} });
   card.classList.toggle("open",willOpen);
   if(chev)chev.setAttribute("aria-expanded",willOpen?"true":"false");
 }
@@ -149,6 +160,91 @@ function render(){
     host.appendChild(card);
   }
 }
+function renderGreeting(){
+  const host=$("greetingBox"); host.textContent="";
+  const g={...GREETING_DEFAULT,...(savedGreeting&&typeof savedGreeting==="object"?savedGreeting:{})};
+  const card=el("section","card");
+  const headEl=el("div","sec-head");
+  const titleWrap=el("div"); titleWrap.style.flex="1 1 180px";
+  titleWrap.appendChild(el("h2",null,"🎉 বিশেষ শুভেচ্ছা"));
+  titleWrap.appendChild(el("small",null,"হোম পেজে ঢুকলেই শুভেচ্ছা কার্ড ও আতশবাজি; যেকোনো বিশেষ দিনে লেখা বদলে দেওয়া যায়"));
+  const pill=el("span","pill "+(g.enabled?"on":"off"),g.enabled?"শুভেচ্ছা চালু":"শুভেচ্ছা বন্ধ");
+  const chev=el("button","chev","⌄"); chev.type="button";
+  chev.setAttribute("aria-label","বিশেষ শুভেচ্ছা খুলুন/বন্ধ করুন"); chev.setAttribute("aria-expanded","false");
+  headEl.append(titleWrap,pill,chev);
+  headEl.addEventListener("click",()=>toggleCard(card,chev));
+  const body=el("div","sec-body");
+  const mkCheck=(labelText,checked)=>{
+    const check=document.createElement("input"); check.type="checkbox";
+    check.style.cssText="width:22px;height:22px"; check.checked=checked===true;
+    const wrap=el("div","chk");
+    wrap.style.cssText="display:flex;gap:10px;align-items:center;padding:10px 12px;background:#f6faf6;border:1px solid #dde8de;border-radius:12px;margin-bottom:12px";
+    const lab=el("label",null,labelText); lab.style.margin="0";
+    wrap.append(check,lab); return {wrap,check};
+  };
+  const onBox=mkCheck("🎉 শুভেচ্ছা দেখান",g.enabled);
+  const onceBox=mkCheck("দিনে একবারই দেখান (একই দিনে বারবার ঢুকলে আর দেখাবে না)",g.oncePerDay!==false);
+  const emojiSel=document.createElement("select");
+  for(const e of ["🎉","🌙","🕌","🎊","⭐","🌸","🤲","📚"]){
+    const o=document.createElement("option"); o.value=e; o.textContent=e; emojiSel.appendChild(o);
+  }
+  emojiSel.value=["🎉","🌙","🕌","🎊","⭐","🌸","🤲","📚"].includes(g.emoji)?g.emoji:"🎉";
+  const titleInput=document.createElement("input"); titleInput.type="text"; titleInput.maxLength=120;
+  titleInput.placeholder="যেমন: ঈদ মোবারক!"; titleInput.value=g.title||"";
+  const msgInput=document.createElement("textarea"); msgInput.rows=3; msgInput.maxLength=600;
+  msgInput.placeholder="শুভেচ্ছার কথা লিখুন"; msgInput.value=g.message||"";
+  const animSel=document.createElement("select");
+  for(const [v,t] of [["fireworks","🎆 আতশবাজি"],["confetti","🎊 কনফেটি (রঙিন কাগজ)"],["none","অ্যানিমেশন নেই"]]){
+    const o=document.createElement("option"); o.value=v; o.textContent=t; animSel.appendChild(o);
+  }
+  animSel.value=["fireworks","confetti","none"].includes(g.animation)?g.animation:"fireworks";
+  const durInput=document.createElement("input"); durInput.type="number";
+  durInput.min="3"; durInput.max="60"; durInput.step="1"; durInput.inputMode="numeric";
+  durInput.value=clampDuration(g.durationSeconds);
+  const startInput=document.createElement("input"); startInput.type="date"; startInput.value=g.startDate||"";
+  const endInput=document.createElement("input"); endInput.type="date"; endInput.value=g.endDate||"";
+  body.append(onBox.wrap,
+    field("চিহ্ন (ইমোজি)",emojiSel),
+    field("শুভেচ্ছার শিরোনাম",titleInput),
+    field("শুভেচ্ছার কথা",msgInput),
+    field("অ্যানিমেশন",animSel),
+    field("⏱️ কত সেকেন্ড চলবে (৩–৬০ সেকেন্ড)",durInput),
+    field("শুরুর তারিখ",startInput),
+    field("শেষ তারিখ (এই তারিখের পর আর দেখাবে না)",endInput),
+    onceBox.wrap,
+    el("p","hint","সেকেন্ডের ঘরে যত দেবেন, শুভেচ্ছা কার্ড আর আতশবাজি তত সেকেন্ড চলবে, তারপর নিজে চলে যাবে। বন্ধ বাটনে যেকোনো সময় বন্ধ করা যাবে। তারিখ খালি রাখলে চালু থাকা পর্যন্ত দেখাবে। লেখা সাধারণ লেখা হিসেবে দেখাবে; HTML বা কোড চলবে না। নিয়ন্ত্রণ কেন্দ্র থেকেও পুরো শুভেচ্ছা বন্ধ/লুকানো যায়।"));
+  const foot=el("div","sec-foot");
+  const saveBtn=el("button","btn btn-primary","সংরক্ষণ করুন"); saveBtn.type="button";
+  const msg=el("span","msg");
+  saveBtn.addEventListener("click",async()=>{
+    if(!currentUser)return;
+    if(startInput.value&&endInput.value&&endInput.value<startInput.value){
+      msg.className="msg bad"; msg.textContent="❌ শেষ তারিখ শুরুর তারিখের আগে হতে পারে না।"; return;
+    }
+    saveBtn.disabled=true; msg.className="msg"; msg.textContent="সংরক্ষণ হচ্ছে...";
+    const data={
+      enabled:onBox.check.checked, emoji:emojiSel.value,
+      title:titleInput.value.trim().slice(0,120),
+      message:msgInput.value.trim().slice(0,600),
+      animation:animSel.value,
+      durationSeconds:clampDuration(durInput.value),
+      startDate:startInput.value||"", endDate:endInput.value||"",
+      oncePerDay:onceBox.check.checked,
+      id:"greeting-"+Date.now(),
+      updatedAt:Date.now(), updatedBy:currentUser.email||currentUser.uid};
+    try{
+      await set(ref(db,GREETING_PATH),data);
+      savedGreeting=data;
+      pill.className="pill "+(data.enabled?"on":"off");
+      pill.textContent=data.enabled?"শুভেচ্ছা চালু":"শুভেচ্ছা বন্ধ";
+      msg.className="msg good"; msg.textContent="✅ সংরক্ষণ হয়েছে। হোম পেজে ঢুকলেই দেখাবে।";
+    }catch(e){ console.error(e); msg.className="msg bad"; msg.textContent="❌ সংরক্ষণ করা যায়নি। লগইন ও Firebase Rules পরীক্ষা করুন।"; }
+    finally{ saveBtn.disabled=false; }
+  });
+  foot.append(saveBtn,msg);
+  card.append(headEl,body,foot);
+  host.appendChild(card);
+}
 onAuthStateChanged(auth,async(user)=>{
   currentUser=user;
   if(!user){
@@ -159,8 +255,13 @@ onAuthStateChanged(auth,async(user)=>{
   try{
     const snap=await get(ref(db,PATH));
     saved=snap.exists()&&snap.val()&&typeof snap.val()==="object"?snap.val():{};
+    try{
+      const gSnap=await get(ref(db,GREETING_PATH));
+      savedGreeting=gSnap.exists()&&gSnap.val()&&typeof gSnap.val()==="object"?gSnap.val():null;
+    }catch(e){ console.error(e); savedGreeting=null; }
   }catch(e){ console.error(e); $("gateText").textContent="তথ্য লোড হয়নি। ইন্টারনেট দেখে পেজটি আবার খুলুন।"; return; }
   $("gate").hidden=true; $("app").hidden=false;
+  renderGreeting();
   render();
 });
 </script>
