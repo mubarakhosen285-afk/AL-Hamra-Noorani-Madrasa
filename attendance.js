@@ -76,6 +76,9 @@
             'no-firebase': 'Firebase সংযোগ পাওয়া যায়নি',
             'not-found': 'রেকর্ড পাওয়া যায়নি',
             'publish-failed': 'প্রকাশ ব্যর্থ হয়েছে',
+            'unpublish-failed': 'পাবলিক থেকে সরানো যায়নি',
+            'no-transaction': 'নিরাপদ Sync (transaction) পাওয়া যায়নি',
+            'delete-pending': 'মোছা বাকি আছে',
             'server-gone': 'সার্ভারে রেকর্ডটি আর নেই',
             'not-conflict': 'এটি Conflict নয়',
             error: 'ত্রুটি হয়েছে'
@@ -95,6 +98,11 @@
         return map[rec.syncStatus] || attEsc(rec.syncStatus || '');
     }
     function pubBadge(rec) {
+        /* আনলক/খসড়ার পর পাবলিকে পুরোনো হাজিরা থাকলে সেটা স্পষ্ট
+           সতর্ক ব্যাজে দেখাবে (অডিট 🔴৮) — "প্রকাশিত" নয়। */
+        if (rec.publishStatus === 'published' && !rec.isCompleted) {
+            return '<span class="att-pill att-pill-red">⚠️ পাবলিকে পুরোনো হাজিরা আছে</span>';
+        }
         var map = {
             'not-published': '<span class="att-pill att-pill-grey">প্রকাশ হয়নি</span>',
             publishing: '<span class="att-pill att-pill-blue">🔵 প্রকাশ হচ্ছে</span>',
@@ -259,6 +267,7 @@
             if (attView === 'take') renderTakeArea();
             if (manual) {
                 if (res.conflicts > 0) alert('Sync শেষ। ' + bn(res.conflicts) + 'টি Conflict আছে — Pending তালিকায় দেখুন।');
+                else if (res.publishFailed > 0) alert('হাজিরা Firebase-এ গেছে, কিন্তু ' + bn(res.publishFailed) + 'টির প্রকাশ/পাবলিক থেকে সরানো ব্যর্থ হয়েছে — Pending তালিকা থেকে আবার চেষ্টা করুন।');
                 else if (res.total === 0) alert('Sync করার মতো কিছু নেই।');
                 else alert('Sync শেষ — ' + bn(res.synced) + 'টি হাজিরা Firebase-এ গেছে।');
             }
@@ -322,7 +331,7 @@
             return window.AttDB.peekServerAttendance(attDate, attClass).then(function (server) {
                 if (!server) return local || fresh();
                 if (server.isCompleted && !(local && local.isCompleted)) return fromServer();
-                var dirty = local && ['pending', 'failed', 'conflict', 'syncing'].indexOf(local.syncStatus) >= 0;
+                var dirty = local && ['pending', 'failed', 'conflict', 'syncing', 'draft'].indexOf(local.syncStatus) >= 0;
                 if (dirty) return local;
                 if (!local || (server.version || 0) !== (local.baseVersion || 0) ||
                     (server.updatedAt || 0) !== (local.baseUpdatedAt || 0)) return fromServer();
@@ -534,10 +543,23 @@
         window.AttDB.peekServerAttendance(attDate, attClass).then(function (server) {
             if (server && server.isCompleted && !attRecord.isCompleted &&
                 server.syncId !== attRecord.syncId) {
-                alert('🔒 এই দিনের হাজিরা অন্য ডিভাইসে সম্পূর্ণ (লক) করা হয়েছে। এখন আর নতুন করে হাজিরা নেওয়া যাবে না — লক করা হাজিরাই দেখানো হচ্ছে।');
+                /* লোকাল unsynced চিহ্ন loadFromServer মিলিয়ে রাখে —
+                   মুছে যায় না; Pending থাকলে Sync করে মিলিয়ে দেওয়া হয়। */
                 attDirty = false;
                 return window.AttDB.loadFromServer(attDate, attClass).then(function (res) {
                     if (res.ok) attRecord = res.record;
+                    if (res.ok && attRecord.syncStatus === 'pending') {
+                        return window.AttDB.syncOneAttendance(attRecord.key).then(function (sres) {
+                            alert(sres.ok
+                                ? '🔒 এই দিনের হাজিরা অন্য ডিভাইসে সম্পূর্ণ (লক) করা হয়েছে। এই ডিভাইসের বাকি চিহ্ন মিলিয়ে Sync করা হয়েছে।'
+                                : '🔒 এই দিনের হাজিরা অন্য ডিভাইসে সম্পূর্ণ (লক) করা হয়েছে। এই ডিভাইসের বাকি চিহ্ন Pending আছে — Pending তালিকা দেখুন।');
+                            refreshStatusBar();
+                            renderTakeArea();
+                        });
+                    }
+                    alert(res.conflict
+                        ? '🔒 এই দিনের হাজিরা অন্য ডিভাইসে সম্পূর্ণ (লক) করা হয়েছে, আর এই ডিভাইসের চিহ্নের সাথে অমিল আছে — Pending তালিকায় Conflict সমাধান করুন।'
+                        : '🔒 এই দিনের হাজিরা অন্য ডিভাইসে সম্পূর্ণ (লক) করা হয়েছে। এখন আর নতুন করে হাজিরা নেওয়া যাবে না — লক করা হাজিরাই দেখানো হচ্ছে।');
                     renderTakeArea();
                 });
             }
@@ -596,8 +618,16 @@
                 if (res.reason === 'conflict') {
                     alert('⚠️ অন্য ডিভাইসে এই দিনের হাজিরা বদলে গেছে। Pending তালিকায় গিয়ে সমাধান করুন।');
                     showView('pending');
+                } else if (res.reason === 'publish-failed' || res.reason === 'unpublish-failed') {
+                    /* হাজিরা গেছে, প্রকাশ হয়নি — সফল বলে চালানো নয়। */
+                    alert('হাজিরা Firebase-এ সংরক্ষিত হয়েছে, কিন্তু ' +
+                        (res.reason === 'publish-failed' ? 'পাবলিক পেজে প্রকাশ ব্যর্থ হয়েছে' : 'পাবলিক পেজ থেকে পুরোনো হাজিরা সরানো যায়নি') +
+                        ' — Pending তালিকা থেকে আবার চেষ্টা করুন।');
+                    showView('pending');
                 } else if (res.ok) {
-                    alert(complete ? 'হাজিরা সম্পূর্ণ হয়েছে ও পাবলিক পেজে প্রকাশিত হয়েছে।' : 'হাজিরা Firebase-এ সংরক্ষিত হয়েছে।');
+                    alert(complete
+                        ? (res.published ? 'হাজিরা সম্পূর্ণ হয়েছে ও পাবলিক পেজে প্রকাশিত হয়েছে।' : 'হাজিরা সম্পূর্ণ ও সংরক্ষিত হয়েছে।')
+                        : 'হাজিরা Firebase-এ সংরক্ষিত হয়েছে।');
                 } else {
                     alert('Sync করা যায়নি (' + attReasonBn(res.reason) + ') — Pending হিসেবে আছে, পরে আবার চেষ্টা হবে।');
                 }
@@ -624,9 +654,13 @@
             refreshStatusBar();
             renderTakeArea();
             if (window.AttDB.isOnline()) {
-                window.AttDB.syncOneAttendance(attRecord.key).then(function () {
+                window.AttDB.syncOneAttendance(attRecord.key).then(function (res) {
                     refreshStatusBar();
                     renderTakeArea();
+                    if (res && !res.ok) {
+                        alert('আনলক সংরক্ষিত হয়েছে, কিন্তু ' + attReasonBn(res.reason) +
+                            ' — পাবলিকে পুরোনো হাজিরা থাকতে পারে। Pending তালিকা থেকে আবার চেষ্টা করুন।');
+                    }
                 });
             } else {
                 alert('আনলক করা হয়েছে (অফলাইন)। নেট ফিরলে Sync হবে।');
@@ -657,8 +691,11 @@
                         '<button type="button" class="btn btn-gold btn-sm" data-resolve="mine" data-key="' + attEsc(r.key) + '">আমারটা দিয়ে বদলান</button>' +
                         '</div></div>';
                 }
-                var retryPub = (r.syncStatus === 'synced' && r.publishStatus === 'publish-failed')
-                    ? '<button type="button" class="btn btn-gold btn-sm" data-retry-pub="' + attEsc(r.key) + '">আবার প্রকাশ করুন</button> ' : '';
+                var stalePub = r.publishStatus === 'publish-failed' ||
+                    (r.publishStatus === 'published' && !r.isCompleted);
+                var retryPub = stalePub
+                    ? '<button type="button" class="btn btn-gold btn-sm" data-retry-pub="' + attEsc(r.key) + '">' +
+                      (r.isCompleted ? 'আবার প্রকাশ করুন' : 'পাবলিক থেকে সরান') + '</button> ' : '';
                 var syncBtn = (r.syncStatus === 'pending' || r.syncStatus === 'failed')
                     ? '<button type="button" class="btn btn-primary btn-sm" data-sync-one="' + attEsc(r.key) + '">Sync করুন</button> ' : '';
                 var openBtn = '<button type="button" class="btn btn-ghost btn-sm" data-open-rec="' + attEsc(r.date) + '|' + attEsc(r.classCode) + '">খুলুন</button>';
@@ -696,6 +733,7 @@
                         refreshStatusBar();
                         renderPendingList();
                         if (res.reason === 'conflict') alert('⚠️ Conflict আছে — নিচে সমাধান করুন।');
+                        else if (res.reason === 'publish-failed' || res.reason === 'unpublish-failed') alert('হাজিরা Sync হয়েছে, কিন্তু প্রকাশ/সরানো ব্যর্থ — আবার চেষ্টা করুন।');
                         else if (res.ok) alert('Sync হয়েছে।');
                         else alert('Sync হয়নি: ' + attReasonBn(res.reason));
                     });
@@ -704,10 +742,12 @@
             box.querySelectorAll('[data-retry-pub]').forEach(function (b) {
                 b.addEventListener('click', function () {
                     var k = b.getAttribute('data-retry-pub');
-                    b.disabled = true; b.textContent = 'প্রকাশ হচ্ছে…';
-                    window.AttDB.syncOneAttendance(k).then(function () {
+                    b.disabled = true; b.textContent = 'চেষ্টা হচ্ছে…';
+                    window.AttDB.syncOneAttendance(k).then(function (res) {
                         refreshStatusBar();
                         renderPendingList();
+                        if (res && res.ok) alert('হয়ে গেছে।');
+                        else alert('হয়নি: ' + attReasonBn(res && res.reason) + ' — আবার চেষ্টা করুন।');
                     });
                 });
             });
@@ -721,6 +761,7 @@
                         refreshStatusBar();
                         renderPendingList();
                         if (res.ok) alert(choice === 'theirs' ? 'সার্ভারের হাজিরা রাখা হয়েছে।' : 'আপনার হাজিরা লেখা হয়েছে।');
+                        else if (res.synced) alert('Conflict সমাধান হয়েছে, কিন্তু প্রকাশ/সরানো ব্যর্থ — Pending তালিকা থেকে আবার চেষ্টা করুন।');
                         else alert('সমাধান করা যায়নি: ' + attReasonBn(res.reason));
                     });
                 });
@@ -760,7 +801,7 @@
                 document.querySelectorAll('#attHolClasses input[type=checkbox][data-hol-class]').forEach(function (cb) { cb.checked = true; });
                 renderHolidayList();
                 if (res.offline) alert('অফলাইনে ছুটি সংরক্ষিত হয়েছে (Pending) — নেট ফিরলে Sync হবে।');
-                else if (res.ok) alert('ছুটি সংরক্ষিত হয়েছে।' + (res.publicPublished ? ' পাবলিকেও প্রকাশ হয়েছে।' : ' তবে পাবলিকে প্রকাশ হয়নি — তালিকা থেকে "পাবলিক করুন" বাটনে চাপ দিন।'));
+                else if (res.ok) alert('ছুটি সংরক্ষিত হয়েছে।' + (res.publicPublished ? ' পাবলিকেও প্রকাশ হয়েছে।' : (res.publicKeptOff ? ' পাবলিক থেকে সরানো অবস্থাতেই আছে (আগের পছন্দ)।' : ' তবে পাবলিকে প্রকাশ হয়নি — তালিকা থেকে "পাবলিক করুন" বাটনে চাপ দিন।')));
                 else alert('ছুটি সংরক্ষণ করা যায়নি: ' + (res.error || res.reason || 'ত্রুটি'));
             });
     }
@@ -791,9 +832,12 @@
                 return '<div class="att-holiday-row"><div><b>' + attEsc(fmtDateBn(h.date)) + '</b> · ' + attEsc(h.type) +
                     (h.note ? ' — ' + attEsc(h.note) : '') + scope +
                     (h.syncStatus === 'pending' ? ' <span class="att-pill att-pill-orange">🟠 Pending</span>' : '') +
-                    (h.publicPublished ? ' <span class="att-pill att-pill-blue">✓ পাবলিক করা আছে</span>' : '') + '</div>' +
+                    (h.deletePending ? ' <span class="att-pill att-pill-red">⚠️ মোছা বাকি — পাবলিকে আছে</span>' : '') +
+                    (!h.deletePending && h.publicPublished ? ' <span class="att-pill att-pill-blue">✓ পাবলিক করা আছে</span>' : '') + '</div>' +
                     '<span style="display:flex;gap:6px;flex-wrap:wrap">' +
-                    (h.publicPublished
+                    (h.deletePending
+                        ? '<button type="button" class="btn btn-ghost btn-sm" data-hol-unpub="' + attEsc(h.date) + '">পাবলিক থেকে সরান</button>'
+                        : h.publicPublished
                         ? '<button type="button" class="btn btn-ghost btn-sm" data-hol-unpub="' + attEsc(h.date) + '">পাবলিক থেকে সরান</button>'
                         : '<button type="button" class="btn btn-primary btn-sm" data-hol-pub="' + attEsc(h.date) + '">🌐 পাবলিক করুন</button>') +
                     '<button type="button" class="btn btn-ghost btn-sm" data-hol-del="' + attEsc(h.date) + '">🗑 মুছুন</button></span></div>';

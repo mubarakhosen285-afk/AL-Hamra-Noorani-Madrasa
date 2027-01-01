@@ -140,11 +140,17 @@ function render(all){
       no.addEventListener("click",()=>{ if(confirm("আবেদনটি নামঞ্জুর করবেন?")) setStatus(a.id,"rejected"); });
       foot.append(ok,no);
     }
-    if(a.mobile){
+    if(a.mobile && (a.status==="approved" || a.status==="rejected")){
+      /* সিদ্ধান্তের পরেই WhatsApp বাটন — অপেক্ষমাণ থাকতে চাপ দিলে
+         ভুল করে "মঞ্জুর হয়নি" বার্তা চলে যেত */
       const wa=document.createElement("a"); wa.className="btn btn-wa"; wa.target="_blank"; wa.rel="noopener";
       wa.textContent="💬 WhatsApp-এ জানান";
       wa.href="https://wa.me/"+String(a.mobile).replace(/[^0-9]/g,"")+"?text="+encodeURIComponent(waMessage(a, a.status==="approved"));
       foot.appendChild(wa);
+    } else if(a.mobile){
+      const hint=document.createElement("span"); hint.className="hint";
+      hint.textContent="মঞ্জুর/নামঞ্জুর করার পর WhatsApp-এ জানানোর বাটন আসবে।";
+      foot.appendChild(hint);
     }
     const del=document.createElement("button"); del.type="button"; del.className="btn btn-red"; del.textContent="🗑 মুছে ফেলুন";
     del.addEventListener("click",()=>deleteApp(a));

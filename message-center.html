@@ -130,9 +130,9 @@ let currentUser = null;
 let tab = "absent";               // absent | fee | full
 let classFilter = "ALL";
 let students = [], feesByKey = {}, waStatus = {}, sentMap = {};
-let absentRows = [], feeRows = [], fullRows = [], attendanceFound = false, dataLoaded = false;
+let absentRows = [], feeRows = [], fullRows = [], attendanceFound = false, attendanceIncomplete = false, dataLoaded = false;
 let fullWorking = {}, bestEntries = [], fullLoadedMonth = "";
-let queue = [], queueTotal = 0, queueDone = 0;
+let queue = [], queueTotal = 0, queueDone = 0, pendingWa = null; /* WhatsApp খোলা, পাঠানো নিশ্চিত হয়নি */
 
 const bn = (n) => String(n ?? "").replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -231,7 +231,7 @@ async function loadAll() {
   await loadAbsent();
 }
 async function loadAbsent() {
-  absentRows = []; attendanceFound = false;
+  absentRows = []; attendanceFound = false; attendanceIncomplete = false;
   const date = $("fDate").value || todayStr();
   let att = null;
   try { const s = await get(ref(db, "attendance/" + date)); if (s.exists()) att = s.val(); } catch (e) {}
@@ -239,6 +239,9 @@ async function loadAbsent() {
     for (const c of CLASSES) {
       const rec = att[c.code];
       if (!rec || !rec.records) continue;
+      /* অসম্পূর্ণ (খসড়া) হাজিরা থেকে অনুপস্থিতির বার্তা বানানো হয় না —
+         হাজিরা সম্পূর্ণ করার পরেই সেই শ্রেণি এখানে আসবে */
+      if (rec.isCompleted !== true) { attendanceIncomplete = true; continue; }
       attendanceFound = true;
       Object.keys(rec.records).forEach(id => {
         const r = rec.records[id];
@@ -302,7 +305,7 @@ function computeFullRows(attData, holidays, mk) {
       .filter(ds => {
         if (holidayApplies((holidays || {})[ds], c.code)) return false;
         const rec = attData[ds] && attData[ds][c.code];
-        return rec && rec.records && Object.keys(rec.records).length && rec.isCompleted !== false;
+        return rec && rec.records && Object.keys(rec.records).length && rec.isCompleted === true;
       });
     working[c.code] = days.length;
     if (!days.length) continue;
@@ -454,6 +457,10 @@ function render() {
   const note = $("noteBox");
   if (tab === "full")
     note.innerHTML = '<div class="note">🏆 যে মাস বাছবেন, সেই মাসে যারা একদিনও অনুপস্থিত বা ছুটিতে থাকেনি, তারাই এখানে আসবে। ছুটির দিন হিসাবের বাইরে। টিক দিয়ে <b>সেরা ছাত্রদের তালিকায়</b> পাঠাতে পারবেন, চাইলে অভিভাবককে অভিনন্দন বার্তাও পাঠাতে পারবেন।</div>';
+  else if (tab === "absent" && dataLoaded && attendanceIncomplete && !attendanceFound)
+    note.innerHTML = '<div class="note">⚠️ এই তারিখের হাজিরা এখনো <b>সম্পূর্ণ করা হয়নি</b> (খসড়া আছে)। ভুল বার্তা যাতে না যায়, অসম্পূর্ণ হাজিরা থেকে অনুপস্থিতির তালিকা বানানো হয়নি। হাজিরা খাতায় হাজিরা সম্পূর্ণ করে আবার আসুন।</div>';
+  else if (tab === "absent" && dataLoaded && attendanceIncomplete && attendanceFound)
+    note.innerHTML = '<div class="note">⚠️ কোনো কোনো শ্রেণির হাজিরা এখনো সম্পূর্ণ হয়নি — সেসব শ্রেণির অনুপস্থিত এখানে আসেনি। হাজিরা সম্পূর্ণ করে আবার দেখুন।</div>';
   else if (tab === "absent" && dataLoaded && !attendanceFound)
     note.innerHTML = '<div class="note">📴 এই তারিখের হাজিরা এখনো পাওয়া যায়নি। মাদ্রাসায় নেট না থাকলে হাজিরা sync হওয়ার পর এখানে আসবে। হাজিরা নেওয়া না হলে আগে হাজিরা খাতায় হাজিরা নিন।</div>';
   else if (!navigator.onLine)
@@ -463,7 +470,7 @@ function render() {
   if (!vis.length) {
     $("list").innerHTML = '<div class="empty"><span class="big">' + (tab === "absent" ? "🎉" : "✅") + '</span>' +
       (rows().length ? "খোঁজে কেউ মিলল না।" :
-        tab === "absent" ? (attendanceFound ? "আলহামদুলিল্লাহ, এই তারিখে কেউ অনুপস্থিত নেই।" : "এই তারিখের অনুপস্থিতের তালিকা এখনো তৈরি হয়নি।")
+        tab === "absent" ? (attendanceFound ? "আলহামদুলিল্লাহ, এই তারিখে কেউ অনুপস্থিত নেই।" : attendanceIncomplete ? "হাজিরা সম্পূর্ণ হলে অনুপস্থিতের তালিকা এখানে আসবে।" : "এই তারিখের অনুপস্থিতের তালিকা এখনো তৈরি হয়নি।")
         : tab === "full" ? "এই মাসে পূর্ণ হাজিরার কেউ পাওয়া যায়নি। হাজিরা sync হয়েছে কি না, আর মাস ঠিক বাছা হয়েছে কি না দেখুন।"
                          : "আলহামদুলিল্লাহ, কারও বেতন বকেয়া নেই।") + '</div>';
   } else {
@@ -516,7 +523,7 @@ function updateSelCount() {
   const wa = sel.filter(r => markOf(r.mobile) !== "no").length;
   const sms = sel.filter(r => markOf(r.mobile) === "no").length;
   $("selCount").textContent = "বাছাই করা: " + bn(sel.length) + " জন (WhatsApp " + bn(wa) + " · SMS " + bn(sms) + ")";
-  $("waBtn").disabled = wa === 0 && queue.length === 0;
+  $("waBtn").disabled = !pendingWa && wa === 0 && queue.length === 0;
   $("smsBtn").disabled = sms === 0;
 }
 async function cycleMark(mobile) {
@@ -540,7 +547,43 @@ async function markSent(r) {
 }
 
 /* ---------- WhatsApp একে একে ---------- */
+/* WhatsApp খুললেই "পাঠানো হয়েছে" চিহ্ন বসে না। ফিরে এসে আপনি নিজে
+   "✅ পাঠিয়েছি" চাপ দিলে তবেই চিহ্ন বসবে; "পাঠাইনি" চাপ দিলে বসবে না। */
+function waQueueLabel() {
+  $("waBtn").textContent = queue.length
+    ? "💬 পরের জনকে WhatsApp-এ নিয়ে যাও (" + bn(queue.length) + " জন বাকি)"
+    : "💬 নির্বাচিতদের WhatsApp-এ একে একে নিয়ে যাও";
+}
+function showWaPending() {
+  const info = $("queueInfo"); info.style.display = "block"; info.textContent = "";
+  const txt = document.createElement("span");
+  txt.textContent = "💬 " + pendingWa.name + "-এর WhatsApp খোলা হয়েছে। বার্তাটি পাঠিয়ে থাকলে নিচের বাটনে জানান — তবেই \u201cপাঠানো হয়েছে\u201d চিহ্ন বসবে: ";
+  const yes = document.createElement("button"); yes.type = "button"; yes.className = "wa-btn wa-yes";
+  yes.textContent = "✅ পাঠিয়েছি";
+  yes.addEventListener("click", async () => {
+    const r = pendingWa; pendingWa = null;
+    await markSent(r); queueDone++;
+    const inf = $("queueInfo");
+    inf.textContent = queue.length
+      ? "✅ " + r.name + "-কে পাঠানো হয়েছে বলে চিহ্ন দেওয়া হলো (" + bn(queueDone) + "/" + bn(queueTotal) + ")। পরের জন: " + queue[0].name + " — আবার বাটনে চাপ দিন।"
+      : "✅ সবাইকে WhatsApp-এ নিয়ে যাওয়া শেষ (" + bn(queueDone) + "/" + bn(queueTotal) + " জন পাঠানো হয়েছে বলে চিহ্ন দেওয়া)।";
+    waQueueLabel(); render();
+  });
+  const no = document.createElement("button"); no.type = "button"; no.className = "wa-btn wa-no";
+  no.textContent = "❌ পাঠাইনি";
+  no.addEventListener("click", () => {
+    const r = pendingWa; pendingWa = null;
+    $("queueInfo").textContent = "↩️ " + r.name + "-কে পাঠানো হয়নি — চিহ্ন দেওয়া হলো না।" +
+      (queue.length ? " পরের জন: " + queue[0].name + " — আবার বাটনে চাপ দিন।" : "");
+    waQueueLabel(); render();
+  });
+  info.append(txt, yes, document.createTextNode(" "), no);
+}
 $("waBtn").addEventListener("click", async () => {
+  if (pendingWa) {
+    showMsg("আগে " + pendingWa.name + "-এর বার্তা পাঠিয়েছেন কি না উপরে জানান, তারপর পরের জন।", false);
+    return;
+  }
   if (!queue.length) {
     const sel = rows().filter(r => r._sel && r.mobile);
     const excluded = sel.filter(r => markOf(r.mobile) === "no");
@@ -556,15 +599,9 @@ $("waBtn").addEventListener("click", async () => {
   }
   const r = queue.shift();
   window.open("https://wa.me/" + digits(r.mobile) + "?text=" + encodeURIComponent(messageOf(r)), "_blank");
-  await markSent(r); queueDone++;
-  const info = $("queueInfo"); info.style.display = "block";
-  if (queue.length) {
-    info.textContent = "💬 " + bn(queueTotal) + " জনের মধ্যে " + bn(queueDone) + " জন পাঠানো হয়েছে — পরের জন: " + queue[0].name + "। আবার বাটনে চাপ দিন।";
-    $("waBtn").textContent = "💬 পরের জনকে WhatsApp-এ নিয়ে যাও (" + bn(queue.length) + " জন বাকি)";
-  } else {
-    info.textContent = "✅ সবাইকে WhatsApp-এ নিয়ে যাওয়া শেষ (" + bn(queueTotal) + " জন)।";
-    $("waBtn").textContent = "💬 নির্বাচিতদের WhatsApp-এ একে একে নিয়ে যাও";
-  }
+  pendingWa = r;
+  waQueueLabel();
+  showWaPending();
   render();
 });
 
@@ -608,7 +645,7 @@ $("smsBtn").addEventListener("click", async () => {
 
 /* ---------- ট্যাব ও বাছাই ---------- */
 function setTab(next) {
-  tab = next; queue = [];
+  tab = next; queue = []; pendingWa = null;
   $("tabAbsent").classList.toggle("active", tab === "absent");
   $("tabFee").classList.toggle("active", tab === "fee");
   $("tabFull").classList.toggle("active", tab === "full");
@@ -624,7 +661,7 @@ $("fMonth").addEventListener("change", () => { fullLoadedMonth = ""; loadFull();
 $("selAll").addEventListener("click", () => { visibleRows().forEach(r => { if (r.mobile || tab === "full") r._sel = true; }); saveSelection(); render(); });
 $("selNone").addEventListener("click", () => { rows().forEach(r => r._sel = false); saveSelection(); render(); });
 $("fSearch").addEventListener("input", render);
-$("fDate").addEventListener("change", () => { queue = []; loadAbsent(); });
+$("fDate").addEventListener("change", () => { queue = []; pendingWa = null; loadAbsent(); });
 window.addEventListener("online", render);
 window.addEventListener("offline", render);
 

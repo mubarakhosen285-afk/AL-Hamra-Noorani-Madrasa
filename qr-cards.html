@@ -109,7 +109,7 @@ main{max-width:900px;margin:0 auto;padding:14px 12px 60px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
-import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
 const app = initializeApp({
   apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
   authDomain: "madrasa-admission-system.firebaseapp.com",
@@ -122,12 +122,14 @@ const app = initializeApp({
 const db = getDatabase(app);
 const auth = getAuth(app);
 window.firebaseAuth = auth; window.firebaseDb = db;
-window.firebaseFns = { ref, get, set, update };
+/* remove/onValue-সহ পুরো সেট: attendance-db.js-এর unpublish/delete/watch পথে লাগে */
+window.firebaseFns = { ref, get, set, update, remove, onValue };
 window.waitForFirebase = () => Promise.resolve(db);
 const fb = {
   get: (p) => get(ref(db, p)).then(s => s.exists() ? s.val() : null),
   set: (p, v) => set(ref(db, p), v),
-  update: (p, v) => update(ref(db, p), v)
+  update: (p, v) => update(ref(db, p), v),
+  remove: (p) => remove(ref(db, p))
 };
 const $ = (id) => document.getElementById(id);
 const CLASSES = [{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"},{code:"all",name:"সব শ্রেণি"}];
@@ -162,7 +164,7 @@ async function loadStudents(){
   renderList();
 }
 
-function tokenOf(st){ return window.QRAtt.activeTokenFor({tokens}, st.id); }
+function tokenOf(st){ return window.QRAtt.activeTokenFor({tokens}, st); }
 
 function renderList(){
   const host = $("stuList"); host.textContent = "";

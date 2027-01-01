@@ -134,8 +134,20 @@ body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe
   </details>
 
   <details class="camhelp" id="camHelp">
+    <summary>📷 ক্যামেরা Allow করবেন যেভাবে</summary>
     <p class="permstate" id="camPermState"></p>
-    
+    <p style="margin:6px 0"><b>Chrome ব্রাউজারে:</b></p>
+    <ol>
+      <li><b>📷 স্ক্যানার চালু করুন</b> চাপলে অনুমতি চাইবে — তখন <b>Allow</b> চাপুন।</li>
+      <li>অনুমতি না চাইলে বা Block থাকলে: ঠিকানার (address) পাশের <b>🔒 চিহ্ন → Permissions → Camera → Allow</b> করুন।</li>
+      <li>তারপর নিচের বড় বাটনে আবার চাপুন; না খুললে পেজটি reload করে চেষ্টা করুন।</li>
+    </ol>
+    <p style="margin:6px 0"><b>হোম স্ক্রিনের অ্যাপে (PWA):</b></p>
+    <ol>
+      <li>অ্যাপে 🔒 চিহ্ন নাও থাকতে পারে। মোবাইলের <b>Settings → Apps → Chrome</b> (বা অ্যাডমিন অ্যাপ) <b>→ Permissions → Camera → Allow</b> করুন।</li>
+      <li>তারপর অ্যাপটি পুরোপুরি বন্ধ করে আবার খুলে স্ক্যানার চালু করুন।</li>
+    </ol>
+    <p style="margin:6px 0">Block করা থাকলে শুধু reload-এ ক্যামেরা খুলবে না — উপরের ধাপে Allow করতেই হবে।</p>
     <button type="button" class="btn btn-primary bigbtn" id="camRetryBtn">📷 ক্যামেরা আবার চালু করুন</button>
   </details>
 
@@ -151,7 +163,7 @@ body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
-import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
 const app = initializeApp({
   apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
   authDomain: "madrasa-admission-system.firebaseapp.com",
@@ -164,12 +176,14 @@ const app = initializeApp({
 const db = getDatabase(app);
 const auth = getAuth(app);
 window.firebaseAuth = auth; window.firebaseDb = db;
-window.firebaseFns = { ref, get, set, update };
+/* remove/onValue-সহ পুরো সেট: attendance-db.js-এর unpublish/delete/watch পথে লাগে */
+window.firebaseFns = { ref, get, set, update, remove, onValue };
 window.waitForFirebase = () => Promise.resolve(db);
 const fb = {
   get: (p) => get(ref(db, p)).then(s => s.exists() ? s.val() : null),
   set: (p, v) => set(ref(db, p), v),
-  update: (p, v) => update(ref(db, p), v)
+  update: (p, v) => update(ref(db, p), v),
+  remove: (p) => remove(ref(db, p))
 };
 const $ = (id) => document.getElementById(id);
 const CLASSES = {c0:"শিশু শ্রেণি",c1:"প্রথম শ্রেণি",c2:"দ্বিতীয় শ্রেণি",c3:"তৃতীয় শ্রেণি"};
@@ -183,11 +197,36 @@ let stream = null, scanning = false, detector = null, wakeLock = null;
 const CAM_KEY = "alhamra_qr_camera";
 let facing = (() => { try { return localStorage.getItem(CAM_KEY) === "environment" ? "environment" : "user"; } catch(e){ return "user"; } })();
 function camModeText(){ $("camMode").textContent = facing === "user" ? "🤳 সামনের ক্যামেরা" : "📷 পিছনের ক্যামেরা"; $("camWrap").classList.toggle("front", facing === "user"); }
-let lastToken = "", lastAt = 0, processing = false, rafId = 0, syncTimer = 0;
+let lastKey = "", lastAt = 0, processing = false, rafId = 0, syncTimer = 0;
+/* স্ক্যান queue: আগের হাজিরা চলার সময় পরের কার্ড ধরলেও বাদ পড়বে না —
+   লাইনে থেকে একে একে হবে। একই কার্ড লাইনে/চলমান থাকলে দুবার ঢুকবে না। */
+const scanQueue = [];
+let queueRunning = false, currentKey = "", queueResultDelay = 1200;
+
+/* token/ছুটি হালনাগাদ: স্ক্যানার খোলা থাকলেও অন্য ডিভাইসে বাতিল করা কার্ড
+   ও নতুন ছুটি reload ছাড়াই ধরা পড়বে। Throttle আছে, অফলাইনে চুপচাপ বাদ। */
+let lastTokenRefreshAt = 0, tokenRefreshBusy = false, tokenRefreshTimer = 0;
+async function refreshTokensHolidays(force){
+  const now = Date.now();
+  if (tokenRefreshBusy) return false;
+  if (!force && now - lastTokenRefreshAt < 45000) return false;
+  if (window.AttDB && window.AttDB.isOnline && !window.AttDB.isOnline()) return false;
+  tokenRefreshBusy = true; lastTokenRefreshAt = now;
+  try { await window.QRAtt.refreshTokens(fb); } catch(e){ /* ব্যর্থ হলে পুরোনো cache-ই থাকবে */ }
+  try {
+    if (window.AttDB && window.AttDB.refreshHolidaysFromServer)
+      await window.AttDB.refreshHolidaysFromServer();
+  } catch(e){}
+  tokenRefreshBusy = false;
+  return true;
+}
 
 async function refreshCache(manual){
   try { await window.AttDB.syncStudents(); } catch(e){}
-  try { await window.QRAtt.refreshTokens(fb); } catch(e){}
+  try { await window.QRAtt.refreshTokens(fb); lastTokenRefreshAt = Date.now(); } catch(e){}
+  try {
+    if (window.AttDB.refreshHolidaysFromServer) await window.AttDB.refreshHolidaysFromServer();
+  } catch(e){}
   const list = await window.AttDB.getAllStudents();
   studentsByKey = {};
   list.forEach(s => { studentsByKey[s.id] = s; });
@@ -293,8 +332,45 @@ function addLive(text){
   while (host.children.length > 30) host.lastChild.remove();
 }
 
-async function handleCode(raw){
+/* স্ক্যান এলে লাইনে রাখা হয়; আগেরটা শেষ হলে পরেরটা হয় — কখনো বাদ পড়ে না।
+   ফিরতি Promise-টি ওই কার্ডের কাজ শেষ হলে resolve হয়। */
+function handleCode(raw){
   const token = window.QRAtt.parseToken(raw);
+  const key = token || ("raw:" + String(raw));
+  const now = Date.now();
+  /* একই কার্ড ক্যামেরার সামনে ধরে রাখলে প্রতি ফ্রেমে নতুন করে ঢুকবে না */
+  if (key === lastKey && now - lastAt < 3000){ lastAt = now; return Promise.resolve(false); }
+  /* একই কার্ড ইতিমধ্যে লাইনে বা চলমান থাকলে আবার ঢুকবে না */
+  if (key === currentKey || scanQueue.some(q => q.key === key)) return Promise.resolve(false);
+  lastKey = key; lastAt = now;
+  return new Promise((resolve) => {
+    scanQueue.push({ key, token, resolve });
+    runScanQueue();
+  });
+}
+
+async function runScanQueue(){
+  if (queueRunning) return;
+  queueRunning = true;
+  while (scanQueue.length){
+    const item = scanQueue.shift();
+    currentKey = item.key; processing = true;
+    /* সফল হওয়ার আগে আগের জনের ✅ দেখা যাবে না — আগে অপেক্ষার চিহ্ন */
+    showResult("dup", "⏳ হাজিরা হচ্ছে, একটু অপেক্ষা করুন", null,
+      scanQueue.length ? "আরও " + bn(scanQueue.length) + " জন লাইনে আছে।" : "");
+    try { await processCode(item.token); }
+    catch(e){ /* processCode নিজেই ভুল দেখায়; queue থামবে না */ }
+    processing = false; currentKey = "";
+    updateStats();
+    item.resolve(true);
+    /* লাইনে আরও থাকলে ফলাফল/নামটা দেখা-শোনার একটু সময় দিয়ে পরেরটা */
+    if (scanQueue.length && queueResultDelay > 0)
+      await new Promise(r => setTimeout(r, queueResultDelay));
+  }
+  queueRunning = false;
+}
+
+async function processCode(token){
   if (!token){
     stats.bad++; beep(false);
     showResult("bad", "❌ এটা মাদ্রাসার হাজিরা কার্ড নয়", null, "সঠিক কার্ডটা ক্যামেরার সামনে ধরুন।");
@@ -302,11 +378,6 @@ async function handleCode(raw){
     addLive("ভুল QR স্ক্যান হয়েছে");
     updateStats(); return;
   }
-  const now = Date.now();
-  if (token === lastToken && now - lastAt < 3000) return; /* একই কার্ড বারবার ধরা পড়লে একবারই */
-  lastToken = token; lastAt = now;
-  if (processing) return;
-  processing = true;
   try {
     const resolved = await window.QRAtt.resolveToken(token);
     if (resolved.state === "unknown"){
@@ -363,7 +434,6 @@ async function handleCode(raw){
     showResult("bad", "❌ হাজিরা দেওয়া যায়নি", null, String(e && e.message || e));
     speak("হাজিরা দেওয়া যায়নি। শিক্ষককে বলুন।");
   } finally {
-    processing = false;
     updateStats();
   }
 }
@@ -388,6 +458,7 @@ async function startScanner(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     showResult("bad", "❌ এই ব্রাউজারে ক্যামেরা চলবে না", null,
       "Android Chrome-এ খুলুন, অথবা নিচে কোড হাতে লিখে হাজিরা দিন।");
+    const help0 = $("camHelp"); if (help0) help0.open = true;
     return;
   }
   $("startBtn").disabled = true;
@@ -413,7 +484,8 @@ async function startScanner(){
     else if (name === "NotFoundError") note = "এই ডিভাইসে ক্যামেরা পাওয়া যায়নি। অন্য মোবাইলে চেষ্টা করুন বা কোড হাতে লিখুন।";
     else if (name === "NotReadableError") note = "ক্যামেরা অন্য অ্যাপে ব্যস্ত আছে। সেই অ্যাপ বন্ধ করে আবার চেষ্টা করুন।";
     showResult("bad", "❌ ক্যামেরা চালু হয়নি", null, note);
-    const help = $("camHelp"); if (help) help.open = true;
+    const help = $("camHelp");
+    if (help){ help.open = true; try { help.scrollIntoView({ behavior: "smooth", block: "start" }); } catch(e){} }
     updateCamPerm();
     return;
   }
@@ -536,19 +608,25 @@ $("syncBtn").addEventListener("click", async () => {
 });
 $("manualBtn").addEventListener("click", () => {
   const v = $("manualCode").value.trim();
-  if (v){ unlockVoice(); lastToken = ""; handleCode(v); $("manualCode").value = ""; }
+  if (v){ unlockVoice(); lastKey = ""; handleCode(v); $("manualCode").value = ""; }
 });
 window.addEventListener("online", () => {
   window.AttDB.syncAllPending().then(updateStats).catch(() => {});
+  refreshTokensHolidays(false);
 });
 document.addEventListener("visibilitychange", async () => {
-  if (document.visibilityState === "visible" && scanning && "wakeLock" in navigator && !wakeLock){
+  if (document.visibilityState !== "visible") return;
+  /* পেজে ফিরে এলেই বাতিল কার্ড/ছুটি হালনাগাদ (throttle-এর মধ্যে) */
+  refreshTokensHolidays(false);
+  if (scanning && "wakeLock" in navigator && !wakeLock){
     try { wakeLock = await navigator.wakeLock.request("screen"); } catch(e){}
   }
 });
 
-window.__qrScanner = { handleCode, stopScanner, refreshCache, speak, updateCamPerm, startScanner, getFacing:()=>facing,
-  setStudents:(m)=>{studentsByKey=m;}, getStats:()=>stats };
+window.__qrScanner = { handleCode, stopScanner, refreshCache, refreshTokensHolidays, speak, updateCamPerm, startScanner, getFacing:()=>facing,
+  setStudents:(m)=>{studentsByKey=m;}, getStats:()=>stats,
+  getQueueLength:()=>scanQueue.length, isProcessing:()=>processing,
+  setQueueResultDelay:(ms)=>{queueResultDelay=ms;} };
 
 onAuthStateChanged(auth, async (user) => {
   if (!user){
@@ -558,6 +636,9 @@ onAuthStateChanged(auth, async (user) => {
   $("gate").hidden = true; $("app").hidden = false;
   await refreshCache(false);
   if (window.AttDB.isOnline()) window.AttDB.syncAllPending().then(updateStats).catch(() => {});
+  /* খোলা থাকা অবস্থায় প্রতি মিনিটে token/ছুটি হালনাগাদ (অফলাইনে বাদ) */
+  if (!tokenRefreshTimer)
+    tokenRefreshTimer = setInterval(() => { refreshTokensHolidays(false); }, 60 * 1000);
 });
 </script>
 </body>

@@ -145,15 +145,18 @@
             catch (e) { return []; }
         }
         function pendingCloudSave(list) {
-            try { localStorage.setItem(PENDING_CLOUD_KEY, JSON.stringify(list)); } catch (e) {}
+            let ok = true;
+            try { localStorage.setItem(PENDING_CLOUD_KEY, JSON.stringify(list)); } catch (e) { ok = false; }
             renderPendingFees();
+            return ok;
         }
         function pendingCloudQueue(key, value, deleted) {
             const list = pendingCloudLoad();
             const entry = deleted ? { key: key, deleted: true, at: Date.now() } : { key: key, value: value, at: Date.now() };
             const i = list.findIndex(x => x.key === key);
             if (i >= 0) list[i] = entry; else list.push(entry);
-            pendingCloudSave(list);
+            /* জমা রাখা না গেলে false — সফল বলে চালানো হয় না */
+            return pendingCloudSave(list);
         }
         function pendingCloudRemove(key) {
             const list = pendingCloudLoad();
@@ -450,6 +453,40 @@
         }
 
 
+        /* ---------- লগআউটে এই ডিভাইসের ছাত্র/বেতন কপি মোছা ----------
+           student:/fee:/settle: কপি, ছাঁটা ব্যাকআপ, WhatsApp চিহ্ন (মোবাইল নম্বর)
+           ও বার্তা-কেন্দ্রের বাছাই মোছা হয়। সেটিংস/PIN/ভয়েস থাকে।
+           Pending Queue (sync হয়নি এমন ভর্তি/বেতন/SMS) মোছা হয় না —
+           মুছলে সেই তথ্য চিরতরে হারাত; sync করে তারপর লগআউট করা উচিত। */
+        function purgeLocalStudentData() {
+            const prefixes = ['student:', 'fee:', 'settle:', 'alhamra_msgcenter_sel_'];
+            const exact = [PRUNED_BACKUP_KEY, 'alhamra_wa_status_v1'];
+            [window.localStorage, window.sessionStorage].forEach(store => {
+                try {
+                    const doomed = [];
+                    for (let i = 0; i < store.length; i++) {
+                        const k = store.key(i);
+                        if (k && (exact.includes(k) || prefixes.some(pfx => k.indexOf(pfx) === 0))) doomed.push(k);
+                    }
+                    doomed.forEach(k => store.removeItem(k));
+                } catch (e) {}
+            });
+            Object.keys(memStore).forEach(k => { if (isMirroredKey(k)) delete memStore[k]; });
+            firebaseDataCache = null;
+            firebaseDataLoadPromise = null;
+        }
+        window.__purgeLocalStudentData = purgeLocalStudentData;
+        (function watchLogoutPurge() {
+            if (!document.body || typeof MutationObserver === 'undefined') return;
+            let wasUnlocked = !document.body.classList.contains('auth-locked');
+            new MutationObserver(() => {
+                const locked = document.body.classList.contains('auth-locked');
+                if (!locked) { wasUnlocked = true; return; }
+                if (wasUnlocked) { wasUnlocked = false; purgeLocalStudentData(); }
+            }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        })();
+
+
         async function storeGet(key) {
 
             if (Object.prototype.hasOwnProperty.call(memStore, key)) {
@@ -508,8 +545,7 @@
             }
 
             if (navigator.onLine === false) {
-                pendingCloudQueue(key, value, false);
-                return true;
+                return pendingCloudQueue(key, value, false);
             }
 
             const db = await quickDb();
@@ -528,8 +564,7 @@
                 }
             }
 
-            pendingCloudQueue(key, value, false);
-            return true;
+            return pendingCloudQueue(key, value, false);
 
         }
 
@@ -550,8 +585,7 @@
             }
 
             if (navigator.onLine === false) {
-                pendingCloudQueue(key, null, true);
-                return;
+                return pendingCloudQueue(key, null, true);
             }
 
             const db = await quickDb();
@@ -563,14 +597,56 @@
                     ), 12000);
                     if (r === '__timeout__') throw new Error('timeout');
                     pendingCloudRemove(key);
-                    return;
+                    return true;
                 } catch (e) {
                     console.warn('Firebase delete failed (Pending-এ রাখা হলো):', e);
                 }
             }
 
-            pendingCloudQueue(key, null, true);
+            return pendingCloudQueue(key, null, true);
 
+        }
+
+
+        /* একাধিক key একসাথে (atomic multi-path update): রোল/শ্রেণি বদলে
+           আগে delete পরে save-এর মাঝখানে ব্যর্থ হলে রেকর্ড হারাত।
+           changes: [{key, value}] — value null মানে delete।
+           ক্রম এমন রাখা হয় যাতে Pending flush মাঝখানে থামলেও নতুন রেকর্ড আগে থাকে।
+           অনলাইনে update ব্যর্থ/অফলাইনে সবগুলো Pending Queue-তে যায়। */
+        async function storeUpdateAtomic(changes) {
+            const now = Date.now();
+            changes.forEach(c => {
+                recentWrites.set(c.key, now);
+                if (c.value === null) {
+                    delete memStore[c.key];
+                    if (firebaseDataCache !== null) delete firebaseDataCache[c.key];
+                    if (hasRealStorage) { try { window.storage.delete(c.key, SHARED); } catch (e) {} }
+                } else {
+                    memStore[c.key] = c.value;
+                    if (firebaseDataCache !== null) firebaseDataCache[c.key] = c.value;
+                    if (hasRealStorage) { try { window.storage.set(c.key, c.value, SHARED); } catch (e) { showStorageBanner(); } }
+                }
+            });
+            const queueAll = () => {
+                let ok = true;
+                changes.forEach(c => { if (!pendingCloudQueue(c.key, c.value, c.value === null)) ok = false; });
+                return ok;
+            };
+            if (navigator.onLine === false) return queueAll();
+            const db = await quickDb();
+            if (db && window.firebaseFns && typeof window.firebaseFns.update === 'function') {
+                try {
+                    const paths = {};
+                    changes.forEach(c => { paths['madrasaData/' + c.key] = c.value; });
+                    const r = await withTimeout(window.firebaseFns.update(window.firebaseFns.ref(db), paths), 12000);
+                    if (r === '__timeout__') throw new Error('timeout');
+                    changes.forEach(c => pendingCloudRemove(c.key));
+                    return true;
+                } catch (e) {
+                    console.warn('Atomic update failed (Pending-এ রাখা হলো):', e);
+                }
+            }
+            return queueAll();
         }
 
 
@@ -1432,14 +1508,17 @@ ${feeLine}${dateLine}ধন্যবাদ
         function admQueueStudent(entry) {
             const list = admPendingLoad();
             const i = list.findIndex(x => x.student && entry.student && x.student.studentUid === entry.student.studentUid);
-            if (i >= 0) list[i] = entry; else list.push(entry);
+            const idx = i >= 0 ? i : list.length;
+            list[idx] = entry;
             try {
                 admPendingSave(list);
             } catch (e) {
                 if (entry.student && entry.student.photo) {
+                    /* ছবি বাদ দিয়ে আবার চেষ্টা — ঠিক এই entry-র জায়গাতেই বসে,
+                       তালিকার শেষের অন্য ছাত্রের Pending মুছে নয় */
                     const slim = Object.assign({}, entry.student, { photo: '' });
                     const e2 = Object.assign({}, entry, { student: slim });
-                    list[list.length - 1] = e2;
+                    list[idx] = e2;
                     admPendingSave(list);
                 } else throw e;
             }
@@ -1487,14 +1566,19 @@ ${feeLine}${dateLine}ধন্যবাদ
                 try { dupM = typeof memStore !== 'undefined' && Object.prototype.hasOwnProperty.call(memStore, 'student:' + classCode(o.className) + ':' + o.roll); } catch (e) {}
                 if (dupQ || dupM) return 'dup';
             }
-            admQueueStudent({
-                id: rbNewId('adm_'), student: student, isEditing: !!o.isEditing,
-                editingRoll: o.editingRoll || '', editingClass: o.editingClass || '',
-                keyChanged: !!o.keyChanged,
-                sendSms: !o.isEditing && document.getElementById('f_admission_sms').checked && !!mobile,
-                applicationId: (!o.isEditing && window.currentApplicationId) || '',
-                createdAt: Date.now(), error: '', attempts: 0
-            });
+            try {
+                admQueueStudent({
+                    id: rbNewId('adm_'), student: student, isEditing: !!o.isEditing,
+                    editingRoll: o.editingRoll || '', editingClass: o.editingClass || '',
+                    keyChanged: !!o.keyChanged,
+                    sendSms: !o.isEditing && document.getElementById('f_admission_sms').checked && !!mobile,
+                    applicationId: (!o.isEditing && window.currentApplicationId) || '',
+                    createdAt: Date.now(), error: '', attempts: 0
+                });
+            } catch (e) {
+                /* জমা রাখা যায়নি — সফল বলে চালানো হয় না, ফরম যেমন আছে থাকে */
+                return false;
+            }
             return true;
         }
 
@@ -1520,7 +1604,8 @@ ${feeLine}${dateLine}ধন্যবাদ
                 '<button type="button" class="btn btn-primary" id="syncPendingAdmBtn"' + (admSyncing ? ' disabled' : '') + '>' + (admSyncing ? 'Sync হচ্ছে...' : '🔄 এখনই Sync করুন') + '</button>';
             box.querySelectorAll('[data-adm-cancel]').forEach(b => b.addEventListener('click', () => {
                 const id = b.getAttribute('data-adm-cancel');
-                admPendingSave(admPendingLoad().filter(x => x.id !== id));
+                try { admPendingSave(admPendingLoad().filter(x => x.id !== id)); }
+                catch (e) { alert('বাতিল করা যায়নি — ডিভাইসে জায়গা শেষ হতে পারে। Pending তালিকা যেমন ছিল তেমনই আছে।'); return; }
                 renderPendingAdmissions();
             }));
             const sb = document.getElementById('syncPendingAdmBtn');
@@ -1537,11 +1622,18 @@ ${feeLine}${dateLine}ধন্যবাদ
             }
             if (entry.isEditing && entry.keyChanged) {
                 const oldFees = await getFees(entry.editingRoll, entry.editingClass);
-                await deleteStudentStorage(entry.editingRoll, entry.editingClass);
-                await deleteFeesStorage(entry.editingRoll, entry.editingClass);
-                if (oldFees && oldFees.length) await saveFees(student.roll, student.className, oldFees);
+                /* নতুন রেকর্ড + ফি + পুরোনো মোছা — এক atomic update-এ */
+                const okAtomic = await storeUpdateAtomic([
+                    { key: 'student:' + classCode(student.className) + ':' + student.roll, value: JSON.stringify(student) },
+                    { key: 'fee:' + classCode(student.className) + ':' + student.roll, value: (oldFees && oldFees.length) ? JSON.stringify(oldFees) : null },
+                    { key: 'student:' + classCode(entry.editingClass) + ':' + entry.editingRoll, value: null },
+                    { key: 'fee:' + classCode(entry.editingClass) + ':' + entry.editingRoll, value: null }
+                ]);
+                if (!okAtomic) throw new Error('সংরক্ষণ জমা রাখা যায়নি (ডিভাইসে জায়গা শেষ?) — আবার Sync করুন।');
+            } else {
+                const okSave = await saveStudent(student);
+                if (!okSave) throw new Error('সংরক্ষণ জমা রাখা যায়নি (ডিভাইসে জায়গা শেষ?) — আবার Sync করুন।');
             }
-            await saveStudent(student);
             /* storeSet সবসময় true দেয় — তাই Firebase-এ আসলেই গেছে কি না যাচাই করা হয়। */
             const checkRaw = await resultGet('madrasaData/student:' + classCode(student.className) + ':' + student.roll);
             let check = null;
@@ -1573,13 +1665,15 @@ ${feeLine}${dateLine}ধন্যবাদ
                 catch (e) { entry.error = (e && e.message) || String(e); entry.attempts = (entry.attempts || 0) + 1; remain.push(entry); }
             }
             admSyncing = false;
-            try { admPendingSave(remain); } catch (e) {}
+            let remainSaveFailed = false;
+            try { admPendingSave(remain); } catch (e) { remainSaveFailed = true; }
             renderPendingAdmissions();
             if (okCount > 0) {
                 try { await renderStudentsTable(); } catch (e) {}
                 try { await refreshFeesTabData(); } catch (e) {}
                 try { smsPanelDirty = true; } catch (e) {}
             }
+            if (remainSaveFailed) alert('⚠️ Sync-এর পর Pending তালিকা এই ডিভাইসে সংরক্ষণ করা যায়নি — তালিকা পুরোনো অবস্থায় থাকতে পারে। পেজ রিফ্রেশ করে যাচাই করুন, একই ভর্তি আবার Sync হলে duplicate হবে না।');
             if (manual) {
                 if (okCount && !remain.length) alert('✅ সব Pending ভর্তি Sync হয়েছে (' + toBn(okCount) + 'টি)।');
                 else if (okCount) alert('আংশিক Sync হয়েছে: ' + toBn(okCount) + 'টি সফল, ' + toBn(remain.length) + 'টি Pending আছে। কারণ তালিকায় দেখুন।');
@@ -1719,21 +1813,25 @@ ${feeLine}${dateLine}ধন্যবাদ
 
             try {
 
+                let result;
                 if (isEditing && keyChanged) {
 
                     const oldFees = await getFees(editingRoll, editingClass);
 
-                    await deleteStudentStorage(editingRoll, editingClass);
+                    /* নতুন রেকর্ড + ফি + পুরোনো মোছা — এক atomic update-এ,
+                       মাঝখানে ব্যর্থ হলে রেকর্ড হারায় না */
+                    result = await storeUpdateAtomic([
+                        { key: 'student:' + classCode(className) + ':' + roll, value: JSON.stringify(student) },
+                        { key: 'fee:' + classCode(className) + ':' + roll, value: oldFees.length ? JSON.stringify(oldFees) : null },
+                        { key: 'student:' + classCode(editingClass) + ':' + editingRoll, value: null },
+                        { key: 'fee:' + classCode(editingClass) + ':' + editingRoll, value: null }
+                    ]);
 
-                    await deleteFeesStorage(editingRoll, editingClass);
+                } else {
 
-                    if (oldFees.length) {
-                        await saveFees(roll, className, oldFees);
-                    }
+                    result = await saveStudent(student);
 
                 }
-
-                const result = await saveStudent(student);
 
                 if (result) {
 
@@ -5219,9 +5317,9 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 const {id, ...data} = r; data.position = i + 1; data.published = true; data.publishedAt = now; data.finalStatus = rbFinalStatus(data);
                 paths['publicResults/' + id] = data;
             });
-            await rbUpdate(paths);
             const meta = await resultGet('publicResultsMeta/' + group);
-            if (meta) await resultSet('publicResultsMeta/' + group, {...meta, totalStudents: ranked.length, updatedAt: now});
+            if (meta) paths['publicResultsMeta/' + group] = {...meta, totalStudents: ranked.length, updatedAt: now};
+            await rbUpdate(paths);
         }
         async function deleteExamResult(id){
             const ok = await rbConfirm({title: 'ফলাফল মুছবেন?', html: 'এই শিক্ষার্থীর ফলাফল খসড়া ও পাবলিক তালিকা—দুই জায়গা থেকেই মুছে যাবে।', okText: 'হ্যাঁ, মুছুন', danger: true});
@@ -5229,15 +5327,17 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
             try {
                 const draft = await resultGet('examResultDrafts/' + id), pub = await resultGet('publicResults/' + id);
                 if (!draft && !pub) throw Error('ফলাফলটি আর পাওয়া যাচ্ছে না।');
-                const rec = draft || pub, group = `${rec.year}_${encodeURIComponent(rec.exam)}_${rec.classCode}`, db = await resultDb();
-                await window.firebaseFns.remove(window.firebaseFns.ref(db, 'examResultDrafts/' + id));
-                await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResults/' + id));
-                const remaining = Object.keys(await resultGet('publicResults') || {}).filter(k => k.startsWith(group + '_'));
+                const rec = draft || pub, group = `${rec.year}_${encodeURIComponent(rec.exam)}_${rec.classCode}`;
+                const remaining = Object.keys(await resultGet('publicResults') || {})
+                    .filter(k => k.startsWith(group + '_') && k !== id);
                 const meta = await resultGet('publicResultsMeta/' + group);
+                const paths = { ['examResultDrafts/' + id]: null, ['publicResults/' + id]: null };
                 if (meta) {
-                    if (remaining.length) await resultSet('publicResultsMeta/' + group, {...meta, totalStudents: remaining.length, updatedAt: Date.now()});
-                    else await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResultsMeta/' + group));
+                    paths['publicResultsMeta/' + group] = remaining.length
+                        ? {...meta, totalStudents: remaining.length, updatedAt: Date.now()}
+                        : null;
                 }
+                await rbUpdate(paths);
                 await loadResultStudents(); await loadAdminSavedResults();
                 rbMsg(`রোল ${rec.roll}-এর ফলাফল মুছে ফেলা হয়েছে।`);
             } catch (e) { rbMsg('মুছতে পারা যায়নি: ' + e.message, false); }
@@ -5452,9 +5552,10 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                     records = Object.entries(drafts).filter(([id]) => id.startsWith(prefix));
                 if (btn.dataset.action === 'unpublish') {
                     if (!await rbConfirm({title: 'প্রকাশ বন্ধ করবেন?', html: 'প্রকাশিত ফলাফল পাবলিক পেজ থেকে সরবে। খসড়া ফলাফল মুছে যাবে না।', okText: 'প্রকাশ বন্ধ করুন', danger: true})) return;
-                    const db = await resultDb();
-                    for (const id of Object.keys(published).filter(i => i.startsWith(prefix))) await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResults/' + id));
-                    await window.firebaseFns.remove(window.firebaseFns.ref(db, 'publicResultsMeta/' + group));
+                    const paths = { ['publicResultsMeta/' + group]: null };
+                    Object.keys(published).filter(i => i.startsWith(prefix))
+                        .forEach(id => { paths['publicResults/' + id] = null; });
+                    await rbUpdate(paths);
                     await loadAdminSavedResults();
                     rbMsg('ফলাফল প্রকাশ বন্ধ করা হয়েছে। খসড়া ফলাফল সংরক্ষিত আছে।', true, 'publishResultMsg'); return;
                 }
@@ -5463,8 +5564,8 @@ Visit: https://mubarakhosen285-afk.github.io/All-Hamra-Noorani-Madrasa/`
                 if (records.length !== keys.length) throw Error(`সব শিক্ষার্থীর ফলাফল তৈরি হয়নি। মোট শিক্ষার্থী ${keys.length} জন, ফলাফল তৈরি ${records.length} জন।`);
                 const ranked = rbRank(records.map(([id, r]) => ({id, ...r}))), now = Date.now(), paths = {};
                 ranked.forEach((r, i) => { const {id, ...rec} = r; rec.position = i + 1; rec.published = true; rec.publishedAt = now; rec.finalStatus = rbFinalStatus(rec); paths['publicResults/' + id] = rec; });
+                paths['publicResultsMeta/' + group] = {year: Number(rbEl('resultYear').value), exam: rbEl('resultExam').value, className: cls, totalStudents: ranked.length, published: true, publishedAt: now};
                 await rbUpdate(paths);
-                await resultSet('publicResultsMeta/' + group, {year: Number(rbEl('resultYear').value), exam: rbEl('resultExam').value, className: cls, totalStudents: ranked.length, published: true, publishedAt: now});
                 rbMsg('সফলভাবে সব শিক্ষার্থীর ফলাফল পাবলিক করা হয়েছে।', true, 'publishResultMsg');
                 await loadAdminSavedResults();
             } catch (e) { console.error(e); rbMsg(e.message, false, 'publishResultMsg'); }

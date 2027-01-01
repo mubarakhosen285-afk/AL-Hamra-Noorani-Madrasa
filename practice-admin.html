@@ -172,6 +172,13 @@ const BOOK_QUESTIONS=[
 const SAMPLE=BOOK_QUESTIONS;
 function bn(s){ return String(s).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[d]); }
 let curClass="c1", curSubject="বাংলা", node={published:false,questions:[]}, editIdx=-1, allResults={};
+/* লোড সফল না হলে সংরক্ষণ বন্ধ — নইলে খালি তালিকা দিয়ে আগের সব প্রশ্ন মুছে যেত */
+let nodeLoaded=false, nodeLoadKey="";
+function loadGuard(){
+  if(nodeLoaded && nodeLoadKey===curClass+"/"+curSubject) return true;
+  showMsg("qMsg","⚠️ প্রশ্ন লোড হয়নি, তাই সংরক্ষণ বন্ধ রাখা হলো — নইলে আগের প্রশ্ন মুছে যেতে পারত। নেট ঠিক করে শ্রেণি/বিষয় আবার বেছে লোড করুন।",false);
+  return false;
+}
 function nodePath(){ return "publicSite/practiceExam/"+curClass+"/"+curSubject; }
 function className(code){ const c=CLASSES.find(x=>x.code===code); return c?c.name:code; }
 function showMsg(id,t,good){ const m=$(id); m.className="msg "+(good?"good":"bad"); m.textContent=t; }
@@ -220,6 +227,7 @@ function validateQuestion(v){
   return "";
 }
 async function saveNode(){
+  if(!nodeLoaded || nodeLoadKey!==curClass+"/"+curSubject) throw new Error("not-loaded");
   await set(ref(db,nodePath()),{
     published:!!node.published, subject:curSubject,
     questions:node.questions||[], updatedAt:Date.now()
@@ -230,6 +238,7 @@ function renderNode(){
   $("pubState").textContent=(node.published?"🟢 চালু আছে":"🔒 বন্ধ আছে")+" — "+className(curClass)+" · "+curSubject+" ("+bn(qs.length)+"টি প্রশ্ন)";
   $("pubBtn").textContent=node.published?"বন্ধ করুন":"চালু করুন";
   $("qCount").textContent="প্রশ্নের তালিকা ("+bn(qs.length)+"টি)";
+  $("saveQBtn").disabled=!nodeLoaded; $("pubBtn").disabled=!nodeLoaded;
   const bookMissing=BOOK_QUESTIONS.filter(b=>!qs.some(x=>x.q===b.q)).length;
   $("seedBtn").hidden=!(curClass==="c1"&&curSubject==="বাংলা"&&bookMissing>0);
   $("seedBtn").textContent="📚 বইয়ের প্রশ্ন বসান ("+bn(bookMissing)+"টি বাকি)";
@@ -260,12 +269,20 @@ function renderNode(){
   });
 }
 async function loadNode(){
+  const key=curClass+"/"+curSubject;
+  nodeLoaded=false;
   $("pubState").textContent="লোড হচ্ছে...";
   try{
     const snap=await get(ref(db,nodePath()));
+    if(key!==curClass+"/"+curSubject) return; /* এর মধ্যে শ্রেণি/বিষয় বদলে গেছে */
     const v=snap.exists()?snap.val():null;
     node={published:!!(v&&v.published),questions:(v&&Array.isArray(v.questions))?v.questions:[]};
-  }catch(e){ node={published:false,questions:[]}; showMsg("qMsg","প্রশ্ন লোড হয়নি। নেট দেখে আবার চেষ্টা করুন।",false); }
+    nodeLoaded=true; nodeLoadKey=key;
+  }catch(e){
+    if(key!==curClass+"/"+curSubject) return;
+    node={published:false,questions:[]}; nodeLoaded=false;
+    showMsg("qMsg","⚠️ প্রশ্ন লোড হয়নি। আগের প্রশ্ন যাতে মুছে না যায়, সংরক্ষণ বন্ধ রাখা হলো। নেট দেখে শ্রেণি/বিষয় আবার বেছে লোড করুন।",false);
+  }
   resetForm(); renderNode();
 }
 function resetForm(){
@@ -284,6 +301,7 @@ function startEdit(idx){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 async function deleteQuestion(idx){
+  if(!loadGuard()) return;
   const item=(node.questions||[])[idx]; if(!item) return;
   if(!confirm("এই প্রশ্নটি মুছে ফেলবেন?\n\n"+item.q)) return;
   node.questions.splice(idx,1);
@@ -292,6 +310,7 @@ async function deleteQuestion(idx){
   resetForm(); renderNode();
 }
 async function saveQuestion(){
+  if(!loadGuard()) return;
   const v=readForm();
   const err=validateQuestion(v);
   if(err){ showMsg("qMsg",err,false); return; }
@@ -302,6 +321,7 @@ async function saveQuestion(){
   resetForm(); renderNode();
 }
 async function togglePublish(){
+  if(!loadGuard()) return;
   if(!node.published && !(node.questions||[]).length){
     showMsg("qMsg","আগে অন্তত একটি প্রশ্ন যোগ করুন, তারপর চালু করুন।",false); return;
   }
@@ -312,6 +332,7 @@ async function togglePublish(){
   renderNode();
 }
 async function seedSample(){
+  if(!loadGuard()) return;
   const existing=node.questions||[];
   const fresh=BOOK_QUESTIONS.filter(b=>!existing.some(x=>x.q===b.q))
     .map(b=>({q:b.q,options:[...b.options],answer:b.answer}));
@@ -359,7 +380,7 @@ function filteredResults(){
 function prettyTime(ts){
   if(!ts) return "";
   const d=new Date(ts);
-  const months=["জানুয়ারি","ফেব্রুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  const months=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
   return bn(d.getDate())+" "+months[d.getMonth()]+" "+bn(d.getFullYear());
 }
 function renderResults(){
@@ -417,8 +438,9 @@ function showPane(which){
   $("tabQ").classList.toggle("active",which==="q");
   $("tabR").classList.toggle("active",which==="r");
 }
-window.__practiceAdmin={validateQuestion,SAMPLE,BOOK_QUESTIONS,seedSample,autoSeedBook,prettyTime,
+window.__practiceAdmin={validateQuestion,SAMPLE,BOOK_QUESTIONS,seedSample,autoSeedBook,prettyTime,loadGuard,
   setNode:(n)=>{node=n;},getNode:()=>node,setResults:(r)=>{allResults=r;},
+  getNodeLoaded:()=>nodeLoaded,setNodeLoaded:(v)=>{nodeLoaded=!!v;nodeLoadKey=curClass+"/"+curSubject;},
   resultEntries,filteredResults,renderNode,renderResults,readForm,resetForm,renderOptInputs};
 onAuthStateChanged(auth,(user)=>{
   if(!user){ $("gateText").innerHTML="আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a class=\"btn btn-primary\" href=\"index.html\">অ্যাডমিন প্যানেলে যান</a>"; return; }

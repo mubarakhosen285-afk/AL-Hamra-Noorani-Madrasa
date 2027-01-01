@@ -88,13 +88,33 @@ let curClass = "c0";
 const QUEUE_KEY = "alhamra_diary_queue_v1";
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function queue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY)||"[]"); }catch(e){ return []; } }
-function setQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }catch(e){} }
+function setQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); return true; }catch(e){ return false; } }
+/* বিষয় অনুযায়ী মেলানো: extra-র বিষয় base-এর একই বিষয়কে বদলে দেয়, বাকি থাকে */
+function mergeItems(base,extra){
+  const out=[...(base||[])];
+  for(const it of (extra||[])){
+    const idx=out.findIndex(x=>x.subject===it.subject);
+    if(idx>=0) out[idx]=it; else out.push(it);
+  }
+  return out;
+}
 function showQueue(){ const n=queue().length; if(n){ $("msg").className="msg"; $("msg").textContent="📴 অফলাইনে জমা আছে: "+n+"টি। নেট পেলেই নিজে নিজে পাঠিয়ে দেবে।"; } }
 async function flushQueue(){
   let q=queue(); if(!q.length||!currentUser) return;
   const rest=[];
   for(const item of q){
-    try{ await set(ref(db, item.path), item.data); }
+    try{
+      if(item.partial){
+        /* লোড না-হওয়া অবস্থায় লেখা: সার্ভারের আগের বিষয়ের সঙ্গে মিলিয়ে তারপর লেখা,
+           যাতে আগের বিষয় মুছে না যায়। সার্ভার পড়া না গেলে জমাই থাকবে। */
+        const snap=await get(ref(db, item.path));
+        const cur=snap.exists()?(snap.val()||{}):{};
+        const curItems=Array.isArray(cur.items)?cur.items:[];
+        await set(ref(db, item.path), {...item.data, items:mergeItems(curItems, item.data.items||[])});
+      } else {
+        await set(ref(db, item.path), item.data);
+      }
+    }
     catch(e){ rest.push(item); }
   }
   setQueue(rest);
@@ -104,6 +124,8 @@ async function flushQueue(){
 window.addEventListener("online", flushQueue);
 let savedItems=[];
 let prevHw={};
+/* সেদিনের আগের পড়া লোড হয়েছে কি না — না হলে পুরো দিন overwrite করা হয় না */
+let dayLoaded=false;
 function renderTabs(){
   const host=$("classTabs"); host.textContent="";
   for(const c of CLASSES){
@@ -130,6 +152,11 @@ function renderSubjectBtns(){
 }
 function renderDone(){
   const host=$("doneBox"); host.textContent="";
+  if(!dayLoaded){
+    const w=document.createElement("p"); w.className="hint"; w.style.color="#a12626"; w.style.fontWeight="700";
+    w.textContent="⚠️ আগের পড়া লোড হয়নি। নতুন পড়া লিখে সংরক্ষণ করলে তা আগের পড়ার সঙ্গে মিলিয়ে দেওয়া হবে — আগের বিষয় মুছবে না।";
+    host.appendChild(w);
+  }
   if(!savedItems.length) return;
   const p=document.createElement("p"); p.className="hint"; p.style.marginBottom="6px";
   p.textContent="লেখা হয়েছে (বদলাতে চাইলে চাপ দিন):";
@@ -175,13 +202,16 @@ function addRow(entry){
   $("rows").appendChild(wrap);
 }
 async function loadDay(){
-  $("rows").textContent=""; savedItems=[]; prevHw={};
+  $("rows").textContent=""; savedItems=[]; prevHw={}; dayLoaded=false;
   const date=$("fDate").value||todayStr();
+  const clsAtStart=curClass;
   try{
     const snap=await get(ref(db,"publicSite/diary/"+curClass));
+    if(clsAtStart!==curClass || date!==($("fDate").value||todayStr())) return;
     const all=snap.exists()?(snap.val()||{}):{};
     const v=all[date];
     if(v && Array.isArray(v.items)) savedItems=v.items.filter(i=>i&&i.subject);
+    dayLoaded=true;
     const prevDates=Object.keys(all).filter(d=>d<date).sort().reverse().slice(0,7);
     for(const d of prevDates){
       const items=(all[d]&&Array.isArray(all[d].items))?all[d].items:[];
@@ -189,7 +219,16 @@ async function loadDay(){
         if(i&&i.subject&&i.handwriting&&i.handwritingText&&!(i.subject in prevHw)) prevHw[i.subject]=i.handwritingText;
       }
     }
-  }catch(e){}
+  }catch(e){
+    if(clsAtStart!==curClass || date!==($("fDate").value||todayStr())) return;
+    dayLoaded=false;
+    $("msg").className="msg bad";
+    $("msg").textContent="⚠️ আগের পড়া লোড হয়নি (নেট নেই?)। নতুন পড়া সংরক্ষণ করলে আগের পড়ার সঙ্গে মিলিয়ে দেওয়া হবে।";
+  }
+  /* অফলাইনে জমা থাকা এই দিনের পড়া থাকলে সেটাও দেখানো/মেলানো হয় */
+  const queued=queue().find(x=>x.path==="publicSite/diary/"+curClass+"/"+date);
+  if(queued && queued.data && Array.isArray(queued.data.items))
+    savedItems=mergeItems(savedItems, queued.data.items.filter(i=>i&&i.subject));
   renderDone(); renderSubjectBtns();
 }
 $("addBtn").addEventListener("click",()=>{
@@ -207,27 +246,54 @@ $("saveBtn").addEventListener("click",async()=>{
     if(hw&&!hwText) hwText=(prevHw[subject]||"").slice(0,300);
     return {subject,text:w.querySelector(".d-text").value.trim().slice(0,500),handwriting:hw,handwritingText:hwText};
   }).filter(i=>i.text||i.handwritingText);
-  const merged=[...savedItems];
-  for(const it of rowItems){
-    const idx=merged.findIndex(x=>x.subject===it.subject);
-    if(idx>=0) merged[idx]=it; else merged.push(it);
+  const path="publicSite/diary/"+curClass+"/"+date;
+  const queuedPrev=queue().find(x=>x.path===path);
+  /* লোড হয়ে থাকলে পুরো দিন জানা আছে; না হলে শুধু নতুন বিষয়গুলো (partial) —
+     সার্ভারের আগের বিষয়ের সঙ্গে মেলানো হবে পাঠানোর সময়, overwrite নয়। */
+  let merged, partial=false;
+  if(dayLoaded){
+    merged=mergeItems(savedItems,rowItems);
+  } else {
+    partial=true;
+    const prevItems=(queuedPrev&&queuedPrev.data&&Array.isArray(queuedPrev.data.items))?queuedPrev.data.items:[];
+    merged=mergeItems(prevItems,rowItems);
   }
   if(!merged.length){ $("msg").className="msg bad"; $("msg").textContent="আগে অন্তত একটি বিষয়ের পড়া লিখুন।"; return; }
   const cls=CLASSES.find(c=>c.code===curClass);
   const data={date,className:cls?cls.name:"",items:merged,updatedAt:Date.now(),updatedBy:currentUser.email||currentUser.uid};
-  const path="publicSite/diary/"+curClass+"/"+date;
   $("saveBtn").disabled=true; $("msg").className="msg"; $("msg").textContent="সংরক্ষণ হচ্ছে...";
   try{
     if(navigator.onLine===false) throw new Error("offline");
-    await set(ref(db,path),data);
-    savedItems=merged; $("rows").textContent=""; renderDone(); renderSubjectBtns();
-    $("msg").className="msg good"; $("msg").textContent="✅ সংরক্ষণ হয়েছে। নিয়ন্ত্রণ কেন্দ্রে চালু থাকলে অভিভাবকরা দেখতে পাবেন।";
+    if(partial){
+      /* আগের পড়া জানা নেই: আগে জমা রেখে মিলিয়ে পাঠানো হয় */
+      const q=queue().filter(x=>x.path!==path); q.push({path,data,partial:true});
+      if(!setQueue(q)) throw new Error("queue-save-failed");
+      await flushQueue();
+      if(queue().some(x=>x.path===path)) throw new Error("still-queued");
+      $("rows").textContent="";
+      $("msg").className="msg good"; $("msg").textContent="✅ সংরক্ষণ হয়েছে (আগের পড়ার সঙ্গে মিলিয়ে)। নিয়ন্ত্রণ কেন্দ্রে চালু থাকলে অভিভাবকরা দেখতে পাবেন।";
+      await loadDay();
+    } else {
+      await set(ref(db,path),data);
+      setQueue(queue().filter(x=>x.path!==path)); /* পুরোনো জমা এন্ট্রি যেন পরে আবার না বসে */
+      savedItems=merged; $("rows").textContent=""; renderDone(); renderSubjectBtns();
+      $("msg").className="msg good"; $("msg").textContent="✅ সংরক্ষণ হয়েছে। নিয়ন্ত্রণ কেন্দ্রে চালু থাকলে অভিভাবকরা দেখতে পাবেন।";
+    }
   }catch(e){
-    const q=queue().filter(x=>x.path!==path); q.push({path,data}); setQueue(q);
-    savedItems=merged; $("rows").textContent=""; renderDone(); renderSubjectBtns();
-    $("msg").className="msg"; $("msg").textContent="📴 নেট নেই — অফলাইনে জমা রাখা হলো। নেট পেলেই নিজে নিজে পাঠিয়ে দেবে।";
+    if(e && e.message==="queue-save-failed"){
+      $("msg").className="msg bad"; $("msg").textContent="❌ এই ডিভাইসে জমা রাখা যায়নি (জায়গা শেষ?)। লেখাটা মুছবেন না — নেট চালু করে আবার সংরক্ষণ করুন।";
+    } else {
+      const q=queue().filter(x=>x.path!==path); q.push(partial?{path,data,partial:true}:{path,data});
+      if(!setQueue(q)){
+        $("msg").className="msg bad"; $("msg").textContent="❌ অফলাইনে জমা রাখা যায়নি (ডিভাইসে জায়গা শেষ?)। লেখাটা মুছবেন না — নেট চালু করে আবার সংরক্ষণ করুন।";
+      } else {
+        savedItems=mergeItems(savedItems,rowItems); $("rows").textContent=""; renderDone(); renderSubjectBtns();
+        $("msg").className="msg"; $("msg").textContent="📴 নেট নেই — অফলাইনে জমা রাখা হলো। নেট পেলেই আগের পড়ার সঙ্গে মিলিয়ে পাঠিয়ে দেবে।";
+      }
+    }
   }finally{ $("saveBtn").disabled=false; }
 });
+window.__diaryAdmin={mergeItems,getDayLoaded:()=>dayLoaded};
 onAuthStateChanged(auth,async(user)=>{
   currentUser=user;
   if(!user){ $("gateText").innerHTML="আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a class=\"btn btn-primary\" href=\"index.html\">অ্যাডমিন প্যানেলে যান</a>"; return; }
