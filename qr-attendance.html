@@ -127,6 +127,7 @@ input[type=text]{width:100%;padding:12px;border:1px solid #d6d1bd;border-radius:
     <div class="live" id="liveList"><div>এখনো কোনো স্ক্যান হয়নি।</div></div>
   </details>
 </main>
+<script src="admin-settings.js"></script>
 <script src="attendance-db.js"></script>
 <script src="qr-lib.js"></script>
 <script src="jsqr-lib.js"></script>
@@ -218,7 +219,9 @@ if ("speechSynthesis" in window){
 }
 function voiceOn(){ return $("voiceChk").checked; }
 function speak(text){
-  if (!voiceOn() || !("speechSynthesis" in window)) return;
+  if (!voiceOn()) return;
+  if (window.AdminSettings){ window.AdminSettings.speak(text); return; }
+  if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel(); /* আগের কথা থামিয়ে নতুনটা বলবে */
     const u = new SpeechSynthesisUtterance(text);
@@ -387,6 +390,7 @@ async function startScanner(){
   video.srcObject = stream;
   try { await video.play(); } catch(e){}
   scanning = true;
+  if (window.AdminSettings) window.AdminSettings.setScanning(true, stopScanner);
   $("camWrap").classList.add("on"); camModeText();
   $("startBtn").hidden = true; $("startBtn").disabled = false;
   $("stopBtn").hidden = false;
@@ -407,6 +411,7 @@ async function startScanner(){
 
 function stopScanner(){
   scanning = false;
+  if (window.AdminSettings) window.AdminSettings.setScanning(false);
   if (rafId) cancelAnimationFrame(rafId);
   if (syncTimer) clearInterval(syncTimer);
   if (stream){ stream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); stream = null; }
@@ -474,7 +479,13 @@ $("flipBtn").addEventListener("click", async () => {
   else showMsg(facing === "user" ? "সামনের ক্যামেরা বাছাই হয়েছে।" : "পিছনের ক্যামেরা বাছাই হয়েছে।", true);
 });
 camModeText();
-$("stopBtn").addEventListener("click", stopScanner);
+$("stopBtn").addEventListener("click", async () => {
+  if (scanning && window.AdminSettings && window.AdminSettings.guardActive()){
+    const ok = await window.AdminSettings.askPin("স্ক্যানার বন্ধ করতে PIN দিন।");
+    if (!ok) return;
+  }
+  stopScanner();
+});
 $("refreshBtn").addEventListener("click", () => refreshCache(true));
 $("syncBtn").addEventListener("click", async () => {
   showMsg("Sync হচ্ছে...", true);
