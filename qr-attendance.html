@@ -67,6 +67,22 @@ input[type=text]{width:100%;padding:12px;border:1px solid #d6d1bd;border-radius:
   .camhelp ol{margin:8px 0;padding-left:22px;line-height:1.9;font-size:.95rem}
   .camhelp .permstate{font-weight:700;margin:6px 0}
   .camhelp .bigbtn{display:block;width:100%;min-height:52px;font-size:1.05rem;margin-top:10px}
+
+/* স্ক্যান চললে: শুধু ক্যামেরা + নিচে নাম/ফলাফল, scroll বন্ধ */
+#scanTools{display:none}
+body.scanning{overflow:hidden;position:fixed;inset:0;width:100%;height:100dvh;touch-action:none;overscroll-behavior:none}
+body.scanning .top,body.scanning .main-bar,body.scanning .cam-mode,body.scanning .sumgrid,
+body.scanning .small-bar,body.scanning .fold,body.scanning .camhelp,body.scanning #msg,
+body.scanning #gate{display:none!important}
+body.scanning main{max-width:none;height:100dvh;padding:0;display:flex;flex-direction:column}
+body.scanning #camWrap{flex:1 1 auto;min-height:0;margin:0;border:0;border-radius:0}
+body.scanning #video{height:100%;min-height:0}
+body.scanning #result{flex:0 0 auto;margin:0;border:0;border-top:3px solid var(--gold);border-radius:0;padding:10px 14px;max-height:36dvh;overflow:hidden}
+body.scanning #result img,body.scanning #result .ava{width:58px;height:58px;font-size:1.5rem;margin-bottom:2px}
+body.scanning #result h2{font-size:1.25rem;margin:0}
+body.scanning #result p{font-size:.95rem;margin:0}
+body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;justify-content:space-between;z-index:5}
+#scanTools button{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(15,61,46,.72);color:#fff;font-size:1.15rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -81,6 +97,7 @@ input[type=text]{width:100%;padding:12px;border:1px solid #d6d1bd;border-radius:
     <video id="video" playsinline muted></video>
     <div id="frame"></div>
     <div id="camIdle"><div class="qr-ic">▦</div><p>QR কার্ড এখানে ধরুন</p></div>
+    <div id="scanTools"><button type="button" id="stopOverlayBtn" aria-label="স্ক্যানার বন্ধ করুন" title="বন্ধ করুন">⏹</button><button type="button" id="flipOverlayBtn" aria-label="ক্যামেরা ঘুরান" title="ক্যামেরা ঘুরান">🔄</button></div>
     <div id="camStatus"></div>
   </div>
 
@@ -352,6 +369,20 @@ async function handleCode(raw){
 }
 
 /* ---------- ক্যামেরা ---------- */
+
+function enterScanMode(){ document.body.classList.add("scanning"); window.scrollTo(0,0); }
+function exitScanMode(){ document.body.classList.remove("scanning"); }
+/* স্ক্যান চললে টাচে পেজ নড়বে না (PIN বাক্সের ভেতরে ছাড়া) */
+document.addEventListener("touchmove", (e) => {
+  if (!document.body.classList.contains("scanning")) return;
+  if (e.target && e.target.closest && e.target.closest(".ahset-overlay")) return;
+  e.preventDefault();
+}, { passive: false });
+document.addEventListener("wheel", (e) => {
+  if (document.body.classList.contains("scanning")) e.preventDefault();
+}, { passive: false });
+
+
 async function startScanner(){
   if (scanning) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
@@ -390,6 +421,7 @@ async function startScanner(){
   video.srcObject = stream;
   try { await video.play(); } catch(e){}
   scanning = true;
+  enterScanMode();
   if (window.AdminSettings) window.AdminSettings.setScanning(true, stopScanner);
   $("camWrap").classList.add("on"); camModeText();
   $("startBtn").hidden = true; $("startBtn").disabled = false;
@@ -409,8 +441,9 @@ async function startScanner(){
   }, 5 * 60 * 1000);
 }
 
-function stopScanner(){
+function stopScanner(keepMode){
   scanning = false;
+  if (!keepMode) exitScanMode();
   if (window.AdminSettings) window.AdminSettings.setScanning(false);
   if (rafId) cancelAnimationFrame(rafId);
   if (syncTimer) clearInterval(syncTimer);
@@ -471,21 +504,25 @@ async function updateCamPerm(){
 updateCamPerm();
 $("camRetryBtn").addEventListener("click", () => { unlockVoice(); startScanner(); });
 $("startBtn").addEventListener("click", () => { unlockVoice(); startScanner(); });
-$("flipBtn").addEventListener("click", async () => {
+async function flipCamera(){
   facing = facing === "user" ? "environment" : "user";
   try { localStorage.setItem(CAM_KEY, facing); } catch(e){}
   camModeText();
-  if (scanning){ stopScanner(); await startScanner(); }
+  if (scanning){ stopScanner(true); await startScanner(); if (!scanning) exitScanMode(); }
   else showMsg(facing === "user" ? "সামনের ক্যামেরা বাছাই হয়েছে।" : "পিছনের ক্যামেরা বাছাই হয়েছে।", true);
-});
+}
+$("flipBtn").addEventListener("click", flipCamera);
+$("flipOverlayBtn").addEventListener("click", flipCamera);
 camModeText();
-$("stopBtn").addEventListener("click", async () => {
+async function requestStop(){
   if (scanning && window.AdminSettings && window.AdminSettings.guardActive()){
     const ok = await window.AdminSettings.askPin("স্ক্যানার বন্ধ করতে PIN দিন।");
     if (!ok) return;
   }
   stopScanner();
-});
+}
+$("stopBtn").addEventListener("click", requestStop);
+$("stopOverlayBtn").addEventListener("click", requestStop);
 $("refreshBtn").addEventListener("click", () => refreshCache(true));
 $("syncBtn").addEventListener("click", async () => {
   showMsg("Sync হচ্ছে...", true);

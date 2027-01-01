@@ -150,6 +150,8 @@
 
   var CSS = [
     ".ahset-overlay{position:fixed;inset:0;background:rgba(6,32,23,.62);z-index:100000;display:flex;align-items:flex-end;justify-content:center;padding:0}",
+    ".ahset-overlay.ahset-pin-overlay{align-items:center;padding:16px;box-sizing:border-box}",
+    ".ahset-pin-overlay .ahset-box{border-radius:20px;max-height:calc(100dvh - 32px)}",
     "@media(min-width:640px){.ahset-overlay{align-items:center;padding:18px}}",
     ".ahset-box{background:#fffdf6;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px 22px;box-sizing:border-box;font-family:'Hind Siliguri',system-ui,sans-serif;color:#1f2b24;border-top:4px solid #c9a227}",
     "@media(min-width:640px){.ahset-box{border-radius:20px}}",
@@ -194,7 +196,7 @@
     pinOpen = true;
     injectCss();
     return new Promise(function (resolve) {
-      var overlay = el("div", "ahset-overlay");
+      var overlay = el("div", "ahset-overlay ahset-pin-overlay");
       var box = el("div", "ahset-box");
       box.innerHTML =
         "<h2>🔐 PIN দিন</h2>" +
@@ -205,6 +207,19 @@
         '<button type="button" class="ahset-btn ghost">বাতিল — থাকব</button>';
       overlay.appendChild(box);
       document.body.appendChild(overlay);
+      /* কীবোর্ড উঠলেও বাক্স মাঝখানে, PIN-এর ঘর দেখা যাবে */
+      var fitPin = function () {
+        var vv = window.visualViewport;
+        if (!vv) return;
+        overlay.style.top = vv.offsetTop + "px";
+        overlay.style.height = vv.height + "px";
+        overlay.style.bottom = "auto";
+      };
+      fitPin();
+      if (window.visualViewport) {
+        visualViewport.addEventListener("resize", fitPin);
+        visualViewport.addEventListener("scroll", fitPin);
+      }
       var input = box.querySelector(".ahset-pin");
       var msg = box.querySelector(".ahset-msg");
       var okBtn = box.querySelector(".ahset-btn.primary");
@@ -213,9 +228,15 @@
 
       function done(v) {
         pinOpen = false;
+        if (window.visualViewport) {
+          visualViewport.removeEventListener("resize", fitPin);
+          visualViewport.removeEventListener("scroll", fitPin);
+        }
         overlay.remove();
         resolve(v);
       }
+      /* বাক্সের বাইরে টাচ করলে PIN বাক্স বন্ধ, স্ক্যানারে ফেরত */
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) done(false); });
       function tryPin() {
         var now = Date.now();
         if (now < pinLockUntil) {
