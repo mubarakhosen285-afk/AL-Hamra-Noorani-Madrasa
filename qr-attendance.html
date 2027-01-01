@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>QR হাজিরা — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold)}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
+.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:12px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:14px}
+.btn{font:inherit;font-weight:700;font-size:.92rem;border:1px solid transparent;border-radius:12px;padding:12px 18px;cursor:pointer;min-height:50px}
+.btn-primary{background:var(--deep);color:#fff}.btn-gold{background:var(--gold);color:var(--deep)}
+.btn-ghost{background:#fff;border-color:#cfd8cf;color:var(--deep)}.btn-red{background:#a12626;color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#camWrap{position:relative;background:#10201a;border-radius:18px;overflow:hidden;margin-bottom:12px;display:none}
+#camWrap.on{display:block}
+#video{width:100%;max-height:52vh;object-fit:cover;display:block}
+#frame{position:absolute;inset:14% 18%;border:3px solid var(--gold);border-radius:16px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+#camStatus{color:#fff;text-align:center;padding:8px;font-weight:700}
+#result{border-radius:18px;padding:16px;text-align:center;margin-bottom:12px;display:none;border:2px solid var(--line);background:#fff}
+#result.show{display:block}
+#result.ok{border-color:#2e9e63;background:#eafaf0}
+#result.dup{border-color:var(--gold);background:#fff8e1}
+#result.bad{border-color:#d66;background:#fdf0f0}
+#result img,#result .ava{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin:0 auto 8px;display:grid;place-items:center;background:#e7efe8;font-size:2.2rem;font-weight:800;color:var(--deep)}
+#result h2{margin:4px 0;font:800 1.5rem 'Noto Serif Bengali',serif;color:var(--deep)}
+#result p{margin:2px 0;font-size:1.05rem}
+.sumgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sumbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.sumbox b{font-size:1.3rem;color:var(--deep);display:block}.sumbox span{font-size:.74rem;color:var(--mut)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;color:var(--deep)}
+input[type=text]{width:100%;padding:12px;border:1px solid #d6d1bd;border-radius:10px;font:inherit;font-size:16px}
+.live div{padding:7px 4px;border-bottom:1px solid #f0ead2;font-size:.92rem}
+.msg{font-size:.88rem;font-weight:600}.msg.good{color:#14573a}.msg.bad{color:var(--red)}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}
+#gate a{display:inline-block;margin-top:12px;text-decoration:none}
+@media(max-width:560px){.sumgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>📷 QR হাজিরা</h1><p>কার্ড দেখালেই হাজিরা — সব শ্রেণি এক স্ক্যানারে</p></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+<main id="app" hidden>
+  <div class="tip">স্ক্যানার চালু করে মোবাইলটা অফিসের টেবিলে চার্জারে লাগিয়ে রাখুন। শিক্ষার্থী নিজের কার্ড ক্যামেরার সামনে ধরলেই হাজিরা হয়ে যাবে, ছবি-নাম বড় করে দেখাবে। ইন্টারনেট না থাকলেও চলবে — হাজিরা ডিভাইসে জমে থাকবে, নেট পেলেই Sync হবে। স্ক্যান শেষে শিক্ষক হাজিরা খাতায় বাকিদের অনুপস্থিত/ছুটি দিয়ে <b>সম্পূর্ণ ও প্রকাশ</b> করবেন।</div>
+
+  <div class="bar">
+    <button type="button" class="btn btn-primary" id="startBtn">📷 স্ক্যানার চালু করুন</button>
+    <button type="button" class="btn btn-red" id="stopBtn" hidden>⏹ স্ক্যানার বন্ধ করুন</button>
+    <button type="button" class="btn btn-ghost" id="refreshBtn">🔄 তালিকা হালনাগাদ</button>
+    <button type="button" class="btn btn-ghost" id="syncBtn">☁️ এখন Sync করুন</button>
+    <label style="font-weight:700"><input type="checkbox" id="soundChk" checked> শব্দ</label>
+    <label style="font-weight:700"><input type="checkbox" id="voiceChk" checked> 🔊 ভয়েস</label>
+    <span class="msg" id="msg"></span>
+  </div>
+
+  <div id="camWrap">
+    <video id="video" playsinline muted></video>
+    <div id="frame"></div>
+    <div id="camStatus">ক্যামেরা চালু হচ্ছে...</div>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="sumgrid">
+    <div class="sumbox"><b id="stOk">০</b><span>সফল হাজিরা</span></div>
+    <div class="sumbox"><b id="stDup">০</b><span>আগেই দেওয়া</span></div>
+    <div class="sumbox"><b id="stBad">০</b><span>ভুল/বাতিল কার্ড</span></div>
+    <div class="sumbox"><b id="stPend">০</b><span>Sync বাকি</span></div>
+  </div>
+
+  <div class="card">
+    <h3>⌨️ কার্ড না চললে হাতে লিখুন</h3>
+    <p style="margin:0 0 8px;color:var(--mut);font-size:.88rem">Admin প্যানেলের QR কার্ড তালিকায় নামের নিচে লেখা কোডটা (AHNM-QR-...) লিখে বাটন চাপুন।</p>
+    <div class="bar" style="margin:0">
+      <input type="text" id="manualCode" placeholder="AHNM-QR-..." autocomplete="off" style="flex:1 1 220px">
+      <button type="button" class="btn btn-gold" id="manualBtn">হাজিরা দিন</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🕐 আজকের স্ক্যান</h3>
+    <div class="live" id="liveList"><div>এখনো কোনো স্ক্যান হয়নি।</div></div>
+  </div>
+</main>
+<script src="attendance-db.js"></script>
+<script src="qr-lib.js"></script>
+<script src="jsqr-lib.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+window.firebaseAuth = auth; window.firebaseDb = db;
+window.firebaseFns = { ref, get, set, update };
+window.waitForFirebase = () => Promise.resolve(db);
+const fb = {
+  get: (p) => get(ref(db, p)).then(s => s.exists() ? s.val() : null),
+  set: (p, v) => set(ref(db, p), v),
+  update: (p, v) => update(ref(db, p), v)
+};
+const $ = (id) => document.getElementById(id);
+const CLASSES = {c0:"শিশু শ্রেণি",c1:"প্রথম শ্রেণি",c2:"দ্বিতীয় শ্রেণি",c3:"তৃতীয় শ্রেণি"};
+function bn(s){ return String(s).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function showMsg(t, good){ const m = $("msg"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = t; }
+
+let studentsByKey = {}, stats = {ok:0, dup:0, bad:0};
+let stream = null, scanning = false, detector = null, wakeLock = null;
+let lastToken = "", lastAt = 0, processing = false, rafId = 0, syncTimer = 0;
+
+async function refreshCache(manual){
+  try { await window.AttDB.syncStudents(); } catch(e){}
+  try { await window.QRAtt.refreshTokens(fb); } catch(e){}
+  const list = await window.AttDB.getAllStudents();
+  studentsByKey = {};
+  list.forEach(s => { studentsByKey[s.id] = s; });
+  const cache = await window.QRAtt.loadTokenCache();
+  const nTok = Object.values(cache.tokens || {}).filter(t => t && t.active).length;
+  if (manual) showMsg("তালিকা হালনাগাদ: " + bn(list.length) + " জন শিক্ষার্থী, " + bn(nTok) + "টি সক্রিয় কার্ড।", true);
+  updateStats();
+  return list.length;
+}
+
+async function updateStats(){
+  $("stOk").textContent = bn(stats.ok);
+  $("stDup").textContent = bn(stats.dup);
+  $("stBad").textContent = bn(stats.bad);
+  try { $("stPend").textContent = bn(await window.AttDB.countPending()); } catch(e){}
+}
+
+function beep(ok){
+  if (!$("soundChk").checked) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = beep._ctx || (beep._ctx = new Ctx());
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = ok ? 880 : 220;
+    g.gain.value = 0.12;
+    o.start(); o.stop(ctx.currentTime + (ok ? 0.15 : 0.3));
+  } catch(e){}
+}
+
+
+/* ---------- বাংলা ভয়েস ঘোষণা ---------- */
+const VOICE_KEY = "alhamra_qr_voice";
+let bnVoice = null, voiceUnlocked = false;
+function pickBnVoice(){
+  try {
+    const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    bnVoice = vs.find(v => /^bn([-_]|$)/i.test(v.lang || "")) || null;
+  } catch(e){ bnVoice = null; }
+  return bnVoice;
+}
+if ("speechSynthesis" in window){
+  pickBnVoice();
+  try { speechSynthesis.addEventListener("voiceschanged", pickBnVoice); } catch(e){}
+}
+function voiceOn(){ return $("voiceChk").checked; }
+function speak(text){
+  if (!voiceOn() || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel(); /* আগের কথা থামিয়ে নতুনটা বলবে */
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "bn-BD";
+    const v = bnVoice || pickBnVoice();
+    if (v) u.voice = v;
+    u.rate = 0.95; u.pitch = 1; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function unlockVoice(){
+  /* বাটনে চাপের (user gesture) সময় ভয়েস প্রস্তুত রাখা, যাতে স্ক্যানের সময় সাথে সাথে বলে */
+  if (voiceUnlocked || !("speechSynthesis" in window)) return;
+  voiceUnlocked = true;
+  try {
+    pickBnVoice();
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    const u = new SpeechSynthesisUtterance(" ");
+    u.lang = "bn-BD"; u.volume = 0;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+$("voiceChk").checked = (() => { try { return localStorage.getItem(VOICE_KEY) !== "off"; } catch(e){ return true; } })();
+$("voiceChk").addEventListener("change", () => {
+  try { localStorage.setItem(VOICE_KEY, $("voiceChk").checked ? "on" : "off"); } catch(e){}
+  if ($("voiceChk").checked){ unlockVoice(); speak("ভয়েস চালু হয়েছে।"); }
+  else if ("speechSynthesis" in window){ try { speechSynthesis.cancel(); } catch(e){} }
+});
+
+function showResult(kind, title, student, note){
+  const box = $("result");
+  box.className = "show " + kind;
+  let head = "";
+  if (student){
+    head = student.photo
+      ? '<img src="' + esc(student.photo) + '" alt="">'
+      : '<div class="ava">' + esc((student.name || "?").trim().charAt(0)) + '</div>';
+    head += "<h2>" + esc(student.name) + "</h2><p>" +
+      esc(CLASSES[student.code] || student.code) + " • রোল " + esc(bn(student.roll)) + "</p>";
+  }
+  box.innerHTML = head + "<p><b>" + esc(title) + "</b></p>" +
+    (note ? "<p>" + esc(note) + "</p>" : "");
+}
+
+function addLive(text){
+  const host = $("liveList");
+  if (host.firstChild && host.firstChild.textContent.indexOf("এখনো") === 0) host.textContent = "";
+  const d = document.createElement("div");
+  const time = new Date().toLocaleTimeString("bn-BD", {hour:"numeric", minute:"2-digit"});
+  d.textContent = time + " — " + text;
+  host.prepend(d);
+  while (host.children.length > 30) host.lastChild.remove();
+}
+
+async function handleCode(raw){
+  const token = window.QRAtt.parseToken(raw);
+  if (!token){
+    stats.bad++; beep(false);
+    showResult("bad", "❌ এটা মাদ্রাসার হাজিরা কার্ড নয়", null, "সঠিক কার্ডটা ক্যামেরার সামনে ধরুন।");
+    speak("এটা মাদ্রাসার হাজিরা কার্ড নয়। সঠিক কার্ড ধরুন।");
+    addLive("ভুল QR স্ক্যান হয়েছে");
+    updateStats(); return;
+  }
+  const now = Date.now();
+  if (token === lastToken && now - lastAt < 3000) return; /* একই কার্ড বারবার ধরা পড়লে একবারই */
+  lastToken = token; lastAt = now;
+  if (processing) return;
+  processing = true;
+  try {
+    const resolved = await window.QRAtt.resolveToken(token);
+    if (resolved.state === "unknown"){
+      stats.bad++; beep(false);
+      showResult("bad", "❌ কার্ডটি চেনা যাচ্ছে না", null,
+        "নতুন কার্ড হলে আগে ইন্টারনেট চালু করে 🔄 তালিকা হালনাগাদ চাপুন।");
+      speak("কার্ডটি চেনা যাচ্ছে না। অফিসে যোগাযোগ করুন।");
+      addLive("অচেনা কার্ড স্ক্যান হয়েছে");
+      return;
+    }
+    if (resolved.state === "revoked"){
+      stats.bad++; beep(false);
+      showResult("bad", "🚫 এই কার্ড বাতিল করা হয়েছে", null, "অফিস থেকে নতুন কার্ড নিন।");
+      speak("এই কার্ড বাতিল করা হয়েছে। অফিস থেকে নতুন কার্ড নিন।");
+      addLive("বাতিল কার্ড স্ক্যান হয়েছে");
+      return;
+    }
+    const student = studentsByKey[resolved.record.studentKey];
+    if (!student){
+      stats.bad++; beep(false);
+      showResult("bad", "❌ শিক্ষার্থীর তথ্য এই ডিভাইসে নেই", null,
+        "ইন্টারনেট চালু করে 🔄 তালিকা হালনাগাদ চাপুন।");
+      speak("শিক্ষার্থীর তথ্য পাওয়া যায়নি। শিক্ষককে বলুন।");
+      return;
+    }
+    const res = await window.QRAtt.markPresent(window.AttDB, student);
+    if (res.result === "present"){
+      stats.ok++; beep(true);
+      showResult("ok", "✅ হাজিরা হয়েছে", student, "");
+      speak(student.name + ", আপনার হাজিরা সম্পূর্ণ হয়েছে।");
+      addLive("✅ " + student.name + " (" + (CLASSES[student.code] || "") + ", রোল " + bn(student.roll) + ")");
+    } else if (res.result === "duplicate"){
+      stats.dup++; beep(false);
+      showResult("dup", "ℹ️ হাজিরা আগেই দেওয়া হয়েছে", student, "আবার দেওয়ার দরকার নেই।");
+      speak(student.name + ", আপনার হাজিরা আগেই দেওয়া হয়েছে।");
+      addLive("ℹ️ " + student.name + " — আগেই হাজিরা দেওয়া");
+    } else if (res.result === "already-marked"){
+      stats.dup++; beep(false);
+      const bnStatus = res.existingStatus === "leave" ? "ছুটি" : "অনুপস্থিত";
+      showResult("dup", "ℹ️ শিক্ষক আগেই " + bnStatus + " চিহ্নিত করেছেন", student, "বদলাতে হলে শিক্ষককে বলুন।");
+      speak(student.name + ", শিক্ষক আগেই আপনাকে " + bnStatus + " চিহ্নিত করেছেন। শিক্ষককে বলুন।");
+      addLive("ℹ️ " + student.name + " — আগেই " + bnStatus + " চিহ্নিত");
+    } else if (res.result === "locked"){
+      stats.bad++; beep(false);
+      showResult("bad", "🔒 আজকের হাজিরা সম্পূর্ণ (লক) করা হয়েছে", student, "শিক্ষককে বলুন।");
+      speak("আজকের হাজিরা সম্পূর্ণ করা হয়েছে। শিক্ষককে বলুন।");
+    } else if (res.result === "holiday"){
+      stats.bad++; beep(false);
+      showResult("bad", "🏖️ আজ ছুটির দিন", student, "আজ হাজিরা নেওয়া হবে না।");
+      speak("আজ ছুটির দিন। আজ হাজিরা নেওয়া হবে না।");
+    }
+  } catch(e){
+    stats.bad++; beep(false);
+    showResult("bad", "❌ হাজিরা দেওয়া যায়নি", null, String(e && e.message || e));
+    speak("হাজিরা দেওয়া যায়নি। শিক্ষককে বলুন।");
+  } finally {
+    processing = false;
+    updateStats();
+  }
+}
+
+/* ---------- ক্যামেরা ---------- */
+async function startScanner(){
+  if (scanning) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showResult("bad", "❌ এই ব্রাউজারে ক্যামেরা চলবে না", null,
+      "Android Chrome-এ খুলুন, অথবা নিচে কোড হাতে লিখে হাজিরা দিন।");
+    return;
+  }
+  $("startBtn").disabled = true;
+  $("camStatus").textContent = "ক্যামেরা চালু হচ্ছে... অনুমতি চাইলে Allow চাপুন।";
+  $("camWrap").classList.add("on");
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+  } catch(e){
+    $("camWrap").classList.remove("on");
+    $("startBtn").disabled = false;
+    const name = e && e.name || "";
+    let note = "ক্যামেরা চালু করা যায়নি। নিচে কোড হাতে লিখে হাজিরা দিন।";
+    if (name === "NotAllowedError") note = "ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজারের ঠিকানার পাশের 🔒 চিহ্নে চাপ দিয়ে Camera → Allow করুন, তারপর আবার চেষ্টা করুন।";
+    else if (name === "NotFoundError") note = "এই ডিভাইসে ক্যামেরা পাওয়া যায়নি। অন্য মোবাইলে চেষ্টা করুন বা কোড হাতে লিখুন।";
+    else if (name === "NotReadableError") note = "ক্যামেরা অন্য অ্যাপে ব্যস্ত আছে। সেই অ্যাপ বন্ধ করে আবার চেষ্টা করুন।";
+    showResult("bad", "❌ ক্যামেরা চালু হয়নি", null, note);
+    return;
+  }
+  const video = $("video");
+  video.srcObject = stream;
+  try { await video.play(); } catch(e){}
+  scanning = true;
+  $("startBtn").hidden = true; $("startBtn").disabled = false;
+  $("stopBtn").hidden = false;
+  $("camStatus").textContent = "📷 কার্ডটা সোনালি বাক্সের ভেতরে ধরুন";
+  try {
+    if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+  } catch(e){}
+  if ("BarcodeDetector" in window){
+    try { detector = new BarcodeDetector({ formats: ["qr_code"] }); }
+    catch(e){ detector = null; }
+  }
+  scanLoop();
+  /* নেট থাকলে মাঝে মাঝে Sync — প্রতি স্ক্যানে নয় */
+  syncTimer = setInterval(() => {
+    if (window.AttDB.isOnline()) window.AttDB.syncAllPending().then(updateStats).catch(() => {});
+  }, 5 * 60 * 1000);
+}
+
+function stopScanner(){
+  scanning = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  if (syncTimer) clearInterval(syncTimer);
+  if (stream){ stream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); stream = null; }
+  const video = $("video"); if (video) video.srcObject = null;
+  if (wakeLock){ try { wakeLock.release(); } catch(e){} wakeLock = null; }
+  $("camWrap").classList.remove("on");
+  $("startBtn").hidden = false;
+  $("stopBtn").hidden = true;
+  if (window.AttDB.isOnline()) window.AttDB.syncAllPending().then(updateStats).catch(() => {});
+}
+
+const canvas = document.createElement("canvas");
+async function scanLoop(){
+  if (!scanning) return;
+  const video = $("video");
+  try {
+    if (video.readyState >= 2 && video.videoWidth){
+      let raw = null;
+      if (detector){
+        const codes = await detector.detect(video);
+        if (codes && codes.length) raw = codes[0].rawValue;
+      } else if (window.jsQR){
+        const w = Math.min(video.videoWidth, 640);
+        const h = Math.round(video.videoHeight * w / video.videoWidth);
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, w, h);
+        const img = ctx.getImageData(0, 0, w, h);
+        const code = window.jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
+        if (code) raw = code.data;
+      }
+      if (raw) handleCode(raw);
+    }
+  } catch(e){ /* এক ফ্রেম ব্যর্থ হলে পরের ফ্রেমে আবার চেষ্টা */ }
+  if (scanning) rafId = requestAnimationFrame(scanLoop);
+}
+
+$("startBtn").addEventListener("click", () => { unlockVoice(); startScanner(); });
+$("stopBtn").addEventListener("click", stopScanner);
+$("refreshBtn").addEventListener("click", () => refreshCache(true));
+$("syncBtn").addEventListener("click", async () => {
+  showMsg("Sync হচ্ছে...", true);
+  try {
+    const res = await window.AttDB.syncAllPending();
+    showMsg(res && res.ok
+      ? "Sync শেষ: " + bn(res.synced || 0) + "টি গেছে" + (res.conflicts ? ", ⚠️ " + bn(res.conflicts) + "টি Conflict — হাজিরা খাতায় সমাধান করুন" : "") + "।"
+      : "Sync হয়নি — ইন্টারনেট যাচাই করুন। Pending ডেটা ডিভাইসেই নিরাপদ আছে।", !!(res && res.ok));
+  } catch(e){ showMsg("Sync হয়নি: " + (e.message || e), false); }
+  updateStats();
+});
+$("manualBtn").addEventListener("click", () => {
+  const v = $("manualCode").value.trim();
+  if (v){ unlockVoice(); lastToken = ""; handleCode(v); $("manualCode").value = ""; }
+});
+window.addEventListener("online", () => {
+  window.AttDB.syncAllPending().then(updateStats).catch(() => {});
+});
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && scanning && "wakeLock" in navigator && !wakeLock){
+    try { wakeLock = await navigator.wakeLock.request("screen"); } catch(e){}
+  }
+});
+
+window.__qrScanner = { handleCode, stopScanner, refreshCache, speak,
+  setStudents:(m)=>{studentsByKey=m;}, getStats:()=>stats };
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user){
+    $("gateText").innerHTML = 'আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a class="btn btn-primary" href="index.html">অ্যাডমিন প্যানেলে যান</a>';
+    return;
+  }
+  $("gate").hidden = true; $("app").hidden = false;
+  await refreshCache(false);
+  if (window.AttDB.isOnline()) window.AttDB.syncAllPending().then(updateStats).catch(() => {});
+});
+</script>
+</body>
+</html>

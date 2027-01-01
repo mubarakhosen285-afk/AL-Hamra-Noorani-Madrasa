@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg">
+<title>QR কার্ড — আল হামরা অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold)}
+.top-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:14px 12px 60px}
+.tip{background:#fffdf3;border:1px solid #e8d9a0;border-radius:14px;padding:12px 14px;font-size:.88rem;color:#5b4e14;margin-bottom:14px}
+.clsrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.clsbtn{border:1.5px solid #cfd8cf;background:#fff;color:#0f3d2e;border-radius:12px;padding:10px 4px;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer;min-height:48px}
+.clsbtn.active{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;border-color:var(--gold)}
+.btn{font:inherit;font-weight:700;font-size:.86rem;border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:40px}
+.btn-primary{background:var(--deep);color:#fff}.btn-gold{background:var(--gold);color:var(--deep)}
+.btn-ghost{background:#fff;border-color:#cfd8cf;color:var(--deep)}.btn-red{background:#a12626;color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.msg{font-size:.88rem;font-weight:600}.msg.good{color:#14573a}.msg.bad{color:var(--red)}
+.stu{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stu img,.stu .ava{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);display:grid;place-items:center;background:#e7efe8;font-weight:800;color:var(--deep);flex:0 0 44px}
+.stu .grow{flex:1 1 160px}.stu p{margin:1px 0;font-size:.9rem}.stu small{color:var(--mut)}
+.pill{padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:800;border:1px solid}
+.pill.on{background:#e1f4e8;color:#14573a;border-color:#b6dfc6}.pill.off{background:#fff1f1;color:var(--red);border-color:#efcaca}
+#gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}
+#gate a{display:inline-block;margin-top:12px;text-decoration:none}
+/* ---- ছাপার কার্ড (প্রিমিয়াম সবুজ-সোনালি নকশা) ---- */
+#printArea{display:none}
+.qrcard{width:85mm;height:54mm;border-radius:3.5mm;display:flex;flex-direction:column;overflow:hidden;page-break-inside:avoid;color:#1f2b24;
+  background:linear-gradient(160deg,#fffdf4 0%,#fbf3da 55%,#f6ead0 100%);
+  border:.55mm solid #c9a227;box-shadow:inset 0 0 0 .45mm #0f3d2e,inset 0 0 0 .75mm #e8d9a0;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Hind Siliguri',sans-serif}
+.qrcard .chead{display:flex;align-items:center;gap:2mm;padding:1.6mm 3.2mm 1.4mm;color:#fff;position:relative;
+  background:linear-gradient(120deg,#082a1f 0%,#0f3d2e 45%,#1b6848 100%);border-bottom:.7mm solid #c9a227}
+.qrcard .chead::after{content:"✦ ✦ ✦";position:absolute;right:3.4mm;bottom:.4mm;font-size:5pt;letter-spacing:1.2mm;color:#e8d9a0}
+.qrcard .clogo{width:8.5mm;height:8.5mm;border-radius:50%;object-fit:cover;border:.55mm solid #c9a227;box-shadow:0 0 0 .35mm #fff8e1;flex:0 0 8.5mm;background:#fff}
+.qrcard .mname{font:800 11pt 'Noto Serif Bengali',serif;white-space:nowrap;line-height:1.2;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.qrcard .maddr{font-size:7.5pt;color:#f0df9e;font-weight:600;line-height:1.25}
+.qrcard .cbadge{margin-left:auto;flex:0 0 auto;background:linear-gradient(180deg,#e8c95a,#c9a227);color:#0f3d2e;font-weight:800;font-size:7.5pt;
+  padding:.8mm 2mm;border-radius:99px;border:.3mm solid #fff3c4;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.qrcard .cbody{flex:1;display:flex;gap:2.6mm;padding:2mm 3.2mm 1.2mm;min-height:0;position:relative}
+.qrcard .cbody::before,.qrcard .cbody::after{content:"✦";position:absolute;color:#c9a227;font-size:8pt;opacity:.85}
+.qrcard .cbody::before{left:1.2mm;bottom:.6mm}
+.qrcard .cbody::after{right:1.2mm;top:.4mm}
+.qrcard .photo-wrap{flex:0 0 17.5mm;text-align:center}
+.qrcard .photo,.qrcard .ava2{width:17.5mm;height:20mm;border-radius:2.4mm;object-fit:cover;display:block;
+  border:.6mm solid #c9a227;box-shadow:0 0 0 .4mm #0f3d2e,0 1.5px 4px rgba(15,61,46,.35);background:#e7efe8}
+.qrcard .ava2{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#0f3d2e;font-size:20pt;
+  background:linear-gradient(160deg,#eef6ee,#d3e6d5)}
+.qrcard .mid{flex:1;min-width:0;padding-top:.6mm}
+.qrcard .slabel{font-size:6.5pt;font-weight:800;letter-spacing:.35mm;color:#a07d14}
+.qrcard .sname{font:800 12pt 'Hind Siliguri',sans-serif;color:#0f3d2e;line-height:1.25;margin:.4mm 0 1.6mm}
+.qrcard .badges{display:flex;flex-direction:column;gap:1.4mm;align-items:flex-start}
+.qrcard .badge{font-size:8.5pt;font-weight:800;padding:.7mm 2.6mm;border-radius:99px;line-height:1.35}
+.qrcard .badge.cls{background:linear-gradient(120deg,#0f3d2e,#1b6848);color:#fff;border:.3mm solid #c9a227}
+.qrcard .badge.roll{background:#fff8e1;color:#0f3d2e;border:.35mm solid #c9a227}
+.qrcard .right{flex:0 0 27.5mm;text-align:center}
+.qrcard .qrframe{background:#fff;border:.6mm solid #c9a227;border-radius:2.4mm;padding:1.6mm;
+  box-shadow:0 0 0 .4mm #0f3d2e,0 1.5px 4px rgba(15,61,46,.3)}
+.qrcard .qrbox{width:24mm;height:24mm;margin:0 auto}
+.qrcard .qrbox svg{width:100%;height:100%;display:block}
+.qrcard .toklbl{font-size:5.5pt;color:#6b5a1e;text-align:center;margin-top:.4mm;letter-spacing:.2px;word-break:break-all}
+.qrcard .scanlbl{margin-top:.8mm;font-size:7.5pt;line-height:1.3;font-weight:800;color:#0f3d2e}
+.qrcard .scanlbl span{color:#a07d14}
+.qrcard .cfoot{display:flex;align-items:center;justify-content:center;gap:2mm;padding:.9mm 3mm;color:#fff;
+  background:linear-gradient(90deg,#0f3d2e,#1b6848 50%,#0f3d2e);border-top:.7mm solid #c9a227;
+  font-size:7.5pt;font-weight:700;letter-spacing:.2mm}
+.qrcard .cfoot .star{color:#e8c95a}
+@media print{
+  body{background:#fff}.top,main,#gate{display:none!important}
+  #printArea{display:flex;flex-wrap:wrap;gap:4mm;padding:4mm}
+  @page{size:A4;margin:8mm}
+}
+@media(max-width:560px){.clsrow{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="madrasa.jpeg" alt="logo">
+  <div><h1>🪪 QR কার্ড</h1><p>শিক্ষার্থীদের হাজিরা কার্ড তৈরি ও ছাপা</p></div>
+  <a class="back" href="index.html">← অ্যাডমিন প্যানেল</a>
+</div></div>
+<div id="gate"><div id="gateText">যাচাই হচ্ছে...</div></div>
+<main id="app" hidden>
+  <div class="tip">প্রথমে শ্রেণি বেছে <b>সবার কার্ড তৈরি করুন</b> চাপুন — প্রত্যেকের জন্য একটি করে গোপন QR তৈরি হবে (আগে তৈরি থাকলে সেটাই থাকবে)। তারপর <b>🖨️ ছাপুন / PDF</b> চাপলে ছাপার পেজ আসবে; PDF চাইলে প্রিন্টারের জায়গায় <b>Save as PDF</b> বেছে নিন। কার্ড হারালে <b>বাতিল + নতুন কার্ড</b> চাপুন — পুরোনো কার্ড আর কাজ করবে না।</div>
+  <div class="clsrow" id="clsRow"></div>
+  <div class="bar">
+    <button type="button" class="btn btn-primary" id="makeAllBtn">🪪 সবার কার্ড তৈরি করুন</button>
+    <button type="button" class="btn btn-gold" id="printBtn">🖨️ ছাপুন / PDF</button>
+    <a class="btn btn-ghost" style="text-decoration:none" href="qr-attendance.html">📷 QR স্ক্যানার</a>
+    <span class="msg" id="msg"></span>
+  </div>
+  <div id="stuList"><p>লোড হচ্ছে...</p></div>
+</main>
+<div id="printArea"></div>
+<script src="attendance-db.js"></script>
+<script src="qr-lib.js"></script>
+<script src="qr-encode-lib.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+window.firebaseAuth = auth; window.firebaseDb = db;
+window.firebaseFns = { ref, get, set, update };
+window.waitForFirebase = () => Promise.resolve(db);
+const fb = {
+  get: (p) => get(ref(db, p)).then(s => s.exists() ? s.val() : null),
+  set: (p, v) => set(ref(db, p), v),
+  update: (p, v) => update(ref(db, p), v)
+};
+const $ = (id) => document.getElementById(id);
+const CLASSES = [{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"},{code:"all",name:"সব শ্রেণি"}];
+let curClass = "c1", students = [], tokens = {};
+function bn(s){ return String(s).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function showMsg(t, good){ const m = $("msg"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = t; }
+function className(code){ const c = CLASSES.find(x => x.code === code); return c ? c.name : code; }
+
+function renderCls(){
+  const host = $("clsRow"); host.textContent = "";
+  for (const c of CLASSES){
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "clsbtn" + (c.code === curClass ? " active" : ""); b.textContent = c.name;
+    b.addEventListener("click", () => { curClass = c.code; renderCls(); loadStudents(); });
+    host.appendChild(b);
+  }
+}
+
+async function loadStudents(){
+  $("stuList").innerHTML = "<p>লোড হচ্ছে...</p>";
+  try { await window.AttDB.syncStudents(); } catch(e){}
+  try { await window.QRAtt.refreshTokens(fb); } catch(e){}
+  const cache = await window.QRAtt.loadTokenCache();
+  tokens = cache.tokens || {};
+  let list = await window.AttDB.getAllStudents();
+  if (curClass !== "all") list = list.filter(s => s.code === curClass);
+  list.sort((a,b) => a.code === b.code
+    ? (parseInt(a.roll,10)||0) - (parseInt(b.roll,10)||0)
+    : a.code.localeCompare(b.code));
+  students = list;
+  renderList();
+}
+
+function tokenOf(st){ return window.QRAtt.activeTokenFor({tokens}, st.id); }
+
+function renderList(){
+  const host = $("stuList"); host.textContent = "";
+  if (!students.length){
+    host.innerHTML = "<p>এই শ্রেণির শিক্ষার্থী পাওয়া যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।</p>";
+    return;
+  }
+  const head = document.createElement("p");
+  head.innerHTML = "<b>" + esc(curClass === "all" ? "সব শ্রেণি" : className(curClass)) + "</b> — মোট " + bn(students.length) + " জন, কার্ড তৈরি আছে " + bn(students.filter(s => tokenOf(s)).length) + " জনের।";
+  host.appendChild(head);
+  for (const st of students){
+    const tok = tokenOf(st);
+    const row = document.createElement("div"); row.className = "stu";
+    const ava = st.photo
+      ? '<img src="' + esc(st.photo) + '" alt="">'
+      : '<div class="ava">' + esc((st.name || "?").trim().charAt(0)) + '</div>';
+    row.innerHTML = ava +
+      '<div class="grow"><p><b>' + esc(st.name) + '</b> ' +
+      (tok ? '<span class="pill on">কার্ড আছে</span>' : '<span class="pill off">কার্ড নেই</span>') + '</p>' +
+      '<small>' + esc(className(st.code)) + ' • রোল ' + esc(bn(st.roll)) + (tok ? '<br>কোড: ' + esc(tok) : '') + '</small></div>';
+    const mk = document.createElement("button"); mk.type = "button"; mk.className = "btn btn-ghost";
+    mk.textContent = tok ? "🖨️ এই কার্ড ছাপুন" : "🪪 কার্ড তৈরি করুন";
+    mk.addEventListener("click", async () => {
+      mk.disabled = true;
+      try {
+        if (!tokenOf(st)) await window.QRAtt.ensureToken(fb, st);
+        const cache = await window.QRAtt.loadTokenCache(); tokens = cache.tokens;
+        renderList(); printCards([st]);
+      } catch(e){ showMsg("কার্ড তৈরি করা যায়নি: " + (e.message || e), false); }
+      mk.disabled = false;
+    });
+    row.appendChild(mk);
+    if (tok){
+      const rv = document.createElement("button"); rv.type = "button"; rv.className = "btn btn-red";
+      rv.textContent = "বাতিল + নতুন কার্ড";
+      rv.addEventListener("click", async () => {
+        if (!confirm(st.name + "-এর পুরোনো কার্ড বাতিল করে নতুন কার্ড তৈরি করবেন? পুরোনো কার্ড আর কাজ করবে না।")) return;
+        rv.disabled = true;
+        try {
+          await window.QRAtt.reissueToken(fb, st);
+          const cache = await window.QRAtt.loadTokenCache(); tokens = cache.tokens;
+          renderList(); printCards([st]);
+          showMsg("নতুন কার্ড তৈরি হয়েছে। পুরোনো কার্ড বাতিল।", true);
+        } catch(e){ showMsg("নতুন কার্ড করা যায়নি: " + (e.message || e), false); }
+        rv.disabled = false;
+      });
+      row.appendChild(rv);
+      const off = document.createElement("button"); off.type = "button"; off.className = "btn btn-ghost";
+      off.textContent = "শুধু বাতিল";
+      off.addEventListener("click", async () => {
+        if (!confirm(st.name + "-এর কার্ড বাতিল করবেন? এই কার্ড দিয়ে আর হাজিরা হবে না।")) return;
+        off.disabled = true;
+        try {
+          await window.QRAtt.revokeToken(fb, tok);
+          const cache = await window.QRAtt.loadTokenCache(); tokens = cache.tokens;
+          renderList(); showMsg("কার্ড বাতিল করা হয়েছে।", true);
+        } catch(e){ showMsg("বাতিল করা যায়নি: " + (e.message || e), false); }
+        off.disabled = false;
+      });
+      row.appendChild(off);
+    }
+    host.appendChild(row);
+  }
+}
+
+function qrSvg(text){
+  const qr = qrcode(0, "M");
+  qr.addData(text); qr.make();
+  return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+}
+
+function cardHtml(st, tok){
+  const photo = st.photo
+    ? '<img class="photo" src="' + esc(st.photo) + '" alt="">'
+    : '<div class="ava2">' + esc((st.name || "?").trim().charAt(0)) + '</div>';
+  return '<div class="qrcard">' +
+    '<div class="chead"><img class="clogo" src="madrasa.jpeg" alt="">' +
+    '<div><div class="mname">আল হামরা নূরানী মাদ্রাসা</div>' +
+    '<div class="maddr">ধানুয়াখালী, জামালগঞ্জ, সুনামগঞ্জ</div></div>' +
+    '<div class="cbadge">🪪 হাজিরা কার্ড</div></div>' +
+    '<div class="cbody"><div class="photo-wrap">' + photo + '</div>' +
+    '<div class="mid"><div class="slabel">শিক্ষার্থীর নাম</div>' +
+    '<div class="sname">' + esc(st.name) + '</div>' +
+    '<div class="badges"><span class="badge cls">' + esc(className(st.code)) + '</span>' +
+    '<span class="badge roll">রোল নং: ' + esc(bn(st.roll)) + '</span></div></div>' +
+    '<div class="right"><div class="qrframe"><div class="qrbox">' + qrSvg(tok) + '</div></div>' +
+    '<div class="scanlbl"><span>📷</span> স্ক্যান করুন</div></div></div>' +
+    '<div class="cfoot"><span class="star">✦</span> শিক্ষা • আদব • আমল <span class="star">✦</span></div></div>';
+}
+
+function printCards(list){
+  const withTok = list.filter(s => tokenOf(s));
+  if (!withTok.length){ showMsg("আগে কার্ড তৈরি করুন, তারপর ছাপুন।", false); return; }
+  $("printArea").innerHTML = withTok.map(s => cardHtml(s, tokenOf(s))).join("");
+  window.print();
+}
+
+$("makeAllBtn").addEventListener("click", async () => {
+  const btn = $("makeAllBtn"); btn.disabled = true;
+  let made = 0;
+  try {
+    for (const st of students){
+      if (!tokenOf(st)){ await window.QRAtt.ensureToken(fb, st); made++; }
+    }
+    const cache = await window.QRAtt.loadTokenCache(); tokens = cache.tokens;
+    renderList();
+    showMsg(made ? bn(made) + " জনের নতুন কার্ড তৈরি হয়েছে।" : "সবার কার্ড আগেই তৈরি আছে।", true);
+  } catch(e){ showMsg("কার্ড তৈরি করা যায়নি: " + (e.message || e), false); }
+  btn.disabled = false;
+});
+$("printBtn").addEventListener("click", () => printCards(students));
+
+window.__qrCards = { cardHtml, qrSvg, tokenOf, setStudents:(s,t)=>{students=s;tokens=t||{};} };
+
+onAuthStateChanged(auth, (user) => {
+  if (!user){
+    $("gateText").innerHTML = 'আগে অ্যাডমিন প্যানেলে লগইন করুন।<br><a class="btn btn-primary" href="index.html">অ্যাডমিন প্যানেলে যান</a>';
+    return;
+  }
+  $("gate").hidden = true; $("app").hidden = false;
+  renderCls(); loadStudents();
+});
+</script>
+</body>
+</html>
