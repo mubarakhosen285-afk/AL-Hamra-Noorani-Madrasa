@@ -1000,6 +1000,18 @@
                 var snap = snaps[0], pubSnap = snaps[1];
                 var all = snap.exists() ? snap.val() : {};
                 var pub = pubSnap ? (pubSnap.exists() ? (pubSnap.val() || {}) : {}) : null;
+                /* সার্ভারই আসল উৎস: সার্ভার থেকে মোছা ছুটি এই ডিভাইসের পুরোনো
+                   ক্যাশ থেকেও মুছতে হবে, নইলে এক ডিভাইসে ছুটি আর অন্য
+                   ডিভাইসে খোলা দেখায়। তবে অফলাইনে দেওয়া Pending ছুটি
+                   (এখনো Sync হয়নি) মোছা হবে না। */
+                var serverDates = {};
+                Object.keys(all || {}).forEach(function (d) { serverDates[d] = true; });
+                var staleP = listHolidays().then(function (locals) {
+                    var dels = locals.filter(function (h) {
+                        return !serverDates[h.date] && h.syncStatus !== 'pending';
+                    }).map(function (h) { return idbDelete('holidays', h.date); });
+                    return Promise.all(dels).then(function () { return dels.length; });
+                }).catch(function () { return 0; });
                 var jobs = Object.keys(all || {}).map(function (d) {
                     var h = all[d] || {};
                     var rec = {
@@ -1019,7 +1031,7 @@
                         return idbPut('holidays', rec);
                     });
                 });
-                return Promise.all(jobs).then(function () { return { ok: true, count: jobs.length }; });
+                return Promise.all([Promise.all(jobs), staleP]).then(function (r) { return { ok: true, count: jobs.length, removedStale: r[1] }; });
             });
         }).catch(function (e) {
             return { ok: false, reason: 'error', error: String(e && e.message || e) };

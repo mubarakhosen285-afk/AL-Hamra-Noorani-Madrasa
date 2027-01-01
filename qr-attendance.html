@@ -47,6 +47,12 @@ input[type=text]{width:100%;padding:12px;border:1px solid #d6d1bd;border-radius:
 #gate{max-width:520px;margin:60px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:center}
 #gate a{display:inline-block;margin-top:12px;text-decoration:none}
 @media(max-width:560px){.sumgrid{grid-template-columns:repeat(2,1fr)}}
+
+  .camhelp{background:#fffdf3;border:1.5px solid #e8d9a0;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .camhelp summary{cursor:pointer;font-weight:800;color:#0f3d2e;font-size:1rem;min-height:44px;display:flex;align-items:center}
+  .camhelp ol{margin:8px 0;padding-left:22px;line-height:1.9;font-size:.95rem}
+  .camhelp .permstate{font-weight:700;margin:6px 0}
+  .camhelp .bigbtn{display:block;width:100%;min-height:52px;font-size:1.05rem;margin-top:10px}
 </style>
 </head>
 <body>
@@ -68,6 +74,27 @@ input[type=text]{width:100%;padding:12px;border:1px solid #d6d1bd;border-radius:
     <label style="font-weight:700"><input type="checkbox" id="voiceChk" checked> 🔊 ভয়েস</label>
     <span class="msg" id="msg"></span>
   </div>
+
+
+  <details class="camhelp" id="camHelp">
+    <summary>📷 ক্যামেরা Allow করবেন যেভাবে (ক্যামেরা না খুললে এখানে চাপুন)</summary>
+    <p class="permstate" id="camPermState">ক্যামেরার অনুমতির অবস্থা দেখা হচ্ছে…</p>
+    <p style="margin:4px 0">সত্য কথা: ওয়েবসাইট নিজে ক্যামেরার অনুমতি দিতে পারে না, অনুমতি মোবাইলের ব্রাউজার থেকে দিতে হয়। নিচের ধাপগুলো করুন:</p>
+    <b>Chrome ব্রাউজারে খুললে:</b>
+    <ol>
+      <li>উপরে ঠিকানার (address) পাশের <b>🔒 তালা / ⚙️ চিহ্নে</b> চাপুন</li>
+      <li><b>Permissions / অনুমতি</b> → <b>Camera</b> → <b>Allow</b> বাছাই করুন</li>
+      <li>এই পেজে ফিরে নিচের বড় বাটনে চাপুন</li>
+    </ol>
+    <b>হোম স্ক্রিনের অ্যাপ (PWA) থেকে খুললে ঠিকানা দেখা যায় না, তখন:</b>
+    <ol>
+      <li>মোবাইলের <b>Settings → Apps → Chrome</b> (বা যে ব্রাউজারে অ্যাপ ইনস্টল) খুলুন</li>
+      <li><b>Permissions → Camera → Allow</b> করুন</li>
+      <li>অথবা অ্যাপ বন্ধ করে Chrome-এ সাইট খুলে উপরের ধাপে Allow করে আবার অ্যাপে আসুন</li>
+      <li>এই পেজে ফিরে নিচের বড় বাটনে চাপুন</li>
+    </ol>
+    <button type="button" class="btn btn-primary bigbtn" id="camRetryBtn">📷 ক্যামেরা আবার চালু করুন</button>
+  </details>
 
   <div id="camWrap">
     <video id="video" playsinline muted></video>
@@ -336,10 +363,12 @@ async function startScanner(){
     $("startBtn").disabled = false;
     const name = e && e.name || "";
     let note = "ক্যামেরা চালু করা যায়নি। নিচে কোড হাতে লিখে হাজিরা দিন।";
-    if (name === "NotAllowedError") note = "ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজারের ঠিকানার পাশের 🔒 চিহ্নে চাপ দিয়ে Camera → Allow করুন, তারপর আবার চেষ্টা করুন।";
+    if (name === "NotAllowedError") note = "ক্যামেরার অনুমতি দেওয়া হয়নি। নিচে খুলে যাওয়া \"ক্যামেরা Allow করবেন যেভাবে\" অংশের ধাপগুলো করুন, তারপর বড় বাটনে চাপুন।";
     else if (name === "NotFoundError") note = "এই ডিভাইসে ক্যামেরা পাওয়া যায়নি। অন্য মোবাইলে চেষ্টা করুন বা কোড হাতে লিখুন।";
     else if (name === "NotReadableError") note = "ক্যামেরা অন্য অ্যাপে ব্যস্ত আছে। সেই অ্যাপ বন্ধ করে আবার চেষ্টা করুন।";
     showResult("bad", "❌ ক্যামেরা চালু হয়নি", null, note);
+    const help = $("camHelp"); if (help) help.open = true;
+    updateCamPerm();
     return;
   }
   const video = $("video");
@@ -402,6 +431,26 @@ async function scanLoop(){
   if (scanning) rafId = requestAnimationFrame(scanLoop);
 }
 
+/* ---------- ক্যামেরা অনুমতির অবস্থা ---------- */
+async function updateCamPerm(){
+  const el = $("camPermState"); if (!el) return;
+  try {
+    if (!navigator.permissions || !navigator.permissions.query) throw 0;
+    const st = await navigator.permissions.query({ name: "camera" });
+    const show = () => {
+      el.textContent = st.state === "granted" ? "✅ ক্যামেরার অনুমতি দেওয়া আছে। স্ক্যানার চালু করুন বাটনে চাপুন।"
+        : st.state === "denied" ? "⛔ ক্যামেরার অনুমতি বন্ধ (Block) করা আছে। নিচের ধাপে Allow করে বড় বাটনে চাপুন।"
+        : "❓ ক্যামেরার অনুমতি এখনো দেওয়া হয়নি। স্ক্যানার চালু করলে Allow চাইবে, তখন Allow চাপুন।";
+      if (st.state === "denied"){ const h = $("camHelp"); if (h) h.open = true; }
+    };
+    show();
+    try { st.onchange = show; } catch(e){}
+  } catch(e){
+    el.textContent = "এই ব্রাউজারে অনুমতির অবস্থা আগে থেকে দেখা যায় না। স্ক্যানার চালু করে Allow চাইলে Allow চাপুন; না খুললে নিচের ধাপগুলো করুন।";
+  }
+}
+updateCamPerm();
+$("camRetryBtn").addEventListener("click", () => { unlockVoice(); startScanner(); });
 $("startBtn").addEventListener("click", () => { unlockVoice(); startScanner(); });
 $("stopBtn").addEventListener("click", stopScanner);
 $("refreshBtn").addEventListener("click", () => refreshCache(true));
@@ -428,7 +477,7 @@ document.addEventListener("visibilitychange", async () => {
   }
 });
 
-window.__qrScanner = { handleCode, stopScanner, refreshCache, speak,
+window.__qrScanner = { handleCode, stopScanner, refreshCache, speak, updateCamPerm, startScanner,
   setStudents:(m)=>{studentsByKey=m;}, getStats:()=>stats };
 
 onAuthStateChanged(auth, async (user) => {

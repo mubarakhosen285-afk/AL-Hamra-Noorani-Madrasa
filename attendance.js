@@ -369,11 +369,16 @@
         }
         area.innerHTML = '<div class="att-note">তালিকা লোড হচ্ছে…</div>';
         startAttWatch();
+        /* ছুটির অবস্থা প্রতিবার Firebase থেকে মিলিয়ে নেওয়া হয় (অনলাইনে),
+           যাতে মোবাইল/PC একই দেখায়। আগে ৬০ সেকেন্ডের ক্যাশ আর ব্যর্থ হলে
+           চুপচাপ পুরোনো ক্যাশ দেখানোয় দুই ডিভাইসে অমিল হতো। ব্যর্থ হলে
+           এখন সতর্কবার্তা দেখাবে, তবে হাজিরা আটকাবে না। */
+        var holRefreshFailed = false;
         var holidayP;
-        if (window.AttDB.isOnline() && window.AttDB.refreshHolidaysFromServer &&
-            (Date.now() - (renderTakeArea._holAt || 0)) > 60000) {
-            renderTakeArea._holAt = Date.now();
-            holidayP = window.AttDB.refreshHolidaysFromServer().catch(function () {})
+        if (window.AttDB.isOnline() && window.AttDB.refreshHolidaysFromServer) {
+            holidayP = window.AttDB.refreshHolidaysFromServer()
+                .then(function (res) { if (!res || !res.ok) holRefreshFailed = true; })
+                .catch(function () { holRefreshFailed = true; })
                 .then(function () { return window.AttDB.getHoliday(attDate); });
         } else {
             holidayP = window.AttDB.getHoliday(attDate);
@@ -391,8 +396,13 @@
                         'এই দিনে এই শ্রেণির হাজিরা নেওয়া যাবে না। ছুটি বদলাতে "ছুটির দিন" ট্যাব দেখুন।</div>';
                     return;
                 }
+                var holWarn = holRefreshFailed
+                    ? '<div class="att-warn">⚠️ ছুটির তথ্য Firebase থেকে মেলানো যায়নি — এই ডিভাইসের পুরোনো তথ্য দেখানো হচ্ছে। অন্য ডিভাইসের সাথে অমিল হলে ইন্টারনেট চালু করে <button type="button" class="att-btn att-btn-ghost" onclick="window.__attRetryHoliday && window.__attRetryHoliday()">🔄 আবার মেলান</button></div>'
+                    : '';
+                window.__attRetryHoliday = function () { renderTakeArea(); };
+                window.__attHolWarn = holWarn;
                 if (!attStudents.length) {
-                    area.innerHTML = '<div class="att-warn">এই শ্রেণির শিক্ষার্থীর তালিকা পাওয়া যায়নি। ' +
+                    area.innerHTML = holWarn + '<div class="att-warn">এই শ্রেণির শিক্ষার্থীর তালিকা পাওয়া যায়নি। ' +
                         (window.AttDB.isOnline()
                             ? 'Firebase থেকে তালিকা আনা যায়নি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।'
                             : 'অফলাইনে আছেন এবং এই শ্রেণির তালিকা ডিভাইসে ক্যাশ হয়নি। ইন্টারনেট চালু করে এই ট্যাবটি একবার খুলুন।') + '</div>';
@@ -419,7 +429,7 @@
         });
         var scrollY = window.scrollY || 0;
 
-        var head = '<div class="att-take-head2">' +
+        var head = (window.__attHolWarn || '') + '<div class="att-take-head2">' +
             '<div class="att-th-title"><b>' + attEsc(fmtDateBn(attDate)) + '</b> · ' + attEsc(rec.className) + '</div>' +
             '<div class="att-th-pills">' +
             (rec.isBackdated ? '<span class="att-pill att-pill-orange">পূর্বের তারিখ</span>' : '') +

@@ -2850,7 +2850,7 @@ table.due-table td.name-cell {
     .visitor-delete-btn{border:1px solid #e7caca;background:#fff5f5;color:#a12626;border-radius:8px;padding:5px 10px;font:600 .75rem 'Hind Siliguri',sans-serif;cursor:pointer}
     .visitor-delete-btn:hover{background:#a12626;color:#fff}
     .visitor-empty{padding:28px 12px;text-align:center;color:#6b746d;font-size:.86rem;border:1px dashed #d9d2c2;border-radius:12px;background:#fbfaf6}
-    .admin-quick-menu{display:none;position:absolute;right:0;top:62px;z-index:3100;width:220px;padding:8px;background:#fff;border:1px solid #e7dfca;border-radius:13px;box-shadow:0 14px 35px #0002}
+    .admin-quick-menu{display:none;position:absolute;right:0;top:62px;z-index:3100;width:220px;padding:8px;background:#fff;border:1px solid #e7dfca;border-radius:13px;box-shadow:0 14px 35px #0002;max-height:min(78dvh,calc(100dvh - 140px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
     .admin-quick-menu.show{display:grid;gap:7px}
     .admin-quick-menu button{width:100%;border:0;border-radius:9px;padding:11px 12px;text-align:left;background:#f5f8f5;color:#0f3d2e;font:600 .88rem 'Hind Siliguri',sans-serif;cursor:pointer}
     .admin-quick-menu button:hover{background:#e7efe8}
@@ -3245,8 +3245,8 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                 <a class="control-menu-link" href="leave-admin.html">📝 ছুটির আবেদন</a>
                 <a class="control-menu-link" href="message-center.html">📨 বার্তা কেন্দ্র</a>
                 <a class="control-menu-link" href="practice-admin.html">📝 অনুশীলনী পরীক্ষা</a>
-                <a class="control-menu-link" href="qr-attendance.html">📷 QR হাজিরা</a>
-                <a class="control-menu-link" href="qr-cards.html">🪪 QR কার্ড</a>
+                <button type="button" class="control-menu-link" onclick="document.querySelector('.tab-btn[data-tab=\'results\']').click();">📝 ফলাফল তৈরি</button>
+                <button type="button" class="control-menu-link" onclick="document.querySelector('.tab-btn[data-tab=\'routine\']').click();">📅 পরীক্ষার রুটিন</button>
                 <a class="control-menu-link" href="system-test.html">🩺 সিস্টেম টেস্ট</a>
                 <button type="button" id="openSiteContentBtn">🌐 সাইট কনটেন্ট সম্পাদনা</button>
                 <button type="button" id="openVisitorRecordsBtn">👥 ভিজিটরদের তথ্য দেখুন</button>
@@ -3272,10 +3272,10 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                     <h1 class="ay-bay"><a href="https://mubarakhosen285-afk.github.io/Al-hamra-Nurani-madrasa-calculate/"> আয়-ব্যয় হিসাব তৈরি</a></h1>
                 </div>
                 <div>
-                    <h1 class="ay-bay"><a href="#" onclick="document.querySelector('.tab-btn[data-tab=\'results\']').click(); return false;">ফলাফল তৈরি</a></h1>
+                    <h1 class="ay-bay"><a href="qr-attendance.html">📷 QR হাজিরা</a></h1>
                 </div>
                 <div>
-                    <h1 class="ay-bay"><a href="#" onclick="document.querySelector('.tab-btn[data-tab=\'routine\']').click(); return false;">পরীক্ষার রুটিন</a></h1>
+                    <h1 class="ay-bay"><a href="qr-cards.html">🪪 QR কার্ড</a></h1>
                 </div>
                 <div>
                     <button class="tab-btn ay-bay admission-apps-top" data-tab="admission-apps" type="button">📨 ভর্তি আবেদন <span id="admAppBadge" style="display:none;background:#c0392b;color:#fff;border-radius:10px;padding:0 7px;font-size:.8em;margin-left:4px"></span></button>
