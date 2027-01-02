@@ -88,14 +88,19 @@ body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe
 
 /* ক্যামেরা ঢাকনা: কার্ডের নমুনা ঠিক স্ক্যান ফ্রেমের জায়গা/মাপে (উল্লম্ব+আনুভূমিক একই)।
    ভিডিও পেছনে চলতেই থাকে, শুধু preview ঢাকা — চেহারা দেখা যায় না। */
-#coverCard{display:none}
-body.scanning #camWrap.cover-on #coverCard{display:flex;position:absolute;z-index:3;inset:auto;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,520px);aspect-ratio:85/54;max-height:58dvh;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#fffdf4,#f6ead0);border:3px solid var(--gold);box-shadow:0 10px 34px rgba(0,0,0,.35);flex-direction:column;color:var(--ink);pointer-events:none}
-body.scanning #camWrap.cover-on #frame::before{content:none}
-#coverCard .cc-head{background:linear-gradient(120deg,#082a1f,#1b6848);color:#fff;padding:2.2% 4%;display:flex;align-items:center;gap:3%;border-bottom:3px solid var(--gold)}
+#coverCard,#coverBg{display:none}
+/* ঢাকনা পুরোপুরি অস্বচ্ছ: পুরো ক্যামেরা-জায়গা জুড়ে ঘন সবুজ পর্দা, ফাঁক/ধার দিয়ে
+   পেছনের মানুষ একটুও দেখা যাবে না। ভিডিও পেছনে চলতেই থাকে (stream থেকে স্ক্যান),
+   শুধু চোখে দেখা যায় না। */
+body.scanning #camWrap.cover-on #video{opacity:0}
+body.scanning #camWrap.cover-on #coverBg{display:block;position:absolute;z-index:2;inset:-4px;background:#0f3d2e;opacity:1;pointer-events:none}
+body.scanning #camWrap.cover-on #frame{display:none}
+body.scanning #camWrap.cover-on #coverCard{display:flex;position:absolute;z-index:3;opacity:1;inset:auto;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,520px);aspect-ratio:85/54;max-height:58dvh;border-radius:18px;overflow:hidden;background:#fffdf4;border:3px solid var(--gold);box-shadow:0 10px 34px #000;flex-direction:column;color:var(--ink);pointer-events:none}
+#coverCard .cc-head{background:#0f3d2e;color:#fff;padding:2.2% 4%;display:flex;align-items:center;gap:3%;border-bottom:3px solid var(--gold)}
 #coverCard .cc-head img{width:11%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
 #coverCard .cc-name{font:800 clamp(.85rem,3.4vw,1.15rem) 'Noto Serif Bengali',serif;line-height:1.2}
 #coverCard .cc-addr{font-size:clamp(.6rem,2.4vw,.78rem);color:#f0df9e}
-#coverCard .cc-badge{margin-left:auto;background:linear-gradient(180deg,#e8c95a,#c9a227);color:#0f3d2e;font-weight:800;font-size:clamp(.6rem,2.4vw,.78rem);padding:2px 10px;border-radius:99px;white-space:nowrap}
+#coverCard .cc-badge{margin-left:auto;background:#e8c95a;color:#0f3d2e;font-weight:800;font-size:clamp(.6rem,2.4vw,.78rem);padding:2px 10px;border-radius:99px;white-space:nowrap}
 #coverCard .cc-body{flex:1;display:flex;gap:4%;padding:3% 4%;align-items:center;min-height:0}
 #coverCard .cc-photo{flex:0 0 24%;aspect-ratio:3/4;border-radius:12px;background:#e7efe8;border:2px solid var(--gold);display:grid;place-items:center;font-size:clamp(1.4rem,6vw,2.4rem)}
 #coverCard .cc-mid{flex:1;min-width:0}
@@ -116,6 +121,7 @@ body.scanning #camWrap.cover-on #frame::before{content:none}
   <div id="camWrap">
     <video id="video" playsinline muted></video>
     <div id="frame"></div>
+    <div id="coverBg" aria-hidden="true"></div>
     <div id="coverCard" aria-hidden="true">
       <div class="cc-head"><img src="madrasa.jpeg" alt=""><div><div class="cc-name">আল হামরা নূরানী মাদ্রাসা</div><div class="cc-addr">ধানুয়াখালী, জামালগঞ্জ, সুনামগঞ্জ</div></div><div class="cc-badge">🪪 হাজিরা কার্ড</div></div>
       <div class="cc-body"><div class="cc-photo">👤</div><div class="cc-mid"><div class="cc-line"></div><div class="cc-line short"></div><div class="cc-line short"></div></div><div class="cc-qr">▦</div></div>
@@ -161,6 +167,16 @@ body.scanning #camWrap.cover-on #frame::before{content:none}
   <details class="camhelp" id="camHelp">
     <summary>📷 ক্যামেরা Allow করবেন যেভাবে</summary>
     <p class="permstate" id="camPermState"></p>
+    <p style="margin:6px 0"><b>Chrome ব্রাউজারে:</b></p>
+    <ol>
+      <li><b>📷 স্ক্যানার চালু করুন</b> চাপলে অনুমতি চাইবে — তখন <b>Allow</b> চাপুন।</li>
+      <li>অনুমতি না চাইলে বা Block থাকলে: ঠিকানার (address) পাশের <b>🔒 চিহ্ন → Permissions → Camera → Allow</b> করুন।</li>
+      <li>তারপর নিচের বড় বাটনে আবার চাপুন; না খুললে পেজটি reload করে চেষ্টা করুন।</li>
+    </ol>
+    <p style="margin:6px 0"><b>হোম স্ক্রিনের অ্যাপে (PWA):</b></p>
+    <ol>
+      <li>অ্যাপে 🔒 চিহ্ন নাও থাকতে পারে। মোবাইলের <b>Settings → Apps → Chrome</b> (বা অ্যাডমিন অ্যাপ) <b>→ Permissions → Camera → Allow</b> করুন।</li>
+      <li>তারপর অ্যাপটি পুরোপুরি বন্ধ করে আবার খুলে স্ক্যানার চালু করুন।</li>
     </ol>
     <p style="margin:6px 0">Block করা থাকলে শুধু reload-এ ক্যামেরা খুলবে না — উপরের ধাপে Allow করতেই হবে।</p>
     <button type="button" class="btn btn-primary bigbtn" id="camRetryBtn">📷 ক্যামেরা আবার চালু করুন</button>
