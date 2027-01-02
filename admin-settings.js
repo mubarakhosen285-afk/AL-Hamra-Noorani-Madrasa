@@ -13,6 +13,7 @@
   if (window.AdminSettings) return;
 
   var VOICE_KEY = "alhamra_voice_settings";
+  var CAMCOVER_KEY = "alhamra_qr_camera_cover";
   var PIN_KEY = "alhamra_exit_pin_hash";
   var GUARD_KEY = "alhamra_exit_guard";
   var INTERNAL_KEY = "alhamra_internal_nav";
@@ -43,6 +44,19 @@
     };
     try { localStorage.setItem(VOICE_KEY, JSON.stringify(clean)); } catch (e) {}
     return clean;
+  }
+
+  /* ---------------- স্ক্যানার ক্যামেরা ঢাকনা ----------------
+     চালু থাকলে ক্যামেরা stream চলতেই থাকে ও স্ক্যান হয়, শুধু
+     preview-র উপর কার্ডের ছবি ঢাকা থাকে — চেহারা দেখা যায় না।
+     ক্যামেরা আসলেই চালু থাকে, মোবাইলের ক্যামেরা-চিহ্ন দেখা যেতে পারে। */
+  function getCameraCover() {
+    try { return localStorage.getItem(CAMCOVER_KEY) === "on"; } catch (e) { return false; }
+  }
+  function saveCameraCover(on) {
+    try { localStorage.setItem(CAMCOVER_KEY, on ? "on" : "off"); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("alhamra-camcover", { detail: { on: !!on } })); } catch (e) {}
+    return !!on;
   }
 
   var FEMALE_HINTS = ["female", "woman", "zira", "aria", "jenny", "samantha", "tanisha", "nabanita", "sabina", "sharmila", "priya", "kalpana", "heera", "veena", "lekha", "asha", "meera"];
@@ -302,6 +316,11 @@
       '<p class="ahset-note" data-voice-note></p>' +
       '<button type="button" class="ahset-btn gold" data-act="test">🔊 শুনে দেখুন</button>' +
       '<button type="button" class="ahset-btn primary" data-act="save-voice">💾 ভয়েস সেটিংস জমা করুন</button>' +
+      "<h3>📷 স্ক্যানার ক্যামেরা</h3>" +
+      '<div class="ahset-row">' +
+      '<button type="button" class="ahset-gender" data-camcover="off">📷 ক্যামেরার ছবি দেখাবেন</button>' +
+      '<button type="button" class="ahset-gender" data-camcover="on">🪪 কার্ডের ছবি দিয়ে ঢাকবেন</button></div>' +
+      '<p class="ahset-note">ঢাকনা চালু থাকলে স্ক্যান চলার সময় চেহারা দেখা যাবে না, কার্ডের নমুনা ছবি দেখা যাবে — কার্ডটা ওই ছবির মতো করে ধরলেই স্ক্যান হবে। সৎ কথা: ক্যামেরা তখনো আসলেই চালু থাকে (স্ক্যানের জন্য), মোবাইলের ক্যামেরা-চিহ্ন/বাতি দেখা যেতে পারে। এটা ক্যামেরা বন্ধ করা নয়, শুধু ছবি ঢাকা।</p>' +
       "<h3>🔐 বের হওয়ার PIN</h3>" +
       '<p class="ahset-note">' + (pinSet
         ? "PIN বসানো আছে। স্ক্যান চললে Back/বন্ধ করতে PIN লাগবে। PIN দেখা যায় না, শুধু বদলানো যায়।"
@@ -386,6 +405,20 @@
         });
       } else doSet();
     });
+    var camBtns = box.querySelectorAll("[data-camcover]");
+    function paintCam() {
+      var on = getCameraCover();
+      camBtns.forEach(function (b) { b.classList.toggle("on", (b.dataset.camcover === "on") === on); });
+    }
+    camBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var on = b.dataset.camcover === "on";
+        saveCameraCover(on);
+        paintCam();
+        showMsg(on ? "✅ ঢাকনা চালু হয়েছে। স্ক্যান চললে চেহারা দেখা যাবে না, কার্ডের নমুনা দেখা যাবে।" : "✅ ক্যামেরার ছবি দেখানো চালু হয়েছে।", true);
+      });
+    });
+    paintCam();
     var guardChk = box.querySelector('[data-act="guard"]');
     guardChk.checked = guardOn();
     guardChk.addEventListener("change", function () {
@@ -533,6 +566,8 @@
     open: openSettings,
     speak: speak,
     getVoiceSettings: getVoiceSettings,
+    getCameraCover: getCameraCover,
+    saveCameraCover: saveCameraCover,
     saveVoiceSettings: saveVoiceSettings,
     pickVoice: pickVoice,
     voiceGender: voiceGender,

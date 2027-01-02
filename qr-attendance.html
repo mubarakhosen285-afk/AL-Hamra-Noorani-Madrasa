@@ -77,12 +77,32 @@ body.scanning #gate{display:none!important}
 body.scanning main{max-width:none;height:100dvh;padding:0;display:flex;flex-direction:column}
 body.scanning #camWrap{flex:1 1 auto;min-height:0;margin:0;border:0;border-radius:0}
 body.scanning #video{height:100%;min-height:0}
-body.scanning #result{flex:0 0 auto;margin:0;border:0;border-top:3px solid var(--gold);border-radius:0;padding:10px 14px;max-height:36dvh;overflow:hidden}
+body.scanning #frame{inset:auto;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,520px);aspect-ratio:85/54;max-height:58dvh;border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.35),0 10px 34px rgba(0,0,0,.35)}
+body.scanning #frame::before{content:"▦ QR কার্ড এখানে ধরুন";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;background:rgba(15,61,46,.82);color:#fff;font-weight:800;font-size:.9rem;padding:5px 14px;border-radius:99px;border:1.5px solid var(--gold)}
+body.scanning #result{flex:0 0 auto;position:relative;z-index:4;margin:-22px 0 0;border:0;border-top:3px solid var(--gold);border-radius:22px 22px 0 0;padding:8px 14px calc(10px + env(safe-area-inset-bottom));max-height:38dvh;overflow:hidden;box-shadow:0 -8px 24px rgba(0,0,0,.22)}
 body.scanning #result img,body.scanning #result .ava{width:58px;height:58px;font-size:1.5rem;margin-bottom:2px}
 body.scanning #result h2{font-size:1.25rem;margin:0}
 body.scanning #result p{font-size:.95rem;margin:0}
 body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;justify-content:space-between;z-index:5}
 #scanTools button{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(15,61,46,.72);color:#fff;font-size:1.15rem;cursor:pointer}
+
+/* ক্যামেরা ঢাকনা: কার্ডের নমুনা ঠিক স্ক্যান ফ্রেমের জায়গা/মাপে (উল্লম্ব+আনুভূমিক একই)।
+   ভিডিও পেছনে চলতেই থাকে, শুধু preview ঢাকা — চেহারা দেখা যায় না। */
+#coverCard{display:none}
+body.scanning #camWrap.cover-on #coverCard{display:flex;position:absolute;z-index:3;inset:auto;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,520px);aspect-ratio:85/54;max-height:58dvh;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#fffdf4,#f6ead0);border:3px solid var(--gold);box-shadow:0 10px 34px rgba(0,0,0,.35);flex-direction:column;color:var(--ink);pointer-events:none}
+body.scanning #camWrap.cover-on #frame::before{content:none}
+#coverCard .cc-head{background:linear-gradient(120deg,#082a1f,#1b6848);color:#fff;padding:2.2% 4%;display:flex;align-items:center;gap:3%;border-bottom:3px solid var(--gold)}
+#coverCard .cc-head img{width:11%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+#coverCard .cc-name{font:800 clamp(.85rem,3.4vw,1.15rem) 'Noto Serif Bengali',serif;line-height:1.2}
+#coverCard .cc-addr{font-size:clamp(.6rem,2.4vw,.78rem);color:#f0df9e}
+#coverCard .cc-badge{margin-left:auto;background:linear-gradient(180deg,#e8c95a,#c9a227);color:#0f3d2e;font-weight:800;font-size:clamp(.6rem,2.4vw,.78rem);padding:2px 10px;border-radius:99px;white-space:nowrap}
+#coverCard .cc-body{flex:1;display:flex;gap:4%;padding:3% 4%;align-items:center;min-height:0}
+#coverCard .cc-photo{flex:0 0 24%;aspect-ratio:3/4;border-radius:12px;background:#e7efe8;border:2px solid var(--gold);display:grid;place-items:center;font-size:clamp(1.4rem,6vw,2.4rem)}
+#coverCard .cc-mid{flex:1;min-width:0}
+#coverCard .cc-line{height:.85em;border-radius:99px;background:#d9cf9f;margin:.55em 0}
+#coverCard .cc-line.short{width:62%}
+#coverCard .cc-qr{flex:0 0 27%;aspect-ratio:1;background:#fff;border:3px solid var(--deep);border-radius:10px;display:grid;place-items:center;font-size:clamp(2rem,9vw,3.6rem);color:var(--deep);line-height:1}
+#coverCard .cc-hold{background:var(--deep);color:#fff;text-align:center;font-weight:800;font-size:clamp(.85rem,3.6vw,1.1rem);padding:2.4% 4%}
 </style>
 </head>
 <body>
@@ -96,6 +116,11 @@ body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe
   <div id="camWrap">
     <video id="video" playsinline muted></video>
     <div id="frame"></div>
+    <div id="coverCard" aria-hidden="true">
+      <div class="cc-head"><img src="madrasa.jpeg" alt=""><div><div class="cc-name">আল হামরা নূরানী মাদ্রাসা</div><div class="cc-addr">ধানুয়াখালী, জামালগঞ্জ, সুনামগঞ্জ</div></div><div class="cc-badge">🪪 হাজিরা কার্ড</div></div>
+      <div class="cc-body"><div class="cc-photo">👤</div><div class="cc-mid"><div class="cc-line"></div><div class="cc-line short"></div><div class="cc-line short"></div></div><div class="cc-qr">▦</div></div>
+      <div class="cc-hold">এভাবে ধরুন — কার্ডটা এই ছবির মতো করে ধরুন</div>
+    </div>
     <div id="camIdle"><div class="qr-ic">▦</div><p>QR কার্ড এখানে ধরুন</p></div>
     <div id="scanTools"><button type="button" id="stopOverlayBtn" aria-label="স্ক্যানার বন্ধ করুন" title="বন্ধ করুন">⏹</button><button type="button" id="flipOverlayBtn" aria-label="ক্যামেরা ঘুরান" title="ক্যামেরা ঘুরান">🔄</button></div>
     <div id="camStatus"></div>
@@ -136,16 +161,6 @@ body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe
   <details class="camhelp" id="camHelp">
     <summary>📷 ক্যামেরা Allow করবেন যেভাবে</summary>
     <p class="permstate" id="camPermState"></p>
-    <p style="margin:6px 0"><b>Chrome ব্রাউজারে:</b></p>
-    <ol>
-      <li><b>📷 স্ক্যানার চালু করুন</b> চাপলে অনুমতি চাইবে — তখন <b>Allow</b> চাপুন।</li>
-      <li>অনুমতি না চাইলে বা Block থাকলে: ঠিকানার (address) পাশের <b>🔒 চিহ্ন → Permissions → Camera → Allow</b> করুন।</li>
-      <li>তারপর নিচের বড় বাটনে আবার চাপুন; না খুললে পেজটি reload করে চেষ্টা করুন।</li>
-    </ol>
-    <p style="margin:6px 0"><b>হোম স্ক্রিনের অ্যাপে (PWA):</b></p>
-    <ol>
-      <li>অ্যাপে 🔒 চিহ্ন নাও থাকতে পারে। মোবাইলের <b>Settings → Apps → Chrome</b> (বা অ্যাডমিন অ্যাপ) <b>→ Permissions → Camera → Allow</b> করুন।</li>
-      <li>তারপর অ্যাপটি পুরোপুরি বন্ধ করে আবার খুলে স্ক্যানার চালু করুন।</li>
     </ol>
     <p style="margin:6px 0">Block করা থাকলে শুধু reload-এ ক্যামেরা খুলবে না — উপরের ধাপে Allow করতেই হবে।</p>
     <button type="button" class="btn btn-primary bigbtn" id="camRetryBtn">📷 ক্যামেরা আবার চালু করুন</button>
@@ -244,18 +259,35 @@ async function updateStats(){
   try { $("stPend").textContent = bn(await window.AttDB.countPending()); } catch(e){}
 }
 
+/* স্ক্যানের শব্দ জোরে: সফল হলে দুই সুরের স্পষ্ট বীপ, তারপর ভয়েস।
+   gain envelope দিয়ে জোরে হলেও ফাটা শব্দ হবে না। ফিরতি মান = বীপের সময় (ms) */
 function beep(ok){
-  if (!$("soundChk").checked) return;
+  const durMs = ok ? 300 : 380;
+  if (!$("soundChk").checked) return 0;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
+    if (!Ctx) return 0;
     const ctx = beep._ctx || (beep._ctx = new Ctx());
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
-    o.frequency.value = ok ? 880 : 220;
-    g.gain.value = 0.12;
-    o.start(); o.stop(ctx.currentTime + (ok ? 0.15 : 0.3));
-  } catch(e){}
+    if (ctx.state === "suspended") ctx.resume();
+    const t0 = ctx.currentTime;
+    const notes = ok ? [[880, 0, 0.14], [1318, 0.13, 0.17]] : [[220, 0, 0.36]];
+    notes.forEach(([freq, at, len]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, t0 + at);
+      g.gain.exponentialRampToValueAtTime(0.55, t0 + at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+      o.start(t0 + at); o.stop(t0 + at + len + 0.02);
+    });
+    return durMs;
+  } catch(e){ return 0; }
+}
+/* আগে জোরে বীপ, বীপ শেষ হলে ভয়েস — মিলেছে কিনা শব্দেই বোঝা যাবে */
+function announce(ok, text){
+  const wait = beep(ok);
+  if (wait > 0) setTimeout(() => speak(text), wait + 90);
+  else speak(text);
 }
 
 
@@ -372,67 +404,67 @@ async function runScanQueue(){
 
 async function processCode(token){
   if (!token){
-    stats.bad++; beep(false);
+    stats.bad++;
     showResult("bad", "❌ এটা মাদ্রাসার হাজিরা কার্ড নয়", null, "সঠিক কার্ডটা ক্যামেরার সামনে ধরুন।");
-    speak("এটা মাদ্রাসার হাজিরা কার্ড নয়। সঠিক কার্ড ধরুন।");
+    announce(false, "এটা মাদ্রাসার হাজিরা কার্ড নয়। সঠিক কার্ড ধরুন।");
     addLive("ভুল QR স্ক্যান হয়েছে");
     updateStats(); return;
   }
   try {
     const resolved = await window.QRAtt.resolveToken(token);
     if (resolved.state === "unknown"){
-      stats.bad++; beep(false);
+      stats.bad++;
       showResult("bad", "❌ কার্ডটি চেনা যাচ্ছে না", null,
         "অফিসে যোগাযোগ করুন।");
-      speak("কার্ডটি চেনা যাচ্ছে না। অফিসে যোগাযোগ করুন।");
+      announce(false, "কার্ডটি চেনা যাচ্ছে না। অফিসে যোগাযোগ করুন।");
       addLive("অচেনা কার্ড স্ক্যান হয়েছে");
       return;
     }
     if (resolved.state === "revoked"){
-      stats.bad++; beep(false);
+      stats.bad++;
       showResult("bad", "🚫 এই কার্ড বাতিল করা হয়েছে", null, "অফিস থেকে নতুন কার্ড নিন।");
-      speak("এই কার্ড বাতিল করা হয়েছে। অফিস থেকে নতুন কার্ড নিন।");
+      announce(false, "এই কার্ড বাতিল করা হয়েছে। অফিস থেকে নতুন কার্ড নিন।");
       addLive("বাতিল কার্ড স্ক্যান হয়েছে");
       return;
     }
     const student = studentsByKey[resolved.record.studentKey];
     if (!student){
-      stats.bad++; beep(false);
+      stats.bad++;
       showResult("bad", "❌ শিক্ষার্থীর তথ্য এই ডিভাইসে নেই", null,
         "শিক্ষককে বলুন।");
-      speak("শিক্ষার্থীর তথ্য পাওয়া যায়নি। শিক্ষককে বলুন।");
+      announce(false, "শিক্ষার্থীর তথ্য পাওয়া যায়নি। শিক্ষককে বলুন।");
       return;
     }
     const res = await window.QRAtt.markPresent(window.AttDB, student);
     if (res.result === "present"){
-      stats.ok++; beep(true);
+      stats.ok++;
       showResult("ok", "✅ হাজিরা হয়েছে", student, "");
-      speak(student.name + ", আপনার হাজিরা সম্পূর্ণ হয়েছে।");
+      announce(true, student.name + ", আপনার হাজিরা সম্পূর্ণ হয়েছে।");
       addLive("✅ " + student.name + " (" + (CLASSES[student.code] || "") + ", রোল " + bn(student.roll) + ")");
     } else if (res.result === "duplicate"){
-      stats.dup++; beep(false);
+      stats.dup++;
       showResult("dup", "ℹ️ হাজিরা আগেই দেওয়া হয়েছে", student, "আবার দেওয়ার দরকার নেই।");
-      speak(student.name + ", আপনার হাজিরা আগেই দেওয়া হয়েছে।");
+      announce(false, student.name + ", আপনার হাজিরা আগেই দেওয়া হয়েছে।");
       addLive("ℹ️ " + student.name + " — আগেই হাজিরা দেওয়া");
     } else if (res.result === "already-marked"){
-      stats.dup++; beep(false);
+      stats.dup++;
       const bnStatus = res.existingStatus === "leave" ? "ছুটি" : "অনুপস্থিত";
       showResult("dup", "ℹ️ শিক্ষক আগেই " + bnStatus + " চিহ্নিত করেছেন", student, "বদলাতে হলে শিক্ষককে বলুন।");
-      speak(student.name + ", শিক্ষক আগেই আপনাকে " + bnStatus + " চিহ্নিত করেছেন। শিক্ষককে বলুন।");
+      announce(false, student.name + ", শিক্ষক আগেই আপনাকে " + bnStatus + " চিহ্নিত করেছেন। শিক্ষককে বলুন।");
       addLive("ℹ️ " + student.name + " — আগেই " + bnStatus + " চিহ্নিত");
     } else if (res.result === "locked"){
-      stats.bad++; beep(false);
+      stats.bad++;
       showResult("bad", "🔒 আজকের হাজিরা সম্পূর্ণ (লক) করা হয়েছে", student, "শিক্ষককে বলুন।");
-      speak("আজকের হাজিরা সম্পূর্ণ করা হয়েছে। শিক্ষককে বলুন।");
+      announce(false, "আজকের হাজিরা সম্পূর্ণ করা হয়েছে। শিক্ষককে বলুন।");
     } else if (res.result === "holiday"){
-      stats.bad++; beep(false);
+      stats.bad++;
       showResult("bad", "🏖️ আজ ছুটির দিন", student, "আজ হাজিরা নেওয়া হবে না।");
-      speak("আজ ছুটির দিন। আজ হাজিরা নেওয়া হবে না।");
+      announce(false, "আজ ছুটির দিন। আজ হাজিরা নেওয়া হবে না।");
     }
   } catch(e){
-    stats.bad++; beep(false);
+    stats.bad++;
     showResult("bad", "❌ হাজিরা দেওয়া যায়নি", null, String(e && e.message || e));
-    speak("হাজিরা দেওয়া যায়নি। শিক্ষককে বলুন।");
+    announce(false, "হাজিরা দেওয়া যায়নি। শিক্ষককে বলুন।");
   } finally {
     updateStats();
   }
@@ -493,6 +525,7 @@ async function startScanner(){
   video.srcObject = stream;
   try { await video.play(); } catch(e){}
   scanning = true;
+  applyCamCover();
   enterScanMode();
   if (window.AdminSettings) window.AdminSettings.setScanning(true, stopScanner);
   $("camWrap").classList.add("on"); camModeText();
@@ -586,6 +619,15 @@ async function flipCamera(){
 $("flipBtn").addEventListener("click", flipCamera);
 $("flipOverlayBtn").addEventListener("click", flipCamera);
 camModeText();
+/* সেটিংসে ঢাকনা বাছাই থাকলে স্ক্যান চলার সময় কার্ডের নমুনা ঢাকা থাকবে;
+   stream/decoding পেছনে চলতেই থাকে। সেটিংস বদলালে সাথে সাথে প্রয়োগ হবে। */
+function applyCamCover(){
+  const on = !!(window.AdminSettings && window.AdminSettings.getCameraCover && window.AdminSettings.getCameraCover());
+  $("camWrap").classList.toggle("cover-on", on);
+  return on;
+}
+window.addEventListener("alhamra-camcover", applyCamCover);
+applyCamCover();
 async function requestStop(){
   if (scanning && window.AdminSettings && window.AdminSettings.guardActive()){
     const ok = await window.AdminSettings.askPin("স্ক্যানার বন্ধ করতে PIN দিন।");
@@ -626,7 +668,7 @@ document.addEventListener("visibilitychange", async () => {
 window.__qrScanner = { handleCode, stopScanner, refreshCache, refreshTokensHolidays, speak, updateCamPerm, startScanner, getFacing:()=>facing,
   setStudents:(m)=>{studentsByKey=m;}, getStats:()=>stats,
   getQueueLength:()=>scanQueue.length, isProcessing:()=>processing,
-  setQueueResultDelay:(ms)=>{queueResultDelay=ms;} };
+  setQueueResultDelay:(ms)=>{queueResultDelay=ms;}, beep, announce, applyCamCover };
 
 onAuthStateChanged(auth, async (user) => {
   if (!user){
