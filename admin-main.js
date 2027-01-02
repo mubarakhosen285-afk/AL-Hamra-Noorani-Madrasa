@@ -2052,7 +2052,7 @@ ${feeLine}${dateLine}ধন্যবাদ
             selectedStudentClass = key;
 
             document.getElementById('studentsTopSub').textContent =
-                key + ' এর শিক্ষার্থী তালিকা — রোল, নাম বা অভিভাবকের নাম দিয়ে খুঁজুন।';
+                key + ' এর শিক্ষার্থী তালিকা — যেকোনো ঘরে ক্লিক করলেই এখানেই বদলানো যাবে, Enter দিলে জমা হবে।';
 
             renderStudentClassCards();
 
@@ -2085,6 +2085,13 @@ ${feeLine}${dateLine}ধন্যবাদ
         }
 
 
+        function bnAdmissionDate(v) {
+            const m = String(v || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (!m) return v || '-';
+            const months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+            return toBn(Number(m[3])) + ' ' + months[Number(m[2]) - 1] + ' ' + toBn(m[1]);
+        }
+
         function drawStudentsTable(list) {
 
             const wrap = document.getElementById('studentsTableWrap');
@@ -2109,34 +2116,42 @@ ${feeLine}${dateLine}ধন্যবাদ
 
             const rows = list.map(s => `
 
-                <tr>
+                <tr data-roll="${escapeHtml(String(s.roll ?? ''))}" data-class="${escapeHtml(String(s.className || ''))}">
 
-                    <td data-label="রোল" class="student-roll">
+                    <td data-label="রোল" class="student-roll stu-cell" data-field="roll" title="ক্লিক করে এখানেই বদলান">
                         <span class="roll-chip">${escapeHtml(toBn(s.roll))}</span>
                     </td>
 
-                    <td data-label="নাম" class="student-name">
-                        ${escapeHtml(s.name)}
+                    <td data-label="নাম" class="student-name stu-cell" data-field="name" title="ক্লিক করে এখানেই বদলান">
+                        ${(s.photo || s.image || s.photoUrl || s.imageUrl) ? `<img class="stu-thumb" src="${escapeHtml(s.photo || s.image || s.photoUrl || s.imageUrl)}" alt="">` : `<span class="stu-thumb-fallback">${escapeHtml((s.name || '?').trim().charAt(0))}</span>`}<span class="stu-name-text">${escapeHtml(s.name)}</span>
                     </td>
 
-                    <td data-label="শ্রেণি" class="student-class">
-                        ${escapeHtml(s.className || '-')}
+                    <td data-label="শ্রেণি" class="student-class stu-cell" data-field="className" title="ক্লিক করে এখানেই বদলান">
+                        <span class="class-badge">${escapeHtml(s.className || '-')}</span>
                     </td>
 
-                    <td data-label="পিতার নাম" class="student-father">
+                    <td data-label="পিতার নাম" class="student-father stu-cell" data-field="father" title="ক্লিক করে এখানেই বদলান">
                         ${escapeHtml(s.father)}
                     </td>
 
-                    <td data-label="ঠিকানা" class="student-address">
-                        ${escapeHtml(s.village)}, ${escapeHtml(s.upazila)}
+                    <td data-label="ঠিকানা" class="student-address stu-cell" data-field="address" title="ক্লিক করে এখানেই বদলান">
+                        ${escapeHtml(s.village)}, ${escapeHtml(s.upazila)}, ${escapeHtml(s.district || '')}
                     </td>
 
-                    <td data-label="অভিভাবক" class="student-guardian">
+                    <td data-label="অভিভাবক" class="student-guardian stu-cell" data-field="guardian" title="ক্লিক করে এখানেই বদলান">
                         ${escapeHtml(s.guardian)}
                     </td>
 
-                    <td data-label="মোবাইল" class="student-mobile">
-                        ${escapeHtml(s.mobile)}
+                    <td data-label="মোবাইল" class="student-mobile stu-cell" data-field="mobile" title="ক্লিক করে এখানেই বদলান">
+                        <span class="stu-mobile-num">${escapeHtml(s.mobile)}</span>
+                    </td>
+
+                    <td data-label="মাসিক বেতন" class="student-fee stu-cell" data-field="monthlyFee" title="ক্লিক করে এখানেই বদলান">
+                        ${s.monthlyFee ? '<span class="fee-chip">' + escapeHtml(toBn(s.monthlyFee)) + ' টাকা</span>' : '-'}
+                    </td>
+
+                    <td data-label="ভর্তির তারিখ" class="student-admdate stu-cell" data-field="admissionDate" title="ক্লিক করে এখানেই বদলান">
+                        <span class="adm-date">${escapeHtml(bnAdmissionDate(s.admissionDate))}</span>
                     </td>
 
                     <td data-label="কার্যক্রম" class="student-actions-cell">
@@ -2145,13 +2160,13 @@ ${feeLine}${dateLine}ধন্যবাদ
 
                             <button
                                 class="btn btn-ghost btn-sm"
-                                onclick="editStudentByRoll(${escapeHtml(JSON.stringify(String(s.roll ?? '')))},${escapeHtml(JSON.stringify(String(s.className || '')))})">
-                                সম্পাদনা
+                                onclick="event.stopPropagation();editStudentByRoll(${escapeHtml(JSON.stringify(String(s.roll ?? '')))},${escapeHtml(JSON.stringify(String(s.className || '')))})">
+                                ✏️ সংশোধন
                             </button>
 
                             <button
                                 class="btn btn-danger btn-sm"
-                                onclick="removeStudent(${escapeHtml(JSON.stringify(String(s.roll ?? '')))},${escapeHtml(JSON.stringify(String(s.className || '')))})">
+                                onclick="event.stopPropagation();removeStudent(${escapeHtml(JSON.stringify(String(s.roll ?? '')))},${escapeHtml(JSON.stringify(String(s.className || '')))})">
                                 মুছুন
                             </button>
 
@@ -2165,7 +2180,7 @@ ${feeLine}${dateLine}ধন্যবাদ
 
             wrap.innerHTML = `
 
-                <table>
+                <table class="students-table">
 
                     <colgroup>
                         <col class="col-roll">
@@ -2175,6 +2190,8 @@ ${feeLine}${dateLine}ধন্যবাদ
                         <col class="col-addr">
                         <col class="col-guard">
                         <col class="col-mobile">
+                        <col class="col-fee">
+                        <col class="col-admdate">
                         <col class="col-action">
                     </colgroup>
 
@@ -2187,6 +2204,8 @@ ${feeLine}${dateLine}ধন্যবাদ
                             <th>ঠিকানা</th>
                             <th>অভিভাবক</th>
                             <th>মোবাইল</th>
+                            <th>মাসিক বেতন</th>
+                            <th>ভর্তির তারিখ</th>
                             <th>কার্যক্রম</th>
                         </tr>
                     </thead>
@@ -2213,15 +2232,248 @@ ${feeLine}${dateLine}ধন্যবাদ
         });
 
 
-        window.editStudentByRoll = async function(roll, className) {
 
-            const s = await getStudent(roll, className);
+        /* ===== সেল-এ ক্লিক করেই এখানে edit (ফলাফল তৈরির মতো) ===== */
+        let stuInlineBusy = false;
+        const stuFieldLabels = { roll:'রোল', name:'নাম', className:'শ্রেণি', father:'পিতার নাম', address:'ঠিকানা', guardian:'অভিভাবক', mobile:'মোবাইল', monthlyFee:'মাসিক বেতন', admissionDate:'ভর্তির তারিখ' };
 
-            if (s) {
-                loadStudentIntoForm(s);
+        function stuInlineInput(type, value, ph) {
+            const inp = document.createElement('input');
+            inp.type = type; inp.className = 'stu-inline-input';
+            inp.value = value == null ? '' : value;
+            if (ph) inp.placeholder = ph;
+            return inp;
+        }
+
+        async function stuInlineSave(roll, className, field, values) {
+            const prev = await getStudent(roll, className);
+            if (!prev) throw new Error('শিক্ষার্থীর তথ্য পাওয়া যায়নি।');
+            const student = Object.assign({}, prev, values, { updatedAt: new Date().toISOString() });
+            if (!String(student.name||'').trim() || !String(student.father||'').trim() ||
+                !String(student.village||'').trim() || !String(student.upazila||'').trim() ||
+                !String(student.district||'').trim() || !String(student.guardian||'').trim() ||
+                !String(student.roll||'').trim() || !student.className)
+                throw new Error('ঘর খালি রাখা যাবে না।');
+            const mobile = normalizeMobile(student.mobile);
+            if (!mobile) throw new Error('সঠিক বাংলাদেশি মোবাইল নম্বর দিন।');
+            student.mobile = mobile;
+            student.monthlyFee = student.monthlyFee ? Number(student.monthlyFee) : 0;
+            if (isNaN(student.monthlyFee) || student.monthlyFee < 0) throw new Error('বেতন ঠিকমতো লিখুন।');
+            const keyChanged = String(roll) !== String(student.roll) || className !== student.className;
+            let result;
+            if (keyChanged) {
+                const existing = await getStudent(student.roll, student.className);
+                if (existing) throw new Error(student.className + '-এ রোল নম্বর ' + toBn(student.roll) + ' ইতিমধ্যে ব্যবহৃত হয়েছে।');
+                const oldFees = await getFees(roll, className);
+                result = await storeUpdateAtomic([
+                    { key: 'student:' + classCode(student.className) + ':' + student.roll, value: JSON.stringify(student) },
+                    { key: 'fee:' + classCode(student.className) + ':' + student.roll, value: oldFees.length ? JSON.stringify(oldFees) : null },
+                    { key: 'student:' + classCode(className) + ':' + roll, value: null },
+                    { key: 'fee:' + classCode(className) + ':' + roll, value: null }
+                ]);
+            } else {
+                result = await saveStudent(student);
             }
+            if (!result) throw new Error('সংরক্ষণ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+            return student;
+        }
 
+        function stuCellEdit(td) {
+            if (stuInlineBusy || td.classList.contains('editing')) return;
+            const tr = td.closest('tr'); if (!tr) return;
+            const roll = tr.dataset.roll, className = tr.dataset.class, field = td.dataset.field;
+            const s = allStudentsCache.find(x => String(x.roll) === String(roll) && x.className === className);
+            if (!s) return;
+            const oldHtml = td.innerHTML;
+            td.classList.add('editing');
+            td.innerHTML = '';
+            const box = document.createElement('div'); box.className = 'stu-inline-box';
+            let inputs = [];
+            if (field === 'address') {
+                inputs = [stuInlineInput('text', s.village, 'গ্রাম'), stuInlineInput('text', s.upazila, 'উপজেলা'), stuInlineInput('text', s.district, 'জেলা')];
+                inputs.forEach(i => box.appendChild(i));
+            } else if (field === 'className') {
+                const sel = document.createElement('select'); sel.className = 'stu-inline-input';
+                classDefs.forEach(c => { const o = document.createElement('option'); o.value = c.key; o.textContent = c.key; if (c.key === s.className) o.selected = true; sel.appendChild(o); });
+                inputs = [sel]; box.appendChild(sel);
+            } else {
+                const type = field === 'admissionDate' ? 'date' : (field === 'monthlyFee' || field === 'roll') ? 'number' : field === 'mobile' ? 'tel' : 'text';
+                const inp = stuInlineInput(type, s[field]);
+                if (field === 'roll') inp.min = '1';
+                if (field === 'monthlyFee') inp.min = '0';
+                inputs = [inp]; box.appendChild(inp);
+            }
+            const hint = document.createElement('small'); hint.className = 'stu-inline-hint';
+            hint.textContent = 'Enter = জমা, Esc = বাতিল';
+            box.appendChild(hint);
+            td.appendChild(box);
+            inputs[0].focus(); if (inputs[0].select) inputs[0].select();
+
+            let done = false;
+            const cancel = () => { if (done) return; done = true; td.classList.remove('editing'); td.innerHTML = oldHtml; };
+            const commit = async () => {
+                if (done || stuInlineBusy) return;
+                let values = {};
+                if (field === 'address') values = { village: inputs[0].value.trim(), upazila: inputs[1].value.trim(), district: inputs[2].value.trim() };
+                else if (field === 'monthlyFee') values = { monthlyFee: inputs[0].value === '' ? 0 : Number(inputs[0].value) };
+                else values[field] = inputs[0].value.trim();
+                // বদল না হলে শুধু বন্ধ
+                const unchanged = Object.keys(values).every(k => String(values[k] ?? '') === String(s[k] ?? ''));
+                if (unchanged) { cancel(); return; }
+                done = true; stuInlineBusy = true;
+                box.classList.add('saving'); hint.textContent = 'জমা হচ্ছে...';
+                try {
+                    const student = await stuInlineSave(roll, className, field, values);
+                    if (student.className !== selectedStudentClass) selectedStudentClass = student.className;
+                    await renderStudentsTable();
+                    document.getElementById('studentsListArea').style.display = 'block';
+                    applyStudentClassFilter();
+                    refreshFeesTabData(); smsPanelDirty = true;
+                    showMsg(document.getElementById('studentsMsg'), '✅ ' + student.name + '-এর ' + (stuFieldLabels[field] || '') + ' বদলে জমা হয়েছে।', true);
+                } catch (err) {
+                    td.classList.remove('editing'); td.innerHTML = oldHtml;
+                    showMsg(document.getElementById('studentsMsg'), '❌ ' + (err.message || 'জমা হয়নি।'), false);
+                } finally { stuInlineBusy = false; }
+            };
+            inputs.forEach(inp => {
+                inp.addEventListener('click', e => e.stopPropagation());
+                inp.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+                    else if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+                });
+                inp.addEventListener('blur', () => {
+                    setTimeout(() => { if (!box.contains(document.activeElement)) commit(); }, 120);
+                });
+            });
+        }
+
+        document.getElementById('studentsTableWrap').addEventListener('click', e => {
+            const td = e.target.closest('td.stu-cell');
+            if (td) stuCellEdit(td);
+        });
+
+        /* তালিকা থেকেই সংশোধন — ভর্তি পেজে যাওয়া নয় */
+        let stuEditPhoto = '';
+
+        function stuEditSetPhoto(src) {
+            stuEditPhoto = src || '';
+            const img = document.getElementById('stuEditPhotoPreview');
+            if (stuEditPhoto && /^(data:image\/|https?:\/\/|blob:)/i.test(stuEditPhoto)) {
+                img.src = stuEditPhoto; img.style.display = 'block';
+            } else { img.removeAttribute('src'); img.style.display = 'none'; }
+        }
+
+        function closeStuEdit() {
+            const bd = document.getElementById('stuEditBackdrop');
+            bd.classList.remove('open'); bd.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        window.editStudentByRoll = async function(roll, className) {
+            const s = await getStudent(roll, className);
+            if (!s) { showMsg(document.getElementById('studentsMsg'), 'শিক্ষার্থীর তথ্য পাওয়া যায়নি।', false); return; }
+            document.getElementById('se_editingRoll').value = s.roll ?? '';
+            document.getElementById('se_editingClass').value = s.className || '';
+            document.getElementById('se_name').value = s.name || '';
+            stuEditSetPhoto(s.photo || s.image || s.photoUrl || s.imageUrl || '');
+            document.getElementById('se_photo').value = '';
+            document.getElementById('se_father').value = s.father || '';
+            document.getElementById('se_roll').value = s.roll || '';
+            document.getElementById('se_class').value = s.className || '';
+            document.getElementById('se_fee').value = s.monthlyFee || '';
+            document.getElementById('se_village').value = s.village || '';
+            document.getElementById('se_upazila').value = s.upazila || '';
+            document.getElementById('se_district').value = s.district || '';
+            document.getElementById('se_guardian').value = s.guardian || '';
+            document.getElementById('se_mobile').value = s.mobile || '';
+            document.getElementById('se_date').value = s.admissionDate || '';
+            document.getElementById('stuEditTitle').textContent = 'তথ্য সংশোধন — ' + (s.name || '') + ' (রোল ' + toBn(s.roll) + ')';
+            const bd = document.getElementById('stuEditBackdrop');
+            bd.classList.add('open'); bd.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
         };
+
+        document.getElementById('stuEditCancelBtn').addEventListener('click', closeStuEdit);
+        document.getElementById('stuEditBackdrop').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeStuEdit();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && document.getElementById('stuEditBackdrop').classList.contains('open')) closeStuEdit();
+        });
+        document.getElementById('se_removePhoto').addEventListener('click', () => {
+            stuEditSetPhoto(''); document.getElementById('se_photo').value = '';
+        });
+        document.getElementById('se_photo').addEventListener('change', async e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try { stuEditSetPhoto(await compressStudentPhoto(file)); }
+            catch (err) { showMsg(document.getElementById('stuEditMsg'), err.message || 'ছবি নেওয়া যায়নি।', false); }
+        });
+
+        document.getElementById('stuEditForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const msg = document.getElementById('stuEditMsg');
+            const editingRoll = document.getElementById('se_editingRoll').value.trim();
+            const editingClass = document.getElementById('se_editingClass').value;
+            const roll = document.getElementById('se_roll').value.trim();
+            const className = document.getElementById('se_class').value;
+            const val = id => document.getElementById(id).value.trim();
+            if (!val('se_name') || !val('se_father') || !roll || !className || !val('se_village') || !val('se_upazila') || !val('se_district') || !val('se_guardian')) {
+                showMsg(msg, 'তারকা (*) দেওয়া সব ঘর পূরণ করুন।', false); return;
+            }
+            const mobile = normalizeMobile(val('se_mobile'));
+            if (!mobile) { showMsg(msg, 'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।', false); return; }
+            const keyChanged = editingRoll !== roll || editingClass !== className;
+            if (keyChanged) {
+                const existing = await getStudent(roll, className);
+                if (existing) { showMsg(msg, className + '-এ রোল নম্বর ' + toBn(roll) + ' ইতিমধ্যে ব্যবহৃত হয়েছে।', false); return; }
+            }
+            const prev = await getStudent(editingRoll, editingClass);
+            const student = Object.assign({}, prev || {}, {
+                roll: roll,
+                name: val('se_name'),
+                photo: stuEditPhoto || '',
+                father: val('se_father'),
+                className: className,
+                village: val('se_village'),
+                upazila: val('se_upazila'),
+                district: val('se_district'),
+                guardian: val('se_guardian'),
+                mobile: mobile,
+                monthlyFee: document.getElementById('se_fee').value ? Number(document.getElementById('se_fee').value) : 0,
+                admissionDate: document.getElementById('se_date').value || '',
+                updatedAt: new Date().toISOString()
+            });
+            const btn = document.getElementById('stuEditSaveBtn');
+            btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
+            try {
+                let result;
+                if (keyChanged) {
+                    const oldFees = await getFees(editingRoll, editingClass);
+                    result = await storeUpdateAtomic([
+                        { key: 'student:' + classCode(className) + ':' + roll, value: JSON.stringify(student) },
+                        { key: 'fee:' + classCode(className) + ':' + roll, value: oldFees.length ? JSON.stringify(oldFees) : null },
+                        { key: 'student:' + classCode(editingClass) + ':' + editingRoll, value: null },
+                        { key: 'fee:' + classCode(editingClass) + ':' + editingRoll, value: null }
+                    ]);
+                } else {
+                    result = await saveStudent(student);
+                }
+                if (!result) { showMsg(msg, 'সংরক্ষণ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।', false); return; }
+                closeStuEdit();
+                if (className !== selectedStudentClass) selectedStudentClass = className;
+                await renderStudentsTable();
+                document.getElementById('studentsListArea').style.display = 'block';
+                applyStudentClassFilter();
+                refreshFeesTabData();
+                smsPanelDirty = true;
+                showMsg(document.getElementById('studentsMsg'), '✅ ' + student.name + '-এর তথ্য সংশোধন করে সংরক্ষণ করা হয়েছে।', true);
+            } catch (err) {
+                showMsg(msg, 'ত্রুটি: ' + (err.message || 'অজানা ত্রুটি'), false);
+            } finally {
+                btn.disabled = false; btn.textContent = '💾 সংরক্ষণ করুন';
+            }
+        });
 
 
         window.removeStudent = async function(roll, className) {

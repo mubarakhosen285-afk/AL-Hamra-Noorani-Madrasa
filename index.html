@@ -2699,6 +2699,80 @@ table.due-table td.name-cell {
             .tabs{overflow-x:visible !important;flex-wrap:nowrap}
             .tabs .tab-btn{flex:1 1 0;min-width:0;padding:6px 4px;font-size:.70rem}
         }
+
+/* STUDENT LIST: all info + inline edit modal */
+#panel-students tbody tr{cursor:pointer}
+#panel-students .stu-thumb{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--gold,#c9a227);vertical-align:middle;margin-right:6px}
+#panel-students .stu-thumb-fallback{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#eaf4ed;color:var(--green-deep,#0f3d2e);align-items:center;justify-content:center;font-weight:800;vertical-align:middle;margin-right:6px}
+.stu-edit-backdrop{position:fixed;inset:0;background:rgba(8,42,31,.55);z-index:9990;display:none;align-items:flex-end;justify-content:center;padding:0}
+.stu-edit-backdrop.open{display:flex}
+.stu-edit-box{background:#fff;width:100%;max-width:720px;max-height:92dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px;box-shadow:0 -8px 40px rgba(0,0,0,.3)}
+@media(min-width:641px){.stu-edit-backdrop{align-items:center;padding:18px}.stu-edit-box{border-radius:18px}}
+.stu-edit-box h3{margin:0 0 4px;color:var(--green-deep,#0f3d2e)}
+.stu-edit-box .sub{margin:0 0 12px;font-size:.8rem}
+.stu-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.stu-edit-grid{grid-template-columns:1fr}}
+.stu-edit-actions{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:0;background:#fff;padding-top:10px}
+.stu-edit-actions .btn{flex:1;min-height:46px}
+#stuEditPhotoPreview{width:72px;height:72px;object-fit:cover;border-radius:12px;border:2px solid var(--gold,#c9a227);display:none;margin-top:6px}
+
+/* STUDENT LIST: beautified design 2027-01-02 (columns no squeeze) */
+#panel-students .class-selector{gap:12px}
+#panel-students .class-card{border-radius:16px;padding:16px 10px 13px;box-shadow:0 2px 10px rgba(15,61,46,.05)}
+#panel-students .class-card .cls-label{font-size:1rem;font-weight:700}
+#panel-students .class-card .cls-count{font-size:.8rem;font-weight:600;background:#eaf4ed;color:var(--green-deep,#0f3d2e);padding:2px 12px;border-radius:999px}
+#panel-students .class-card.active .cls-count{background:rgba(255,255,255,.18);color:#ffe9a8}
+#panel-students .cls-badge{width:22px;height:22px;font-size:.78rem;top:-8px;right:-12px}
+#panel-students .search-row input{height:46px;border-radius:12px;font-size:.92rem;padding:0 16px}
+#panel-students .table-wrap{overflow-x:auto;border:1px solid #e7e2d2;border-radius:14px;box-shadow:0 4px 16px rgba(15,61,46,.06)}
+#panel-students table.students-table{width:100%;min-width:1180px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.92rem}
+#panel-students table.students-table col.col-roll{width:64px}
+#panel-students table.students-table col.col-name{width:190px}
+#panel-students table.students-table col.col-class{width:104px}
+#panel-students table.students-table col.col-father{width:150px}
+#panel-students table.students-table col.col-addr{width:210px}
+#panel-students table.students-table col.col-guard{width:140px}
+#panel-students table.students-table col.col-mobile{width:148px}
+#panel-students table.students-table col.col-fee{width:112px}
+#panel-students table.students-table col.col-admdate{width:138px}
+#panel-students table.students-table col.col-action{width:128px}
+#panel-students table.students-table thead th{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#14532d,#0f3d2e);color:#fff;font-family:'Hind Siliguri',sans-serif;font-size:.85rem;font-weight:700;padding:13px 8px;white-space:nowrap;border-bottom:3px solid var(--gold,#c9a227)}
+#panel-students table.students-table tbody td{padding:12px 8px;font-size:.9rem;line-height:1.45;vertical-align:middle;border-bottom:1px solid #eee9da;word-break:normal;overflow-wrap:break-word}
+#panel-students table.students-table tbody tr:nth-child(even){background:#fbfaf4}
+#panel-students table.students-table tbody tr:hover{background:#eef6f0}
+#panel-students .student-name{text-align:left;font-weight:700;color:var(--green-deep,#0f3d2e)}
+#panel-students .stu-name-text{vertical-align:middle}
+#panel-students .stu-thumb,#panel-students .stu-thumb-fallback{width:40px;height:40px;flex:0 0 40px}
+#panel-students .roll-chip{min-width:34px;padding:4px 10px;font-size:.9rem;border:1px solid rgba(177,136,54,.35)}
+#panel-students .class-badge{display:inline-block;background:#eaf4ed;color:var(--green-deep,#0f3d2e);border:1px solid #cfe0d3;padding:3px 12px;border-radius:999px;font-weight:700;font-size:.82rem;white-space:nowrap}
+#panel-students .stu-mobile-num{direction:ltr;unicode-bidi:embed;white-space:nowrap;font-weight:600;letter-spacing:.2px}
+#panel-students .student-fee,#panel-students .student-admdate{white-space:nowrap}
+#panel-students .fee-chip{display:inline-block;background:#fff7dd;border:1px solid #ecd88f;color:#7a5b00;padding:3px 12px;border-radius:999px;font-weight:800;white-space:nowrap}
+#panel-students .adm-date{white-space:nowrap;font-weight:600;color:#43534a}
+#panel-students td.stu-cell{cursor:text}
+#panel-students td.stu-cell:hover{box-shadow:inset 0 0 0 1.5px #c9a227;border-radius:8px}
+#panel-students td.stu-cell.editing{background:#fffdf0;box-shadow:inset 0 0 0 2px #c9a227;border-radius:8px}
+#panel-students .stu-inline-box{display:flex;flex-direction:column;gap:5px}
+#panel-students .stu-inline-input{width:100%;box-sizing:border-box;min-height:38px;padding:7px 9px;border:1.5px solid #1b6848;border-radius:9px;font:600 .92rem 'Hind Siliguri',sans-serif;color:#0f3d2e;background:#fff}
+#panel-students .stu-inline-input:focus{outline:2px solid #e8c95a;outline-offset:1px}
+#panel-students .stu-inline-hint{font-size:.68rem;color:#7a6a2e;font-weight:600}
+#panel-students .stu-inline-box.saving{opacity:.6;pointer-events:none}
+#panel-students .table-actions{flex-wrap:nowrap;gap:6px}
+#panel-students .table-actions .btn{min-height:34px;padding:6px 10px;border-radius:9px;font-size:.78rem;white-space:nowrap}
+@media(max-width:900px){
+  #panel-students table.students-table{min-width:1080px}
+}
+@media(max-width:640px){
+  #panel-students .table-wrap{overflow-x:visible;border:0;box-shadow:none;border-radius:0}
+  #panel-students table.students-table{min-width:0}
+  #panel-students .student-fee,#panel-students .student-admdate{white-space:normal}
+  #panel-students table.students-table tbody td.student-fee,
+  #panel-students table.students-table tbody td.student-admdate{min-height:35px;padding:6px 9px;background:#fff;border-bottom:1px solid #eeeae1;font-size:.72rem}
+  #panel-students .fee-chip{padding:2px 9px;font-size:.72rem}
+  #panel-students table.students-table tbody td:nth-child(8){grid-column:auto;justify-content:space-between}
+  #panel-students .class-card .cls-count{font-size:.72rem;padding:2px 9px}
+  #panel-students .cls-badge{width:19px;height:19px;font-size:.68rem}
+}
 </style>
 
     <style>
@@ -3245,6 +3319,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                 <a class="control-menu-link" href="leave-admin.html">📝 ছুটির আবেদন</a>
                 <a class="control-menu-link" href="message-center.html">📨 বার্তা কেন্দ্র</a>
                 <a class="control-menu-link" href="practice-admin.html">📝 অনুশীলনী পরীক্ষা</a>
+                <a class="control-menu-link" href="admission-fee-2027.html">🧾 ভর্তি ফি হিসাব ২০২৭</a>
                 <button type="button" class="control-menu-link" onclick="document.querySelector('.tab-btn[data-tab=\'results\']').click();">📝 ফলাফল তৈরি</button>
                 <button type="button" class="control-menu-link" onclick="document.querySelector('.tab-btn[data-tab=\'routine\']').click();">📅 পরীক্ষার রুটিন</button>
                 <a class="control-menu-link" href="system-test.html">🩺 সিস্টেম টেস্ট</a>
@@ -3644,7 +3719,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
 
                 <p class="sub" id="studentsTopSub">
                     প্রথমে একটি শ্রেণি বাছাই করুন —
-                    সেই শ্রেণির শিক্ষার্থী তালিকা দেখা যাবে।
+                    সেই শ্রেণির শিক্ষার্থী তালিকা দেখা যাবে। যেকোনো শিক্ষার্থীর উপর ক্লিক করলেই এখানেই তথ্য সংশোধন করা যাবে।
                 </p>
 
                 <div class="class-selector" id="studentClassSelector"></div>
@@ -3655,6 +3730,7 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
                         <input type="text" id="studentSearch" placeholder="রোল / নাম / মোবাইল দিয়ে খুঁজুন...">
                     </div>
 
+                    <div class="msg" id="studentsMsg"></div>
                     <div id="studentsTableWrap" class="table-wrap">
                         <div class="loading">
                             তথ্য লোড হচ্ছে...
@@ -3666,6 +3742,38 @@ body.ledger-mode .ledger-wrap{ flex:1 1 auto; min-height:0; max-height:none; }
             </div>
 
         </section>
+
+
+        <!-- STUDENT INLINE EDIT (তালিকা থেকেই সংশোধন, ভর্তি পেজে যাওয়া নয়) -->
+        <div class="stu-edit-backdrop" id="stuEditBackdrop" aria-hidden="true">
+            <div class="stu-edit-box" role="dialog" aria-modal="true" aria-labelledby="stuEditTitle">
+                <h3 id="stuEditTitle">তথ্য সংশোধন</h3>
+                <p class="sub">এখানেই বদলে সংরক্ষণ করুন — ভর্তি পেজে যেতে হবে না।</p>
+                <form id="stuEditForm">
+                    <input type="hidden" id="se_editingRoll">
+                    <input type="hidden" id="se_editingClass">
+                    <div class="stu-edit-grid">
+                        <div class="field"><label>ছাত্র/ছাত্রীর নাম <span class="req">*</span></label><input type="text" id="se_name" required></div>
+                        <div class="field"><label>ছবি</label><input type="file" id="se_photo" accept="image/*"><img id="stuEditPhotoPreview" alt="শিক্ষার্থীর ছবি"><button type="button" class="btn btn-ghost btn-sm" id="se_removePhoto" style="margin-top:6px;">ছবি বাদ দিন</button></div>
+                        <div class="field"><label>পিতার নাম <span class="req">*</span></label><input type="text" id="se_father" required></div>
+                        <div class="field"><label>রোল নম্বর <span class="req">*</span></label><input type="text" id="se_roll" required inputmode="numeric"></div>
+                        <div class="field"><label>শ্রেণি <span class="req">*</span></label><select id="se_class" required><option value="শিশু শ্রেণি">শিশু শ্রেণি</option><option value="প্রথম শ্রেণি">প্রথম শ্রেণি</option><option value="দ্বিতীয় শ্রেণি">দ্বিতীয় শ্রেণি</option><option value="তৃতীয় শ্রেণি">তৃতীয় শ্রেণি</option></select></div>
+                        <div class="field"><label>মাসিক বেতন (টাকা)</label><input type="number" id="se_fee" min="0" inputmode="numeric"></div>
+                        <div class="field"><label>গ্রাম <span class="req">*</span></label><input type="text" id="se_village" required></div>
+                        <div class="field"><label>উপজেলা <span class="req">*</span></label><input type="text" id="se_upazila" required></div>
+                        <div class="field"><label>জেলা <span class="req">*</span></label><input type="text" id="se_district" required></div>
+                        <div class="field"><label>অভিভাবকের নাম <span class="req">*</span></label><input type="text" id="se_guardian" required></div>
+                        <div class="field"><label>মোবাইল নম্বর <span class="req">*</span></label><input type="text" id="se_mobile" required inputmode="tel"></div>
+                        <div class="field"><label>ভর্তির তারিখ</label><input type="date" id="se_date"></div>
+                    </div>
+                    <div class="msg" id="stuEditMsg"></div>
+                    <div class="stu-edit-actions">
+                        <button type="submit" class="btn btn-primary" id="stuEditSaveBtn">💾 সংরক্ষণ করুন</button>
+                        <button type="button" class="btn btn-ghost" id="stuEditCancelBtn">বাতিল</button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <!-- ================= SMS CENTRE (নোটিশ + তাগাদা) ================= -->
 

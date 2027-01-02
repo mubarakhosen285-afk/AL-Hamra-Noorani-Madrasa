@@ -175,8 +175,6 @@
     ".ahset-toggle{display:flex;align-items:center;gap:10px;font-weight:700;margin:10px 0;cursor:pointer}",
     ".ahset-toggle input{width:24px;height:24px;accent-color:#0f3d2e}",
     ".ahset-gear{cursor:pointer}",
-    ".ahset-gear-float{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:99990;width:52px;height:52px;border-radius:50%;border:2px solid #c9a227;background:#0f3d2e;color:#fff;font-size:1.35rem;box-shadow:0 4px 14px rgba(0,0,0,.3)}",
-    ".ahset-gear-top{margin-left:8px;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:2px solid #c9a227;background:#0f3d2e;color:#fff;font-size:1.2rem}",
     "@keyframes ahset-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}",
     ".ahset-shake{animation:ahset-shake .25s ease 2}"
   ].join("\n");
@@ -411,33 +409,18 @@
     overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
   }
 
-  /* ---------------- ⚙️ গিয়ার বাটন বসানো ---------------- */
+  /* ---------------- ⚙️ সেটিংস শুধু ☰ মেনুতে ----------------
+     Mubarak-এর নির্দেশ (2027-01-02): কোনো পেজের হেডারে/ভাসমান
+     ⚙️ আইকন থাকবে না। সেটিংস শুধু index-এর ☰ মেনুর ভেতরে।
+     অন্য পেজে এই script শুধু PIN/ভয়েস পাহারার জন্য অদৃশ্য থাকে। */
   function addGear() {
     if (document.querySelector(".ahset-gear")) return;
     var menu = document.querySelector(".admin-quick-menu");
-    if (menu) {
-      var b = el("button", "control-menu-link ahset-gear", "⚙️ সেটিংস");
-      b.type = "button";
-      b.addEventListener("click", openSettings);
-      menu.insertBefore(b, menu.firstChild);
-      return;
-    }
-    var topIn = document.querySelector(".top-in");
-    if (topIn) {
-      var g = el("button", "ahset-gear ahset-gear-top", "⚙️");
-      g.type = "button";
-      g.title = "সেটিংস";
-      g.setAttribute("aria-label", "সেটিংস");
-      g.addEventListener("click", openSettings);
-      topIn.appendChild(g);
-      return;
-    }
-    var f = el("button", "ahset-gear ahset-gear-float", "⚙️");
-    f.type = "button";
-    f.title = "সেটিংস";
-    f.setAttribute("aria-label", "সেটিংস");
-    f.addEventListener("click", openSettings);
-    document.body.appendChild(f);
+    if (!menu) return;
+    var b = el("button", "control-menu-link ahset-gear", "⚙️ সেটিংস");
+    b.type = "button";
+    b.addEventListener("click", openSettings);
+    menu.insertBefore(b, menu.firstChild);
   }
 
   /* ---------------- বের হওয়ার পাহারা ---------------- */

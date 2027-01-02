@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="madrasa.jpeg"><title>ভর্তি ফি হিসাব ২০২৭ — আল হামরা অ্যাডমিন</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--green:#1b6848;--gold:#c9a227;--bg:#fbf7ee;--line:#e5dfca;--ink:#1f2b24;--mut:#5f6b62;--red:#a12626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif}
+.top{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold)}
+.top-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px}.top img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.top h1{margin:0;font:700 1.05rem 'Noto Serif Bengali',serif}.top p{margin:0;font-size:.78rem;color:#e7e9dc}
+.back{margin-left:auto;text-decoration:none;color:var(--deep);background:var(--gold);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+main{max-width:1180px;margin:auto;padding:14px 12px 60px}
+.sheet{background:linear-gradient(160deg,#fffdf4,#fbf3da);border:2px solid var(--gold);box-shadow:inset 0 0 0 2px var(--deep);border-radius:14px;padding:14px}
+.sheet h2{text-align:center;margin:2px 0;font:800 1.25rem 'Noto Serif Bengali',serif;color:var(--deep)}
+.sheet .sub{text-align:center;color:var(--mut);margin:0}.sheet .title{text-align:center;font-weight:800;color:var(--green);margin:6px 0 2px}
+.note{text-align:center;font-size:.8rem;color:var(--mut);margin:0 0 10px}
+.clsrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.clsbtn{border:1.5px solid #cfd8cf;background:#fff;color:var(--deep);border-radius:12px;padding:10px 4px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+.clsbtn.active{background:var(--deep);color:#fff;border-color:var(--gold)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tools input,.tools select{font:inherit;padding:9px 12px;border:1.5px solid #cfd8cf;border-radius:10px;background:#fff}
+.tools input{flex:1 1 180px}.btn{font:inherit;font-weight:700;border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:42px;background:var(--deep);color:#fff}
+.btn-gold{background:linear-gradient(180deg,#e8c95a,var(--gold));color:var(--deep)}.btn-ghost{background:#fff;color:var(--deep);border-color:#cfd8cf}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.sum b{display:block;font-size:1.1rem;color:var(--deep)}.sum span{font-size:.75rem;color:var(--mut)}
+.msg{font-weight:700}.msg.good{color:var(--green)}.msg.bad{color:var(--red)}
+.wrap{overflow-x:auto;background:#fff;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:1080px;font-size:.86rem}
+th{background:var(--deep);color:#fff;padding:8px 5px;border:1px solid #2c5c47;white-space:nowrap}
+td{padding:5px;border:1px solid #e8e2cc;vertical-align:middle}tr:nth-child(even) td{background:#fdf9ec}
+td input[type=text],td input[type=number]{width:100%;font:inherit;border:1px solid transparent;background:transparent;padding:5px 4px;border-radius:7px}
+td input:focus{border-color:var(--gold);background:#fff;outline:none}
+.fee{text-align:center;white-space:nowrap}.fee input[type=number]{width:58px;text-align:center}
+.fee label{display:block;font-size:.68rem;color:var(--mut);cursor:pointer}.fee input[type=checkbox]{width:19px;height:19px;accent-color:var(--green)}
+.paid-cell{background:#e9f6ee!important}.due{font-weight:800;color:var(--red);text-align:center;white-space:nowrap}.due.zero{color:var(--green)}
+.total{font-weight:800;text-align:center;white-space:nowrap}.roll{text-align:center;font-weight:800}
+.del{border:0;background:none;cursor:pointer;font-size:1rem}.status{font-size:.72rem;font-weight:800;text-align:center}
+#printArea{display:none}
+@media(max-width:640px){.clsrow{grid-template-columns:repeat(2,1fr)}.sum{grid-template-columns:repeat(2,1fr)}.top h1{font-size:.95rem}}
+@media print{body{background:#fff}.top,.tools,.clsrow,.sum,.msg,.noprint{display:none!important}main{padding:0;max-width:none}.sheet{border:0;box-shadow:none;padding:0}.wrap{overflow:visible;border:0}table{min-width:0;font-size:8.5pt}td input{border:0!important}.del{display:none}@page{size:A4 portrait;margin:9mm}}
+</style></head><body>
+<header class="top"><div class="top-in"><img src="madrasa.jpeg" alt=""><div><h1>🧾 ভর্তি ফি হিসাব — ২০২৭</h1><p>কে কত দিল, কে কী নিল, কার কত বাকি</p></div><a class="back" href="index.html">← অ্যাডমিন প্যানেল</a></div></header>
+<main><div class="sheet">
+<h2>আল হামরা নূরানী মাদ্রাসা, ধানুয়াখালী</h2><p class="sub">জামালগঞ্জ, সুনামগঞ্জ</p>
+<p class="title" id="sheetTitle"></p><p class="note">কারেন্ট বিল পুরো বছরের জন্য নেওয়া হচ্ছে। মাসিক বেতন জানুয়ারি মাসের।</p>
+<div class="clsrow" id="clsRow"></div>
+<div class="sum" id="sum"></div>
+<div class="tools noprint">
+<input id="search" type="search" placeholder="🔍 নাম বা পিতার নাম খুঁজুন">
+<select id="filter"><option value="all">সবাই</option><option value="due">বাকি আছে</option><option value="paid">পরিশোধ সম্পূর্ণ</option><option value="none">কিছুই দেয়নি</option></select>
+<button class="btn btn-ghost" id="addBtn" type="button">➕ নতুন সারি</button>
+<button class="btn btn-gold" id="printBtn" type="button">🖨️ ছাপুন / PDF</button>
+<span class="msg" id="msg"></span>
+</div>
+<div class="wrap"><table><thead><tr>
+<th>রোল</th><th>ছাত্র/ছাত্রীর নাম</th><th>পিতার নাম</th><th>ভর্তি ফি</th><th>মাসিক বেতন</th><th>বই</th><th>কারেন্ট বিল</th><th>সিলেক্ট</th><th>চক</th><th>মোট</th><th>পরিশোধ</th><th>বাকি</th><th>অবস্থা</th><th class="noprint"></th>
+</tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="note noprint" style="margin-top:10px">প্রতিটা ঘরের নিচে টিক দিলে বুঝবেন ওই টাকা/জিনিস নেওয়া হয়েছে। পরিশোধের ঘরে মোট কত টাকা দিল লিখুন, বাকি নিজে নিজে হিসাব হবে। সব বদল নিজে নিজে জমা হয়, নেট না থাকলে মোবাইলে জমে নেট এলে উঠবে।</p>
+</div></main>
+<script src="admin-settings.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCIoSIq3Ci9wODl_OMk5XDMrAK7mVLQvzs",
+  authDomain: "madrasa-admission-system.firebaseapp.com",
+  databaseURL: "https://madrasa-admission-system-default-rtdb.firebaseio.com",
+  projectId: "madrasa-admission-system",
+  storageBucket: "madrasa-admission-system.firebasestorage.app",
+  messagingSenderId: "722552487890",
+  appId: "1:722552487890:web:7a8f6d8deb5da44c11520b"
+});
+const db = getDatabase(app), auth = getAuth(app);
+window.firebaseAuth = auth; window.firebaseDb = db;
+const $ = id => document.getElementById(id);
+const bn = s => String(s).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const esc = s => String(s ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ITEMS = [["admission","ভর্তি"],["monthly","বেতন"],["books","বই"],["current","কারেন্ট"],["select","সিলেক্ট"],["chalk","চক"]];
+const FEES = {c0:[200,150,200,100,50,20],c1:[250,250,320,100,50,20],c2:[300,300,420,100,50,20],c3:[350,350,450,100,50,20]};
+const CLASSES = [{code:"c0",name:"শিশু শ্রেণি"},{code:"c1",name:"প্রথম শ্রেণি"},{code:"c2",name:"দ্বিতীয় শ্রেণি"},{code:"c3",name:"তৃতীয় শ্রেণি"}];
+/* ছাপা শিটের (PDF) নাম হুবহু, একই সিরিয়ালে */
+const ROSTER = {
+c0: Array.from({length:25},()=>["",""]),
+c1: [["মাহফুজুল হক","ইমদাদুল হক"],["তামজীদ মিয়া","আলী আহমদ"],["রিয়াদ হাসান","আলমগীর হোসেন"],["আফরোজা আক্তার","আল আমিন"],["জারিফ আহমেদ",""],["উসমান গনি","সাদিকুর রহমান"],["মোঃ মুরসালিন","মুক্তার হোসেন"],["মোহাম্মদ","মুক্তার হোসেন"],["নুসরাত আক্তার","জুয়েল মিয়া"],["আরিফুল ইসলাম","জিয়াউর রহমান"],["সুমা আক্তার","আমির হোসেন"],["ইয়াসিন মিয়া","শাহ-জালাল"],["ফারিয়া আক্তার","তাওহিদুজ্জামান"],["তাহমিদ হাসান","শাহ-আলম"],["মারিয়া আক্তার","নবী হোসেন"],["নাদিয়া আক্তার","জয়ধর আলী"],["হাসাইন (১)","আলী হোসেন"],["বিল্লাল হোসেন","নবী হোসেন"],["নাজমুল হাসান","রফিকুল ইসলাম"],["ইয়ামিন আহমদ","সাহাদ আলী"],["ওমর ফারুক","নূর মোহাম্মদ"],["তুহিন মিয়া","ফারুক আহমদ"],["সাদিয়া আক্তার","সাদ্দাম হোসেন"],["মোঃ আব্দুল্লাহ","সাগর মিয়া"],["আমেনা আক্তার","আলমগীর হোসেন"],["জিহাদ হাসান","নবী হোসেন"],["আবু হুরাইরা","কামাল মিয়া"],["আবুবক্কর সিদ্দিক","কবির হোসেন"],["মোহাম্মদ (আরাফাত)","খোকন মিয়া"],["তামিম হাসান","সাদ্দাম হোসেন"],["রিয়াদ হাসান (২)","খিজির আহমেদ"],["হাসাইন আহমেদ (২)","সুলতান আহমেদ"],["সাব্বির রহমান","হজরত আলী"]],
+c2: [["আধুরী জাহান (আফরা)","উজ্জল মিয়া"],["তাওহিদা আক্তার (২)","আঃ কাদির"],["আইয়ুব","হাবি মিয়া"],["সাদিয়া আক্তার","মোঃ শহিদুল্লাহ"],["মোঃ ইরশাদুল্লাহ","কামাল মিয়া"],["আয়মান সাদিক","মোফাজ্জল হোসেন"],["মুনতাহা আক্তার","হক সাব"],["তামিম হাসান (১)","শাহ-আলম মিয়া"],["মোঃ তাওহিদুল্লাহ","খুলিল মিয়া"],["মুস্তাকিম (১)","মুক্তার হোসেন"],["তাবাস্মুম আক্তার","আলমগীর হোসেন"],["রিয়াদ হাসান","জাহাঙ্গীর আলম"],["তাওহিদা আক্তার","নূর মোহাম্মদ"],["ওমর ফারুক","আছাব মিয়া"],["জাহিদুল ইসলাম","আসাব উদ্দিন"],["সোমাইয়া আক্তার","হাসান আলী"],["তামিম হাসান (২)","রহিম আলী"],["আরশি আক্তার","সুহেল মিয়া"],["রাসেল মিয়া","আল-আমিন"],["আরিফ নূর","মকবুল হোসেন"],["আরিফা আক্তার","হক মিয়া"],["মাইন উদ্দিন","নাসির মিয়া"],["জাইন আহমদ","ফারুক মিয়া"],["জুনাইদ আহমেদ","শাহ-আলম মিয়া"],["জিসান আহমদ","মোশারফ মিয়া"]],
+c3: [["আবুবক্কর সিদ্দিক","কাওসার মিয়া"],["মোঃ আব্দুল্লাহ","মুস্তফা কামাল"],["রাইছা আক্তার","রইছ উদ্দিন"],["নাসরিন আক্তার","নাসির উদ্দিন"],["তামান্না আক্তার","আলাই মিয়া"],["আবু সাইদ","ফরিদ আহমেদ"],["সানিয়া আক্তার","নূর মোহাম্মদ"],["রুমা আক্তার","ইসলাম উদ্দিন"],["তুবা আক্তার",""],["হাবিবা আক্তার","আলী হোসেন"],["সামিয়া আক্তার","হযরত আলী"],["রাবেয়া আক্তার","শাহ-জাহান"],["কুলছুমা আক্তার","আঃ মুতালিব"],["আফরোজা আক্তার","রাশেদ মিয়া"],...Array.from({length:11},()=>["",""])]
+};
+let cur = "c0", rows = [], saveTimer = null, loaded = false;
+function blankRow(cls, name, father){
+  const items = {}; ITEMS.forEach(([k],i)=> items[k] = {amt: FEES[cls][i], taken:false});
+  return {name:name||"", father:father||"", items, paid:0, note:""};
+}
+function seed(cls){ return ROSTER[cls].map(([n,f])=>blankRow(cls,n,f)); }
+function totalOf(r){ return ITEMS.reduce((s,[k])=>s+(+r.items?.[k]?.amt||0),0); }
+function dueOf(r){ return Math.max(0, totalOf(r) - (+r.paid||0)); }
+function cacheKey(cls){ return "admissionFee2027_" + cls; }
+function saveLocal(cls){ try{ localStorage.setItem(cacheKey(cls), JSON.stringify({rows, at:Date.now(), pending:true})); }catch(e){} }
+async function saveRemote(){
+  saveLocal(cur);
+  try{
+    await set(ref(db, "madrasaData/admissionFee2027/" + cur), {rows, updatedAt:Date.now()});
+    const c = JSON.parse(localStorage.getItem(cacheKey(cur))||"{}"); c.pending=false;
+    localStorage.setItem(cacheKey(cur), JSON.stringify(c));
+    showMsg("✅ জমা হয়েছে", true);
+  }catch(e){ showMsg("📴 নেট নেই — মোবাইলে জমা আছে, নেট এলে উঠবে", false); }
+}
+function queueSave(){ saveLocal(cur); clearTimeout(saveTimer); saveTimer=setTimeout(saveRemote, 700); }
+function showMsg(t,good){ const m=$("msg"); m.className="msg "+(good?"good":"bad"); m.textContent=t; }
+async function loadClass(cls){
+  cur = cls; loaded=false; renderCls();
+  $("sheetTitle").textContent = CLASSES.find(c=>c.code===cls).name + "র ভর্তি ফি আদায়ের তালিকা — ২০২৭ শিক্ষাবর্ষ";
+  let local=null; try{ local=JSON.parse(localStorage.getItem(cacheKey(cls))||"null"); }catch(e){}
+  rows = local?.rows?.length ? local.rows : seed(cls); render();
+  try{
+    const snap = await get(ref(db, "madrasaData/admissionFee2027/" + cls));
+    if (snap.exists() && snap.val()?.rows?.length){
+      if (!(local?.pending && (local.at||0) > (snap.val().updatedAt||0))) rows = snap.val().rows;
+      else await saveRemote();
+    } else if (local?.pending) await saveRemote();
+  }catch(e){ showMsg("📴 অফলাইন — মোবাইলের জমা তথ্য দেখাচ্ছে", false); }
+  loaded=true; render();
+}
+function renderCls(){
+  $("clsRow").innerHTML = CLASSES.map(c=>'<button type="button" class="clsbtn'+(c.code===cur?" active":"")+'" data-cls="'+c.code+'">'+c.name+"<br><small>মোট "+bn(FEES[c.code].reduce((a,b)=>a+b,0))+" টাকা</small></button>").join("");
+  document.querySelectorAll("[data-cls]").forEach(b=>b.onclick=()=>loadClass(b.dataset.cls));
+}
+function render(){
+  const q = $("search").value.trim(), f = $("filter").value;
+  let html="", shown=0;
+  rows.forEach((r,i)=>{
+    const tot=totalOf(r), due=dueOf(r), paid=+r.paid||0;
+    if (q && !(r.name+" "+r.father).includes(q)) return;
+    if (f==="due" && !(r.name && due>0)) return;
+    if (f==="paid" && !(r.name && due===0 && paid>0)) return;
+    if (f==="none" && !(r.name && paid===0)) return;
+    shown++;
+    html += '<tr><td class="roll">'+bn(i+1)+'</td>'
+      + '<td><input type="text" data-i="'+i+'" data-f="name" value="'+esc(r.name)+'" placeholder="নাম লিখুন"></td>'
+      + '<td><input type="text" data-i="'+i+'" data-f="father" value="'+esc(r.father)+'" placeholder="পিতার নাম"></td>';
+    ITEMS.forEach(([k])=>{
+      const it=r.items?.[k]||{amt:0,taken:false};
+      html += '<td class="fee'+(it.taken?" paid-cell":"")+'"><input type="number" min="0" data-i="'+i+'" data-item="'+k+'" value="'+(+it.amt||0)+'"><label><input type="checkbox" data-i="'+i+'" data-taken="'+k+'"'+(it.taken?" checked":"")+'> নেওয়া</label></td>';
+    });
+    const st = !r.name ? "—" : due===0 && paid>0 ? "✅ সম্পূর্ণ" : paid>0 ? "🟡 আংশিক" : "🔴 বাকি";
+    html += '<td class="total">'+bn(tot)+'</td>'
+      + '<td><input type="number" min="0" data-i="'+i+'" data-f="paid" value="'+paid+'" style="text-align:center;font-weight:800"></td>'
+      + '<td class="due'+(due===0?" zero":"")+'">'+bn(due)+'</td><td class="status">'+st+'</td>'
+      + '<td class="noprint"><button class="del" data-del="'+i+'" title="সারি মুছুন">🗑️</button></td></tr>';
+  });
+  $("tbody").innerHTML = html || '<tr><td colspan="14" style="text-align:center;padding:18px">কেউ পাওয়া যায়নি</td></tr>';
+  const named = rows.filter(r=>r.name.trim());
+  const totAll = named.reduce((s,r)=>s+totalOf(r),0), paidAll = named.reduce((s,r)=>s+(+r.paid||0),0);
+  $("sum").innerHTML =
+    "<div><b>"+bn(named.length)+" জন</b><span>নাম আছে</span></div>"
+    + "<div><b>"+bn(totAll)+" ৳</b><span>মোট পাওনা</span></div>"
+    + "<div><b>"+bn(paidAll)+" ৳</b><span>আদায় হয়েছে</span></div>"
+    + "<div><b>"+bn(Math.max(0,totAll-paidAll))+" ৳</b><span>বাকি আছে</span></div>";
+  document.querySelectorAll("#tbody input").forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      const r = rows[+inp.dataset.i]; if(!r) return;
+      if (inp.dataset.item) r.items[inp.dataset.item].amt = Math.max(0,+inp.value||0);
+      else if (inp.dataset.taken){ r.items[inp.dataset.taken].taken = inp.checked;
+        /* টিক দিলে পরিশোধে ওই টাকা যোগ, টিক তুললে বাদ — হাতে বদলানোও যাবে */
+        r.paid = Math.max(0,(+r.paid||0) + (inp.checked?1:-1)*(+r.items[inp.dataset.taken].amt||0));
+      }
+      else if (inp.dataset.f==="paid") r.paid = Math.max(0,+inp.value||0);
+      else r[inp.dataset.f] = inp.value.trim();
+      render(); queueSave();
+    });
+  });
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const r=rows[+b.dataset.del];
+    if (r.name && !confirm(r.name+"-এর সারি মুছবেন?")) return;
+    rows.splice(+b.dataset.del,1); render(); queueSave();
+  });
+}
+$("search").addEventListener("input", render);
+$("filter").addEventListener("change", render);
+$("addBtn").onclick = ()=>{ rows.push(blankRow(cur,"","")); render(); queueSave(); };
+$("printBtn").onclick = ()=>window.print();
+window.addEventListener("online", ()=>{ if(loaded) saveRemote(); });
+onAuthStateChanged(auth, user=>{
+  if (!user){ showMsg("আগে অ্যাডমিন প্যানেলে লগইন করুন", false); return; }
+  loadClass("c0");
+});
+window.__fee2027 = {totalOf, dueOf, seed, FEES, ROSTER};
+</script></body></html>
