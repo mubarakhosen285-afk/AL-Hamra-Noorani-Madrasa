@@ -78,13 +78,22 @@ body.scanning main{max-width:none;height:100dvh;padding:0;display:flex;flex-dire
 body.scanning #camWrap{flex:1 1 auto;min-height:0;margin:0;border:0;border-radius:0}
 body.scanning #video{height:100%;min-height:0}
 body.scanning #frame{inset:auto;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,520px);aspect-ratio:85/54;max-height:58dvh;border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.35),0 10px 34px rgba(0,0,0,.35)}
-body.scanning #frame::before{content:"▦ QR কার্ড এখানে ধরুন";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;background:rgba(15,61,46,.82);color:#fff;font-weight:800;font-size:.9rem;padding:5px 14px;border-radius:99px;border:1.5px solid var(--gold)}
+body.scanning #frame::before{content:"▦ QR কার্ড এখানে ধরুন";position:absolute;left:50%;bottom:25px;transform:translateX(-50%);white-space:nowrap;background:rgba(15,61,46,.82);color:#fff;font-weight:800;font-size:.9rem;padding:5px 14px;border-radius:99px;border:1.5px solid var(--gold)}
 body.scanning #result{flex:0 0 auto;position:relative;z-index:4;margin:-22px 0 0;border:0;border-top:3px solid var(--gold);border-radius:22px 22px 0 0;padding:8px 14px calc(10px + env(safe-area-inset-bottom));max-height:38dvh;overflow:hidden;box-shadow:0 -8px 24px rgba(0,0,0,.22)}
 body.scanning #result img,body.scanning #result .ava{width:58px;height:58px;font-size:1.5rem;margin-bottom:2px}
 body.scanning #result h2{font-size:1.25rem;margin:0}
 body.scanning #result p{font-size:.95rem;margin:0}
 body.scanning #scanTools{display:flex;position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;justify-content:space-between;z-index:5}
 #scanTools button{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(15,61,46,.72);color:#fff;font-size:1.15rem;cursor:pointer}
+/* ক্যামেরা কোন দিকে — একদম ছোট ইংরেজি লেখা, উপরে মাঝখানে */
+#camDir{display:none}
+body.scanning #camDir{display:block;position:absolute;z-index:6;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:.4px;color:#f0df9e;background:rgba(8,42,31,.72);border:1px solid rgba(201,162,39,.8);padding:2px 10px;border-radius:99px;pointer-events:none;white-space:nowrap}
+/* কার্ডের ঠিক উপরে ছোট গোল বাতি: অপেক্ষায় হলুদ, সফল সবুজ, ভুল লাল — জ্বলবে-নিভবে */
+#scanLight{display:none}
+body.scanning #scanLight{display:block;position:absolute;z-index:6;left:50%;top:calc(46% - min(27.94vw,165px,29dvh) - 30px);transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#f5c518;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 3px rgba(0,0,0,.22),0 0 14px 4px rgba(245,197,24,.85);pointer-events:none;animation:scanPulse 1.1s ease-in-out infinite}
+body.scanning #scanLight.ok{background:#22c55e;box-shadow:0 0 0 3px rgba(0,0,0,.22),0 0 16px 5px rgba(34,197,94,.9)}
+body.scanning #scanLight.bad{background:#ef4444;box-shadow:0 0 0 3px rgba(0,0,0,.22),0 0 16px 5px rgba(239,68,68,.9)}
+@keyframes scanPulse{0%,100%{opacity:1;scale:1}50%{opacity:.45;scale:.82}}
 
 /* ক্যামেরা ঢাকনা: কার্ডের নমুনা ঠিক স্ক্যান ফ্রেমের জায়গা/মাপে (উল্লম্ব+আনুভূমিক একই)।
    ভিডিও পেছনে চলতেই থাকে, শুধু preview ঢাকা — চেহারা দেখা যায় না। */
@@ -107,7 +116,7 @@ body.scanning #camWrap.cover-on #coverCard{display:flex;position:absolute;z-inde
 #coverCard .cc-line{height:.85em;border-radius:99px;background:#d9cf9f;margin:.55em 0}
 #coverCard .cc-line.short{width:62%}
 #coverCard .cc-qr{flex:0 0 27%;aspect-ratio:1;background:#fff;border:3px solid var(--deep);border-radius:10px;display:grid;place-items:center;font-size:clamp(2rem,9vw,3.6rem);color:var(--deep);line-height:1}
-#coverCard .cc-hold{background:var(--deep);color:#fff;text-align:center;font-weight:800;font-size:clamp(.85rem,3.6vw,1.1rem);padding:2.4% 4%}
+#coverCard .cc-hold{background:var(--deep);color:#fff;text-align:center;font-weight:800;font-size:clamp(.85rem,3.6vw,1.1rem);padding:2.4% 4%;margin-top:-15px;box-shadow:0 15px 0 var(--deep)}
 </style>
 </head>
 <body>
@@ -127,6 +136,8 @@ body.scanning #camWrap.cover-on #coverCard{display:flex;position:absolute;z-inde
       <div class="cc-body"><div class="cc-photo">👤</div><div class="cc-mid"><div class="cc-line"></div><div class="cc-line short"></div><div class="cc-line short"></div></div><div class="cc-qr">▦</div></div>
       <div class="cc-hold">এভাবে ধরুন — কার্ডটা এই ছবির মতো করে ধরুন</div>
     </div>
+    <div id="camDir" aria-hidden="true">In front of</div>
+    <div id="scanLight" aria-hidden="true"></div>
     <div id="camIdle"><div class="qr-ic">▦</div><p>QR কার্ড এখানে ধরুন</p></div>
     <div id="scanTools"><button type="button" id="stopOverlayBtn" aria-label="স্ক্যানার বন্ধ করুন" title="বন্ধ করুন">⏹</button><button type="button" id="flipOverlayBtn" aria-label="ক্যামেরা ঘুরান" title="ক্যামেরা ঘুরান">🔄</button></div>
     <div id="camStatus"></div>
@@ -227,7 +238,7 @@ let stream = null, scanning = false, detector = null, wakeLock = null;
 /* সামনের ক্যামেরা ডিফল্ট: মোবাইল টেবিলে রেখে ছাত্র সামনে কার্ড ধরবে। পছন্দ মনে থাকে। */
 const CAM_KEY = "alhamra_qr_camera";
 let facing = (() => { try { return localStorage.getItem(CAM_KEY) === "environment" ? "environment" : "user"; } catch(e){ return "user"; } })();
-function camModeText(){ $("camMode").textContent = facing === "user" ? "🤳 সামনের ক্যামেরা" : "📷 পিছনের ক্যামেরা"; $("camWrap").classList.toggle("front", facing === "user"); }
+function camModeText(){ $("camMode").textContent = facing === "user" ? "🤳 সামনের ক্যামেরা" : "📷 পিছনের ক্যামেরা"; $("camDir").textContent = facing === "user" ? "In front of" : "Behind"; $("camWrap").classList.toggle("front", facing === "user"); }
 let lastKey = "", lastAt = 0, processing = false, rafId = 0, syncTimer = 0;
 /* স্ক্যান queue: আগের হাজিরা চলার সময় পরের কার্ড ধরলেও বাদ পড়বে না —
    লাইনে থেকে একে একে হবে। একই কার্ড লাইনে/চলমান থাকলে দুবার ঢুকবে না। */
@@ -355,7 +366,17 @@ $("voiceChk").addEventListener("change", () => {
   else if ("speechSynthesis" in window){ try { speechSynthesis.cancel(); } catch(e){} }
 });
 
+/* ছোট বাতি: সফল সবুজ, ভুল লাল, বাকি সবসময় হলুদ (অপেক্ষা) */
+let lightTimer = 0;
+function setScanLight(kind){
+  const el = $("scanLight"); if (!el) return;
+  el.className = kind === "ok" ? "ok" : kind === "bad" ? "bad" : "";
+  if (lightTimer) clearTimeout(lightTimer);
+  if (kind === "ok" || kind === "bad")
+    lightTimer = setTimeout(() => { el.className = ""; }, 2600);
+}
 function showResult(kind, title, student, note){
+  setScanLight(kind);
   const box = $("result");
   box.className = "show " + kind;
   let head = "";
@@ -541,6 +562,7 @@ async function startScanner(){
   video.srcObject = stream;
   try { await video.play(); } catch(e){}
   scanning = true;
+  setScanLight("wait");
   applyCamCover();
   enterScanMode();
   if (window.AdminSettings) window.AdminSettings.setScanning(true, stopScanner);
@@ -564,6 +586,7 @@ async function startScanner(){
 
 function stopScanner(keepMode){
   scanning = false;
+  setScanLight("wait");
   if (!keepMode) exitScanMode();
   if (window.AdminSettings) window.AdminSettings.setScanning(false);
   if (rafId) cancelAnimationFrame(rafId);
@@ -684,7 +707,7 @@ document.addEventListener("visibilitychange", async () => {
 window.__qrScanner = { handleCode, stopScanner, refreshCache, refreshTokensHolidays, speak, updateCamPerm, startScanner, getFacing:()=>facing,
   setStudents:(m)=>{studentsByKey=m;}, getStats:()=>stats,
   getQueueLength:()=>scanQueue.length, isProcessing:()=>processing,
-  setQueueResultDelay:(ms)=>{queueResultDelay=ms;}, beep, announce, applyCamCover };
+  setQueueResultDelay:(ms)=>{queueResultDelay=ms;}, beep, announce, applyCamCover, setScanLight, camModeText };
 
 onAuthStateChanged(auth, async (user) => {
   if (!user){
